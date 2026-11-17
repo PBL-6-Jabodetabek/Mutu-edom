@@ -2,6 +2,7 @@ Imports System.ComponentModel
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports Mutu.Common
 
 Namespace Controls
 
@@ -15,10 +16,10 @@ Namespace Controls
 
         Private ReadOnly _innerTextBox As New TextBox()
         Private _cornerRadius As Integer = 8
-        Private _borderColor As Color = Color.FromArgb(203, 213, 225)      ' #CBD5E1
-        Private _focusBorderColor As Color = Color.FromArgb(79, 70, 229)   ' #4F46E5
-        Private _errorBorderColor As Color = Color.FromArgb(225, 29, 72)   ' #E11D48
-        Private _fillColor As Color = Color.White
+        Private _borderColor As Color = ThemeColors.BorderInput
+        Private _focusBorderColor As Color = ThemeColors.PrimaryIndigo
+        Private _errorBorderColor As Color = ThemeColors.RoseError
+        Private _fillColor As Color = ThemeColors.SurfaceWhite
 
         Private _isFocused As Boolean = False
         Private _hasError As Boolean = False
@@ -41,7 +42,7 @@ Namespace Controls
 
             _innerTextBox.BorderStyle = BorderStyle.None
             _innerTextBox.BackColor = _fillColor
-            _innerTextBox.ForeColor = Color.FromArgb(15, 23, 42)
+            _innerTextBox.ForeColor = ThemeColors.TextHeading
             _innerTextBox.Font = New Font("Segoe UI", 10.0!)
             _innerTextBox.Anchor = AnchorStyles.Left Or AnchorStyles.Right
 
@@ -227,7 +228,7 @@ Namespace Controls
         Private Sub DrawEyeIcon(g As Graphics, bounds As Rectangle, revealed As Boolean)
             Dim cx As Single = bounds.X + bounds.Width / 2.0F
             Dim cy As Single = bounds.Y + bounds.Height / 2.0F
-            Dim iconColor As Color = If(_isFocused, Color.FromArgb(79, 70, 229), Color.FromArgb(100, 116, 139))
+            Dim iconColor As Color = If(_isFocused, ThemeColors.PrimaryIndigo, ThemeColors.TextMuted)
 
             Using pen As New Pen(iconColor, 1.5F)
                 pen.StartCap = LineCap.Round

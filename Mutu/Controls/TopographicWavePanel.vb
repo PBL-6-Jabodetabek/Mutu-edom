@@ -1,6 +1,7 @@
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports Mutu.Common
 
 Namespace Controls
 
@@ -16,7 +17,7 @@ Namespace Controls
                      ControlStyles.OptimizedDoubleBuffer Or
                      ControlStyles.ResizeRedraw Or
                      ControlStyles.UserPaint, True)
-            BackColor = Color.FromArgb(55, 48, 163) ' #3730A3
+            BackColor = ThemeColors.BrandHeroIndigo
         End Sub
 
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
@@ -27,7 +28,7 @@ Namespace Controls
             g.PixelOffsetMode = PixelOffsetMode.HighQuality
 
             ' Border kanan 1px (#312E81)
-            Using borderPen As New Pen(Color.FromArgb(49, 46, 129), 1.0F)
+            Using borderPen As New Pen(ThemeColors.BrandHeroBorder, 1.0F)
                 g.DrawLine(borderPen, Width - 1, 0, Width - 1, Height)
             End Using
 

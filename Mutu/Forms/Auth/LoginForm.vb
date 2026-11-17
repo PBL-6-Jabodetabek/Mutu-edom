@@ -1,9 +1,12 @@
 Imports Mutu.Common
+Imports Mutu.Models
 Imports Mutu.Services
 
-Public Class Form1
+Namespace Forms.Auth
 
-    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Public Class LoginForm
+
+        Private Sub LoginForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AppBranding.ApplyFormIcon(Me)
         CenterFormContainer()
 
@@ -111,17 +114,19 @@ Public Class Form1
     End Sub
 
     Private Sub ShowErrorFeedback(message As String)
-        lblAuthFeedback.BackColor = Color.FromArgb(254, 242, 242)
-        lblAuthFeedback.ForeColor = Color.FromArgb(190, 18, 60)
+        lblAuthFeedback.BackColor = ThemeColors.RoseErrorBg
+        lblAuthFeedback.ForeColor = ThemeColors.RoseErrorText
         lblAuthFeedback.Text = message
         lblAuthFeedback.Visible = True
     End Sub
 
     Private Sub ShowSuccessFeedback(message As String)
-        lblAuthFeedback.BackColor = Color.FromArgb(236, 253, 245)
-        lblAuthFeedback.ForeColor = Color.FromArgb(4, 120, 87)
+        lblAuthFeedback.BackColor = ThemeColors.EmeraldBg
+        lblAuthFeedback.ForeColor = ThemeColors.EmeraldText
         lblAuthFeedback.Text = message
         lblAuthFeedback.Visible = True
     End Sub
 
-End Class
+    End Class
+
+End Namespace

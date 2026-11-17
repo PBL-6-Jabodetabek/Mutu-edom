@@ -3,6 +3,7 @@ Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Drawing.Text
 Imports System.Windows.Forms
+Imports Mutu.Common
 
 Namespace Controls
 
@@ -13,10 +14,10 @@ Namespace Controls
         Inherits Control
 
         Private _cornerRadius As Integer = 8
-        Private _normalColor As Color = Color.FromArgb(79, 70, 229)   ' #4F46E5
-        Private _hoverColor As Color = Color.FromArgb(67, 56, 202)    ' #4338CA
-        Private _pressedColor As Color = Color.FromArgb(55, 48, 163)  ' #3730A3
-        Private _disabledColor As Color = Color.FromArgb(148, 163, 184)
+        Private _normalColor As Color = ThemeColors.PrimaryIndigo
+        Private _hoverColor As Color = ThemeColors.PrimaryIndigoHover
+        Private _pressedColor As Color = ThemeColors.PrimaryIndigoPressed
+        Private _disabledColor As Color = ThemeColors.DisabledSurface
         Private _borderColor As Color = Color.Transparent
         Private _borderWidth As Single = 0.0F
 

@@ -2,6 +2,7 @@ Imports System.ComponentModel
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Windows.Forms
+Imports Mutu.Common
 
 Namespace Controls
 
@@ -12,9 +13,9 @@ Namespace Controls
         Inherits Panel
 
         Private _cornerRadius As Integer = 8
-        Private _borderColor As Color = Color.FromArgb(226, 232, 240)
+        Private _borderColor As Color = ThemeColors.BorderLight
         Private _borderWidth As Single = 1.0F
-        Private _fillColor As Color = Color.White
+        Private _fillColor As Color = ThemeColors.SurfaceWhite
 
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or

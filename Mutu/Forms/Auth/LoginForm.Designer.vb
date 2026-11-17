@@ -1,6 +1,8 @@
-<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
-Partial Class Form1
-    Inherits System.Windows.Forms.Form
+Namespace Forms.Auth
+
+    <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+    Partial Class LoginForm
+        Inherits System.Windows.Forms.Form
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()>
@@ -369,7 +371,7 @@ Partial Class Form1
         lblAuthFeedback.TextAlign = ContentAlignment.MiddleLeft
         lblAuthFeedback.Visible = False
         '
-        ' Form1
+        ' LoginForm
         '
         AutoScaleDimensions = New SizeF(7.0!, 15.0!)
         AutoScaleMode = AutoScaleMode.Font
@@ -378,7 +380,7 @@ Partial Class Form1
         Controls.Add(pnlAuthRight)
         Controls.Add(pnlBrandLeft)
         MinimumSize = New Size(920, 620)
-        Name = "Form1"
+        Name = "LoginForm"
         StartPosition = FormStartPosition.CenterScreen
         Text = "Masuk — Mutu EDOM"
         pnlBrandLeft.ResumeLayout(False)
@@ -418,4 +420,6 @@ Partial Class Form1
     Friend WithEvents pnlFormDivider As Panel
     Friend WithEvents lblAuthFeedback As Label
 
-End Class
+    End Class
+
+End Namespace
