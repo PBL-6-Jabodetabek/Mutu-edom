@@ -86,7 +86,7 @@ Namespace Forms.Auth
         Select Case normalizedRole
             Case "admin"
                 ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (ADMIN UPM).")
-                ShowPendingPortalNotice("Portal Admin / UPM", "Portal Admin & Unit Penjaminan Mutu akan diaktifkan pada Tahap 3.", session)
+                OpenPortalForm(New Forms.Admin.AdminShellForm())
             Case "mahasiswa"
                 ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (MAHASISWA).")
                 ShowPendingPortalNotice("Portal Mahasiswa", "Portal Mahasiswa akan diaktifkan pada Tahap 4.", session)
