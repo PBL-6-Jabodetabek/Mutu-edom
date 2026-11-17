@@ -137,23 +137,15 @@ Namespace Controls
             _lblLogoM.TextAlign = ContentAlignment.MiddleCenter
             _logoBox.Controls.Add(_lblLogoM)
 
-            _lblBrandTitle.AutoSize = True
+            _lblBrandTitle.AutoSize = False
+            _lblBrandTitle.Size = New Size(160, 32)
             _lblBrandTitle.Text = "MUTU"
-            _lblBrandTitle.Font = New Font("Segoe UI", 11.0!, FontStyle.Bold)
+            _lblBrandTitle.Font = New Font("Segoe UI", 11.5!, FontStyle.Bold)
             _lblBrandTitle.ForeColor = Color.White
+            _lblBrandTitle.TextAlign = ContentAlignment.MiddleLeft
 
-            _lblAdminTag.AutoSize = False
-            _lblAdminTag.Size = New Size(46, 16)
-            _lblAdminTag.BackColor = ThemeColors.AmberGold
-            _lblAdminTag.ForeColor = Color.FromArgb(2, 6, 23)
-            _lblAdminTag.Font = New Font("Segoe UI", 7.0!, FontStyle.Bold)
-            _lblAdminTag.Text = "ADMIN"
-            _lblAdminTag.TextAlign = ContentAlignment.MiddleCenter
-
-            _lblBrandSub.AutoSize = True
-            _lblBrandSub.Text = "Unit Penjaminan Mutu (UPM)"
-            _lblBrandSub.Font = New Font("Segoe UI", 7.75!, FontStyle.Regular)
-            _lblBrandSub.ForeColor = ThemeColors.BrandHeroSubtitle
+            _lblAdminTag.Visible = False
+            _lblBrandSub.Visible = False
 
             _periodBox.CornerRadius = 10
             _periodBox.FillColor = Color.FromArgb(30, 27, 75)
@@ -249,9 +241,8 @@ Namespace Controls
 
         Private Sub LayoutSidebar()
             _logoBox.Location = New Point(20, 16)
-            _lblBrandTitle.Location = New Point(_logoBox.Right + 10, 14)
-            _lblAdminTag.Location = New Point(_lblBrandTitle.Right + 6, 16)
-            _lblBrandSub.Location = New Point(_logoBox.Right + 10, 35)
+            _lblBrandTitle.Location = New Point(_logoBox.Right + 10, _logoBox.Top)
+            _lblBrandTitle.Height = _logoBox.Height
 
             _periodBox.Size = New Size(Math.Max(140, Width - 28), 46)
             _periodBox.Location = New Point(14, 78)

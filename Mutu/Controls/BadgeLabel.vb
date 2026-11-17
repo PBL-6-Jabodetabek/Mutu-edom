@@ -128,11 +128,11 @@ Namespace Controls
                 displayText,
                 Font,
                 New Size(Integer.MaxValue, Integer.MaxValue),
-                TextFormatFlags.NoPadding)
+                TextFormatFlags.SingleLine)
 
             Dim dotExtra As Integer = If(_showDot, 12, 0)
             Size = New Size(
-                measured.Width + Padding.Horizontal + dotExtra + 4,
+                measured.Width + Padding.Horizontal + dotExtra + 6,
                 Math.Max(24, measured.Height + Padding.Vertical))
         End Sub
 

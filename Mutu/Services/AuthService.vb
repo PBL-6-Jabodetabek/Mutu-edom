@@ -67,7 +67,7 @@ Namespace Services
                     If Not isActive Then
                         Return New AuthResult With {
                             .IsSuccess = False,
-                            .ErrorMessage = "Akun Anda berstatus non-aktif. Hubungi Unit Penjaminan Mutu (UPM)."
+                            .ErrorMessage = "Akun Anda berstatus non-aktif. Hubungi Admin Jurusan."
                         }
                     End If
 

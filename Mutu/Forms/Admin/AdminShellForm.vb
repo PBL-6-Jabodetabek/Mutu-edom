@@ -119,7 +119,7 @@ Namespace Forms.Admin
             ' Setiap modul UserControl (UcAdminBeranda, UcManajemenDosen, dll.) akan disambungkan pada Tahap 3.1–3.6.
             Select Case menuKey
                 Case "beranda"
-                    Return New AdminModulePlaceholderView(menuKey, "Dashboard Administrator", "Halaman Beranda Administrator (Figma 110:3) dijadwalkan pada Tahap 3.1.")
+                    Return New Views.UcAdminBeranda()
                 Case "dosen"
                     Return New AdminModulePlaceholderView(menuKey, "Manajemen Data Dosen", "Halaman Manajemen Data Dosen (Figma 128:3) dijadwalkan pada Tahap 3.2.", "+ Tambah Dosen Baru")
                 Case "mahasiswa"
