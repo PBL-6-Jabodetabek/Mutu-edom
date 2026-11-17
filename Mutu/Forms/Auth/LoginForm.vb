@@ -8,16 +8,9 @@ Namespace Forms.Auth
 
         Private Sub LoginForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AppBranding.ApplyFormIcon(Me)
+        SessionContext.RegisterLoginForm(Me)
         CenterFormContainer()
-
-        Dim remembered As String = AuthService.LoadRememberedUsername()
-        If Not String.IsNullOrWhiteSpace(remembered) Then
-            txtIdentity.Text = remembered
-            chkRememberMe.Checked = True
-            txtPassword.FocusInput()
-        Else
-            txtIdentity.FocusInput()
-        End If
+        ResetForNextLogin()
     End Sub
 
     Private Sub pnlAuthRight_Resize(sender As Object, e As EventArgs) Handles pnlAuthRight.Resize
@@ -71,16 +64,8 @@ Namespace Forms.Auth
 
             If result.IsSuccess AndAlso result.Session IsNot Nothing Then
                 AuthService.SaveRememberedUsername(identity, chkRememberMe.Checked)
-                ShowSuccessFeedback($"Berhasil masuk sebagai {result.Session.DisplayName} ({result.Session.Role.ToUpperInvariant()}).")
-
-                MessageBox.Show(
-                    $"Autentikasi berhasil!{Environment.NewLine}{Environment.NewLine}" &
-                    $"Nama: {result.Session.DisplayName}{Environment.NewLine}" &
-                    $"Identitas: {result.Session.IdentityNumber}{Environment.NewLine}" &
-                    $"Peran: {result.Session.Role.ToUpperInvariant()}",
-                    "Mutu EDOM — Berhasil Masuk",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information)
+                SessionContext.SetSession(result.Session)
+                RouteByRole(result.Session)
             Else
                 txtIdentity.HasError = True
                 txtPassword.HasError = True
@@ -89,6 +74,82 @@ Namespace Forms.Auth
         Finally
             SetLoadingState(False)
         End Try
+    End Sub
+
+    ''' <summary>
+    ''' Mengarahkan sesi pengguna yang telah terautentikasi ke portal sesuai perannya
+    ''' ("mahasiswa", "dosen", atau "admin").
+    ''' </summary>
+    Private Sub RouteByRole(session As UserSession)
+        Dim normalizedRole As String = If(session.Role, String.Empty).Trim().ToLowerInvariant()
+
+        Select Case normalizedRole
+            Case "admin"
+                ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (ADMIN UPM).")
+                ShowPendingPortalNotice("Portal Admin / UPM", "Portal Admin & Unit Penjaminan Mutu akan diaktifkan pada Tahap 3.", session)
+            Case "mahasiswa"
+                ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (MAHASISWA).")
+                ShowPendingPortalNotice("Portal Mahasiswa", "Portal Mahasiswa akan diaktifkan pada Tahap 4.", session)
+            Case "dosen"
+                ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (DOSEN).")
+                ShowPendingPortalNotice("Portal Dosen", "Portal Dosen akan diaktifkan pada Tahap 5.", session)
+            Case Else
+                SessionContext.ClearSession()
+                txtIdentity.HasError = True
+                txtPassword.HasError = True
+                ShowErrorFeedback($"Peran '{session.Role}' tidak dikenali oleh sistem.")
+        End Select
+    End Sub
+
+    Private Sub ShowPendingPortalNotice(portalTitle As String, nextPhaseNote As String, session As UserSession)
+        MessageBox.Show(
+            $"Autentikasi berhasil untuk {portalTitle}.{Environment.NewLine}{Environment.NewLine}" &
+            $"Nama: {session.DisplayName}{Environment.NewLine}" &
+            $"Identitas: {session.IdentityNumber}{Environment.NewLine}" &
+            $"Peran: {session.Role.ToUpperInvariant()}{Environment.NewLine}{Environment.NewLine}" &
+            nextPhaseNote,
+            $"Mutu EDOM — {portalTitle}",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information)
+
+        SessionContext.ClearSession()
+    End Sub
+
+    ''' <summary>
+    ''' Membuka form portal target dan memastikan aplikasi keluar bersih saat portal ditutup langsung
+    ''' atau kembali ke halaman masuk saat Logout dipanggil.
+    ''' </summary>
+    Protected Sub OpenPortalForm(portalForm As Form)
+        If portalForm Is Nothing Then Return
+        AddHandler portalForm.FormClosed, AddressOf HandlePortalFormClosed
+        Hide()
+        portalForm.Show()
+    End Sub
+
+    Private Sub HandlePortalFormClosed(sender As Object, e As FormClosedEventArgs)
+        If SessionContext.IsAuthenticated Then
+            Close()
+            Return
+        End If
+
+        ResetForNextLogin()
+        Show()
+        Activate()
+    End Sub
+
+    Public Sub ResetForNextLogin()
+        ClearValidationState()
+        txtPassword.Text = String.Empty
+        Dim remembered As String = AuthService.LoadRememberedUsername()
+        If Not String.IsNullOrWhiteSpace(remembered) Then
+            txtIdentity.Text = remembered
+            chkRememberMe.Checked = True
+            txtPassword.FocusInput()
+        Else
+            txtIdentity.Text = String.Empty
+            chkRememberMe.Checked = False
+            txtIdentity.FocusInput()
+        End If
     End Sub
 
     Private Sub lnkForgotPassword_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lnkForgotPassword.LinkClicked
