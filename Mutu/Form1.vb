@@ -75,7 +75,7 @@ Public Class Form1
                     $"Nama: {result.Session.DisplayName}{Environment.NewLine}" &
                     $"Identitas: {result.Session.IdentityNumber}{Environment.NewLine}" &
                     $"Peran: {result.Session.Role.ToUpperInvariant()}",
-                    "Mutu (EDOM) — Masuk Berhasil",
+                    "Mutu EDOM — Berhasil Masuk",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information)
             Else
@@ -90,8 +90,8 @@ Public Class Form1
 
     Private Sub lnkForgotPassword_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lnkForgotPassword.LinkClicked
         MessageBox.Show(
-            "Untuk pengaturan ulang kata sandi akun SIAKAD / EDOM, silakan hubungi Unit Penjaminan Mutu (UPM) Jurusan TIK melalui email upm.tik@pnj.ac.id atau loket administrasi jurusan.",
-            "Bantuan Kata Sandi — Mutu (EDOM)",
+            "Untuk pengaturan ulang kata sandi akun EDOM, silakan hubungi Admin Jurusan TIK melalui email admin@tik.pnj.ac.id atau loket administrasi jurusan.",
+            "Bantuan Kata Sandi - Mutu EDOM",
             MessageBoxButtons.OK,
             MessageBoxIcon.Information)
     End Sub

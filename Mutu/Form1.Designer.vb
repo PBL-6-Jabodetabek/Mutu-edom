@@ -380,7 +380,7 @@ Partial Class Form1
         MinimumSize = New Size(920, 620)
         Name = "Form1"
         StartPosition = FormStartPosition.CenterScreen
-        Text = "Masuk — Mutu (Portal Evaluasi Dosen Oleh Mahasiswa)"
+        Text = "Masuk — Mutu EDOM"
         pnlBrandLeft.ResumeLayout(False)
         pnlBrandLeft.PerformLayout()
         pnlLogoBox.ResumeLayout(False)
