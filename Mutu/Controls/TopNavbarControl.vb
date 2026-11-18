@@ -148,7 +148,6 @@ Namespace Controls
             _lblPortalSubtitle.ForeColor = ThemeColors.TextMuted
 
             _periodBadge.BadgeStyle = BadgeVariant.Warning
-            _periodBadge.ShowDot = True
             _periodBadge.Text = String.Empty
             _periodBadge.Visible = False
 

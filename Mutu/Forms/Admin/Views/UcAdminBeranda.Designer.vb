@@ -290,7 +290,6 @@ Namespace Forms.Admin.Views
             badgePeriodeStatus.BadgeStyle = Mutu.Controls.BadgeVariant.Success
             badgePeriodeStatus.Location = New Point(242, 2)
             badgePeriodeStatus.Name = "badgePeriodeStatus"
-            badgePeriodeStatus.ShowDot = True
             badgePeriodeStatus.Text = "Aktif"
             '
             ' pnlPeriodeDivider

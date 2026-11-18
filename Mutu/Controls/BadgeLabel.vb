@@ -18,7 +18,6 @@ Namespace Controls
         Public FillColor As Color
         Public BorderColor As Color
         Public TextColor As Color
-        Public DotColor As Color
     End Structure
 
     ''' <summary>
@@ -28,7 +27,6 @@ Namespace Controls
         Inherits Control
 
         Private _variant As BadgeVariant = BadgeVariant.Neutral
-        Private _showDot As Boolean = False
         Private _autoFitText As Boolean = True
 
         Public Sub New()
@@ -52,18 +50,6 @@ Namespace Controls
             End Get
             Set(value As BadgeVariant)
                 _variant = value
-                Invalidate()
-            End Set
-        End Property
-
-        <Category("Appearance")>
-        Public Property ShowDot As Boolean
-            Get
-                Return _showDot
-            End Get
-            Set(value As Boolean)
-                _showDot = value
-                UpdatePreferredSize()
                 Invalidate()
             End Set
         End Property
@@ -130,9 +116,8 @@ Namespace Controls
                 New Size(Integer.MaxValue, Integer.MaxValue),
                 TextFormatFlags.SingleLine)
 
-            Dim dotExtra As Integer = If(_showDot, 12, 0)
             Size = New Size(
-                measured.Width + Padding.Horizontal + dotExtra + 6,
+                measured.Width + Padding.Horizontal + 6,
                 Math.Max(24, measured.Height + Padding.Vertical))
         End Sub
 
@@ -142,36 +127,31 @@ Namespace Controls
                     Return New BadgePalette With {
                         .FillColor = ThemeColors.EmeraldBg,
                         .BorderColor = Color.FromArgb(167, 243, 208),
-                        .TextColor = ThemeColors.EmeraldText,
-                        .DotColor = ThemeColors.EmeraldBase
+                        .TextColor = ThemeColors.EmeraldText
                     }
                 Case BadgeVariant.Warning
                     Return New BadgePalette With {
                         .FillColor = ThemeColors.AmberBg,
                         .BorderColor = Color.FromArgb(253, 230, 138),
-                        .TextColor = ThemeColors.AmberText,
-                        .DotColor = ThemeColors.AmberAccent
+                        .TextColor = ThemeColors.AmberText
                     }
                 Case BadgeVariant.Danger
                     Return New BadgePalette With {
                         .FillColor = ThemeColors.RoseErrorBg,
                         .BorderColor = Color.FromArgb(254, 205, 211),
-                        .TextColor = ThemeColors.RoseErrorText,
-                        .DotColor = ThemeColors.RoseError
+                        .TextColor = ThemeColors.RoseErrorText
                     }
                 Case BadgeVariant.Info
                     Return New BadgePalette With {
                         .FillColor = Color.FromArgb(238, 242, 255),
                         .BorderColor = Color.FromArgb(199, 210, 254),
-                        .TextColor = ThemeColors.PrimaryIndigo,
-                        .DotColor = ThemeColors.PrimaryIndigo
+                        .TextColor = ThemeColors.PrimaryIndigo
                     }
                 Case Else
                     Return New BadgePalette With {
                         .FillColor = ThemeColors.SubtleBackground,
                         .BorderColor = ThemeColors.BorderLight,
-                        .TextColor = ThemeColors.TextSecondary,
-                        .DotColor = ThemeColors.TextMuted
+                        .TextColor = ThemeColors.TextSecondary
                     }
             End Select
         End Function
@@ -196,26 +176,16 @@ Namespace Controls
                 End Using
             End Using
 
-            Dim textLeft As Integer = Padding.Left
-            If _showDot Then
-                Dim dotSize As Single = 6.0F
-                Dim dotY As Single = (Height - dotSize) / 2.0F
-                Using dotBrush As New SolidBrush(palette.DotColor)
-                    e.Graphics.FillEllipse(dotBrush, CSng(Padding.Left), dotY, dotSize, dotSize)
-                End Using
-                textLeft += 12
-            End If
-
             Dim textBounds As New Rectangle(
-                textLeft,
+                Padding.Left,
                 0,
-                Math.Max(1, Width - textLeft - Padding.Right),
+                Math.Max(1, Width - Padding.Horizontal),
                 Height)
 
             Dim flags As TextFormatFlags = TextFormatFlags.VerticalCenter Or
                                            TextFormatFlags.EndEllipsis Or
                                            TextFormatFlags.SingleLine Or
-                                           If(_showDot, TextFormatFlags.Left, TextFormatFlags.HorizontalCenter)
+                                           TextFormatFlags.HorizontalCenter
 
             TextRenderer.DrawText(e.Graphics, Text, Font, textBounds, palette.TextColor, flags)
         End Sub
