@@ -1,0 +1,306 @@
+Imports Mutu.Data
+Imports Mutu.Models
+Imports Npgsql
+
+Namespace Services
+
+    ''' <summary>
+    ''' Layanan data Portal Dosen: mengambil profil pengampu, agregat skor 4 pilar berbasis NUMERIC(4,2)
+    ''' dari vw_rekap_kompetensi_kelas, daftar kelas diampu, dan rincian 27 indikator dari vw_rekap_indikator_kelas.
+    ''' </summary>
+    Public NotInheritable Class DosenPortalService
+
+        Private Sub New()
+        End Sub
+
+        Public Shared Function ResolveGradeLetter(score As Decimal?) As String
+            If Not score.HasValue Then Return "-"
+            Dim v As Decimal = score.Value
+            If v >= 89.50D Then Return "A"
+            If v >= 80.00D Then Return "B"
+            If v >= 65.00D Then Return "C"
+            If v >= 50.00D Then Return "D"
+            Return "E"
+        End Function
+
+        Public Shared Async Function GetDashboardDataAsync(Optional idDosen As Integer? = Nothing,
+                                                           Optional nip As String = "") As Task(Of DosenPortalDashboardData)
+            Dim data As New DosenPortalDashboardData With {
+                .ActiveSemester = Await AdminDashboardService.GetActiveSemesterAsync()
+            }
+
+            Dim dosenId As Integer = If(idDosen.HasValue AndAlso idDosen.Value > 0, idDosen.Value, 0)
+            Dim nipClean As String = If(nip, String.Empty).Trim()
+            If dosenId <= 0 AndAlso String.IsNullOrWhiteSpace(nipClean) Then
+                Throw New InvalidOperationException("Identitas dosen pada sesi login tidak ditemukan.")
+            End If
+
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                data.Profile = Await LoadDosenProfileAsync(conn, dosenId, nipClean)
+
+                Dim targetSemId As Integer = If(data.ActiveSemester IsNot Nothing, data.ActiveSemester.IdSemester, 0)
+
+                Const classesSql As String =
+                    "SELECT k.id_kelas, mk.kode_mk, mk.nama_matkul, COALESCE(ki.nama_kelas, k.nama_kelas) AS nama_kelas_tampil, " &
+                    "       mk.sks, mk.semester_kurikulum, s.nama_semester, " &
+                    "       v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                    "       v.nilai_edom_rata_rata, COALESCE(v.jumlah_responden, 0) AS jml_responden, " &
+                    "       COUNT(DISTINCT pk.id_mahasiswa) AS jml_peserta " &
+                    "FROM kelas_kuliah k " &
+                    "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = k.id_kelas_induk " &
+                    "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
+                    "INNER JOIN semester s ON s.id_semester = k.id_semester " &
+                    "LEFT JOIN vw_rekap_kompetensi_kelas v ON v.id_kelas = k.id_kelas " &
+                    "LEFT JOIN peserta_kelas pk ON pk.id_kelas = k.id_kelas " &
+                    "WHERE k.id_dosen = @dosenId " &
+                    "  AND (@semId = 0 OR k.id_semester = @semId) " &
+                    "  AND mk.is_wajib_edom = TRUE " &
+                    "GROUP BY k.id_kelas, mk.kode_mk, mk.nama_matkul, ki.nama_kelas, k.nama_kelas, " &
+                    "         mk.sks, mk.semester_kurikulum, s.nama_semester, " &
+                    "         v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                    "         v.nilai_edom_rata_rata, v.jumlah_responden " &
+                    "ORDER BY COALESCE(v.nilai_edom_rata_rata, 0) DESC, mk.nama_matkul ASC, nama_kelas_tampil ASC;"
+
+                Using cmd As New NpgsqlCommand(classesSql, conn)
+                    cmd.Parameters.AddWithValue("@dosenId", data.Profile.IdDosen)
+                    cmd.Parameters.AddWithValue("@semId", targetSemId)
+                    Using reader = Await cmd.ExecuteReaderAsync()
+                        While Await reader.ReadAsync()
+                            Dim nilai As Decimal? = If(reader.IsDBNull(11), CType(Nothing, Decimal?), reader.GetDecimal(11))
+                            data.Courses.Add(New ClassSummaryItem With {
+                                .IdKelas = reader.GetInt32(0),
+                                .KodeMk = reader.GetString(1),
+                                .NamaMatkul = reader.GetString(2),
+                                .NamaKelas = reader.GetString(3),
+                                .Sks = reader.GetInt16(4),
+                                .SemesterKurikulum = reader.GetInt16(5),
+                                .NamaSemester = reader.GetString(6),
+                                .SkorPedagogik = If(reader.IsDBNull(7), CType(Nothing, Decimal?), reader.GetDecimal(7)),
+                                .SkorProfesional = If(reader.IsDBNull(8), CType(Nothing, Decimal?), reader.GetDecimal(8)),
+                                .SkorKepribadian = If(reader.IsDBNull(9), CType(Nothing, Decimal?), reader.GetDecimal(9)),
+                                .SkorSosial = If(reader.IsDBNull(10), CType(Nothing, Decimal?), reader.GetDecimal(10)),
+                                .NilaiEdom = nilai,
+                                .Predikat = AdminExportHelper.ResolvePredicate(nilai),
+                                .HurufMutu = ResolveGradeLetter(nilai),
+                                .JumlahResponden = Convert.ToInt32(reader.GetInt64(12)),
+                                .JumlahPeserta = Convert.ToInt32(reader.GetInt64(13))
+                            })
+                        End While
+                    End Using
+                End Using
+            End Using
+
+            data.TotalResponden = data.Courses.Sum(Function(c) c.JumlahResponden)
+            data.TotalPeserta = data.Courses.Sum(Function(c) c.JumlahPeserta)
+
+            Dim ratedClasses = data.Courses.Where(Function(c) c.NilaiEdom.HasValue).ToList()
+            If ratedClasses.Count > 0 Then
+                Dim overall As Decimal = Decimal.Round(ratedClasses.Average(Function(c) c.NilaiEdom.Value), 2, MidpointRounding.AwayFromZero)
+                data.IndeksMutuEdom = overall
+                data.Predikat = AdminExportHelper.ResolvePredicate(overall)
+                data.HurufMutu = ResolveGradeLetter(overall)
+            End If
+
+            data.PillarScores = BuildPillarSummariesFromClasses(data.Courses)
+            Return data
+        End Function
+
+        Public Shared Async Function GetClassDetailDataAsync(idDosen As Integer, idKelas As Integer) As Task(Of DosenClassDetailData)
+            If idDosen <= 0 Then Throw New ArgumentException("Identitas dosen tidak valid.", NameOf(idDosen))
+            If idKelas <= 0 Then Throw New ArgumentException("Identitas kelas tidak valid.", NameOf(idKelas))
+
+            Dim detail As New DosenClassDetailData With {
+                .ActiveSemester = Await AdminDashboardService.GetActiveSemesterAsync()
+            }
+
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                detail.Profile = Await LoadDosenProfileAsync(conn, idDosen, String.Empty)
+
+                Const classSql As String =
+                    "SELECT k.id_kelas, mk.kode_mk, mk.nama_matkul, COALESCE(ki.nama_kelas, k.nama_kelas) AS nama_kelas_tampil, " &
+                    "       mk.sks, mk.semester_kurikulum, s.nama_semester, " &
+                    "       v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                    "       v.nilai_edom_rata_rata, COALESCE(v.jumlah_responden, 0) AS jml_responden, " &
+                    "       COUNT(DISTINCT pk.id_mahasiswa) AS jml_peserta " &
+                    "FROM kelas_kuliah k " &
+                    "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = k.id_kelas_induk " &
+                    "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
+                    "INNER JOIN semester s ON s.id_semester = k.id_semester " &
+                    "LEFT JOIN vw_rekap_kompetensi_kelas v ON v.id_kelas = k.id_kelas " &
+                    "LEFT JOIN peserta_kelas pk ON pk.id_kelas = k.id_kelas " &
+                    "WHERE k.id_kelas = @kelasId AND k.id_dosen = @dosenId " &
+                    "GROUP BY k.id_kelas, mk.kode_mk, mk.nama_matkul, ki.nama_kelas, k.nama_kelas, " &
+                    "         mk.sks, mk.semester_kurikulum, s.nama_semester, " &
+                    "         v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                    "         v.nilai_edom_rata_rata, v.jumlah_responden " &
+                    "LIMIT 1;"
+
+                Using cmd As New NpgsqlCommand(classSql, conn)
+                    cmd.Parameters.AddWithValue("@kelasId", idKelas)
+                    cmd.Parameters.AddWithValue("@dosenId", detail.Profile.IdDosen)
+                    Using reader = Await cmd.ExecuteReaderAsync()
+                        If Not Await reader.ReadAsync() Then
+                            Throw New UnauthorizedAccessException("Kelas tidak ditemukan atau Anda tidak berhak mengakses kelas ini.")
+                        End If
+
+                        Dim nilai As Decimal? = If(reader.IsDBNull(11), CType(Nothing, Decimal?), reader.GetDecimal(11))
+                        detail.ClassSummary = New ClassSummaryItem With {
+                            .IdKelas = reader.GetInt32(0),
+                            .KodeMk = reader.GetString(1),
+                            .NamaMatkul = reader.GetString(2),
+                            .NamaKelas = reader.GetString(3),
+                            .Sks = reader.GetInt16(4),
+                            .SemesterKurikulum = reader.GetInt16(5),
+                            .NamaSemester = reader.GetString(6),
+                            .SkorPedagogik = If(reader.IsDBNull(7), CType(Nothing, Decimal?), reader.GetDecimal(7)),
+                            .SkorProfesional = If(reader.IsDBNull(8), CType(Nothing, Decimal?), reader.GetDecimal(8)),
+                            .SkorKepribadian = If(reader.IsDBNull(9), CType(Nothing, Decimal?), reader.GetDecimal(9)),
+                            .SkorSosial = If(reader.IsDBNull(10), CType(Nothing, Decimal?), reader.GetDecimal(10)),
+                            .NilaiEdom = nilai,
+                            .Predikat = AdminExportHelper.ResolvePredicate(nilai),
+                            .HurufMutu = ResolveGradeLetter(nilai),
+                            .JumlahResponden = Convert.ToInt32(reader.GetInt64(12)),
+                            .JumlahPeserta = Convert.ToInt32(reader.GetInt64(13))
+                        }
+                    End Using
+                End Using
+            End Using
+
+            detail.Indicators = Await AdminDashboardService.GetClassIndicatorDetailsAsync(idKelas)
+            detail.PillarScores = BuildPillarSummariesFromIndicators(detail.Indicators)
+            Return detail
+        End Function
+
+        Private Shared Async Function LoadDosenProfileAsync(conn As NpgsqlConnection, dosenId As Integer, nip As String) As Task(Of DosenProfileSummary)
+            Const sql As String =
+                "SELECT d.id_dosen, d.nip, COALESCE(d.nidn, ''), d.nama_lengkap, COALESCE(ps.nama_prodi, '-'), " &
+                "       d.ikatan_kerja, COALESCE(d.jabatan_fungsional, '-'), d.status_keaktifan " &
+                "FROM dosen d " &
+                "LEFT JOIN program_studi ps ON ps.id_prodi = d.id_prodi " &
+                "WHERE (@dosenId > 0 AND d.id_dosen = @dosenId) " &
+                "   OR (@nip <> '' AND d.nip = @nip) " &
+                "LIMIT 1;"
+
+            Using cmd As New NpgsqlCommand(sql, conn)
+                cmd.Parameters.AddWithValue("@dosenId", dosenId)
+                cmd.Parameters.AddWithValue("@nip", nip)
+                Using reader = Await cmd.ExecuteReaderAsync()
+                    If Not Await reader.ReadAsync() Then
+                        Throw New InvalidOperationException("Profil dosen tidak ditemukan di database.")
+                    End If
+
+                    Return New DosenProfileSummary With {
+                        .IdDosen = reader.GetInt32(0),
+                        .Nip = reader.GetString(1),
+                        .Nidn = reader.GetString(2),
+                        .NamaLengkap = reader.GetString(3),
+                        .NamaProdi = reader.GetString(4),
+                        .IkatanKerja = reader.GetString(5),
+                        .JabatanFungsional = reader.GetString(6),
+                        .StatusKeaktifan = reader.GetString(7)
+                    }
+                End Using
+            End Using
+        End Function
+
+        Private Shared Function BuildPillarSummariesFromClasses(courses As List(Of ClassSummaryItem)) As List(Of PillarScoreSummary)
+            Return New List(Of PillarScoreSummary) From {
+                CreateAggregatePillar("A", "A. Pedagogik", "Kompetensi Pedagogik", "Kesiapan & keteraturan belajar", 9,
+                                      courses.Where(Function(c) c.SkorPedagogik.HasValue).Select(Function(c) c.SkorPedagogik.Value)),
+                CreateAggregatePillar("B", "B. Profesional", "Kompetensi Profesional", "Penguasaan materi & SAP", 8,
+                                      courses.Where(Function(c) c.SkorProfesional.HasValue).Select(Function(c) c.SkorProfesional.Value)),
+                CreateAggregatePillar("C", "C. Kepribadian", "Kompetensi Kepribadian", "Kewibawaan & keteladanan", 6,
+                                      courses.Where(Function(c) c.SkorKepribadian.HasValue).Select(Function(c) c.SkorKepribadian.Value)),
+                CreateAggregatePillar("D", "D. Sosial", "Kompetensi Sosial", "Komunikasi & toleransi", 4,
+                                      courses.Where(Function(c) c.SkorSosial.HasValue).Select(Function(c) c.SkorSosial.Value))
+            }
+        End Function
+
+        Private Shared Function CreateAggregatePillar(kode As String,
+                                                      nama As String,
+                                                      judulSingkat As String,
+                                                      deskripsi As String,
+                                                      jumlahButir As Integer,
+                                                      scores As IEnumerable(Of Decimal)) As PillarScoreSummary
+            Dim list = scores.ToList()
+            If list.Count = 0 Then
+                Return New PillarScoreSummary With {
+                    .KodePilar = kode,
+                    .NamaPilar = nama,
+                    .JudulSingkat = judulSingkat,
+                    .DeskripsiSingkat = deskripsi,
+                    .JumlahButir = jumlahButir,
+                    .RataRataLikert = 0D,
+                    .IndeksSkor = 0D,
+                    .Predikat = "Belum Ada Data"
+                }
+            End If
+
+            Dim avgIndeks As Decimal = Decimal.Round(list.Average(), 2, MidpointRounding.AwayFromZero)
+            Dim avgLikert As Decimal = Decimal.Round((avgIndeks / 100D) * 5D, 2, MidpointRounding.AwayFromZero)
+
+            Return New PillarScoreSummary With {
+                .KodePilar = kode,
+                .NamaPilar = nama,
+                .JudulSingkat = judulSingkat,
+                .DeskripsiSingkat = deskripsi,
+                .JumlahButir = jumlahButir,
+                .RataRataLikert = avgLikert,
+                .IndeksSkor = avgIndeks,
+                .Predikat = AdminExportHelper.ResolvePredicate(avgIndeks)
+            }
+        End Function
+
+        Private Shared Function BuildPillarSummariesFromIndicators(indicators As List(Of IndikatorKelasDetailItem)) As List(Of PillarScoreSummary)
+            Return New List(Of PillarScoreSummary) From {
+                CreateIndicatorPillar("A", "A. Pedagogik", "Kompetensi Pedagogik", "Kesiapan & Keteraturan", "Pedagogik", 9, indicators),
+                CreateIndicatorPillar("B", "B. Profesional", "Kompetensi Profesional", "Penguasaan Materi & SAP", "Profesional", 8, indicators),
+                CreateIndicatorPillar("C", "C. Kepribadian", "Kompetensi Kepribadian", "Kewibawaan & Keteladanan", "Kepribadian", 6, indicators),
+                CreateIndicatorPillar("D", "D. Sosial", "Kompetensi Sosial", "Komunikasi & Toleransi", "Sosial", 4, indicators)
+            }
+        End Function
+
+        Private Shared Function CreateIndicatorPillar(kode As String,
+                                                      nama As String,
+                                                      judulSingkat As String,
+                                                      deskripsi As String,
+                                                      categoryKey As String,
+                                                      defaultButir As Integer,
+                                                      indicators As List(Of IndikatorKelasDetailItem)) As PillarScoreSummary
+            Dim allInCat = indicators.Where(Function(i) String.Equals(i.KategoriKompetensi, categoryKey, StringComparison.OrdinalIgnoreCase)).ToList()
+            Dim answered = allInCat.Where(Function(i) i.TotalResponden > 0).ToList()
+            Dim butirCount As Integer = If(allInCat.Count > 0, allInCat.Count, defaultButir)
+
+            If answered.Count = 0 Then
+                Return New PillarScoreSummary With {
+                    .KodePilar = kode,
+                    .NamaPilar = nama,
+                    .JudulSingkat = judulSingkat,
+                    .DeskripsiSingkat = deskripsi,
+                    .JumlahButir = butirCount,
+                    .RataRataLikert = 0D,
+                    .IndeksSkor = 0D,
+                    .Predikat = "Belum Ada Data"
+                }
+            End If
+
+            Dim avgIndeks As Decimal = Decimal.Round(answered.Average(Function(i) i.IndeksSkor), 2, MidpointRounding.AwayFromZero)
+            Dim avgLikert As Decimal = Decimal.Round(answered.Average(Function(i) i.RataRataLikert), 2, MidpointRounding.AwayFromZero)
+
+            Return New PillarScoreSummary With {
+                .KodePilar = kode,
+                .NamaPilar = nama,
+                .JudulSingkat = judulSingkat,
+                .DeskripsiSingkat = deskripsi,
+                .JumlahButir = butirCount,
+                .RataRataLikert = avgLikert,
+                .IndeksSkor = avgIndeks,
+                .Predikat = AdminExportHelper.ResolvePredicate(avgIndeks)
+            }
+        End Function
+
+    End Class
+
+End Namespace

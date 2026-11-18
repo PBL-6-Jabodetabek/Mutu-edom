@@ -1,0 +1,87 @@
+Namespace Models
+
+    ''' <summary>
+    ''' Ringkasan profil dosen pengampu untuk header dan laporan Portal Dosen.
+    ''' </summary>
+    Public Class DosenProfileSummary
+        Public Property IdDosen As Integer
+        Public Property Nip As String = String.Empty
+        Public Property Nidn As String = String.Empty
+        Public Property NamaLengkap As String = String.Empty
+        Public Property NamaProdi As String = String.Empty
+        Public Property IkatanKerja As String = String.Empty
+        Public Property JabatanFungsional As String = String.Empty
+        Public Property StatusKeaktifan As String = "Aktif"
+    End Class
+
+    ''' <summary>
+    ''' Ringkasan capaian per pilar kompetensi EDOM (A–D) lengkap dengan jumlah butir,
+    ''' rata-rata Likert (1–5), indeks (0–100), dan predikat mutu.
+    ''' </summary>
+    Public Class PillarScoreSummary
+        Public Property KodePilar As String = String.Empty
+        Public Property NamaPilar As String = String.Empty
+        Public Property JudulSingkat As String = String.Empty
+        Public Property DeskripsiSingkat As String = String.Empty
+        Public Property JumlahButir As Integer
+        Public Property RataRataLikert As Decimal
+        Public Property IndeksSkor As Decimal
+        Public Property Predikat As String = "Belum Ada Data"
+    End Class
+
+    ''' <summary>
+    ''' Ringkasan evaluasi EDOM satu kelas perkuliahan yang diampu oleh dosen.
+    ''' </summary>
+    Public Class ClassSummaryItem
+        Public Property IdKelas As Integer
+        Public Property KodeMk As String = String.Empty
+        Public Property NamaMatkul As String = String.Empty
+        Public Property NamaKelas As String = String.Empty
+        Public Property Sks As Short
+        Public Property SemesterKurikulum As Short
+        Public Property NamaSemester As String = String.Empty
+        Public Property SkorPedagogik As Decimal?
+        Public Property SkorProfesional As Decimal?
+        Public Property SkorKepribadian As Decimal?
+        Public Property SkorSosial As Decimal?
+        Public Property NilaiEdom As Decimal?
+        Public Property Predikat As String = "Belum Ada Data"
+        Public Property HurufMutu As String = "-"
+        Public Property JumlahResponden As Integer
+        Public Property JumlahPeserta As Integer
+    End Class
+
+    ''' <summary>
+    ''' Paket data lengkap untuk Dashboard Utama Portal Dosen.
+    ''' </summary>
+    Public Class DosenPortalDashboardData
+        Public Property Profile As New DosenProfileSummary()
+        Public Property ActiveSemester As SemesterRecord
+        Public Property IndeksMutuEdom As Decimal?
+        Public Property Predikat As String = "Belum Ada Data"
+        Public Property HurufMutu As String = "-"
+        Public Property TotalResponden As Integer
+        Public Property TotalPeserta As Integer
+        Public Property PillarScores As New List(Of PillarScoreSummary)()
+        Public Property Courses As New List(Of ClassSummaryItem)()
+
+        Public ReadOnly Property PersentasePartisipasi As Decimal
+            Get
+                If TotalPeserta <= 0 Then Return 0D
+                Return Math.Round((TotalResponden * 100D) / TotalPeserta, 1, MidpointRounding.AwayFromZero)
+            End Get
+        End Property
+    End Class
+
+    ''' <summary>
+    ''' Paket data lengkap halaman Rincian Evaluasi 27 Indikator untuk satu kelas dosen.
+    ''' </summary>
+    Public Class DosenClassDetailData
+        Public Property Profile As New DosenProfileSummary()
+        Public Property ActiveSemester As SemesterRecord
+        Public Property ClassSummary As New ClassSummaryItem()
+        Public Property PillarScores As New List(Of PillarScoreSummary)()
+        Public Property Indicators As New List(Of IndikatorKelasDetailItem)()
+    End Class
+
+End Namespace

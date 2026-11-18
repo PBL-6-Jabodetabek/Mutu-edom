@@ -92,27 +92,13 @@ Namespace Forms.Auth
                 OpenPortalForm(New Forms.Mahasiswa.MahasiswaMainForm())
             Case "dosen"
                 ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (DOSEN).")
-                ShowPendingPortalNotice("Portal Dosen", "Portal Dosen akan diaktifkan pada Tahap 5.", session)
+                OpenPortalForm(New Forms.Dosen.DosenDashboardForm())
             Case Else
                 SessionContext.ClearSession()
                 txtIdentity.HasError = True
                 txtPassword.HasError = True
                 ShowErrorFeedback($"Peran '{session.Role}' tidak dikenali oleh sistem.")
         End Select
-    End Sub
-
-    Private Sub ShowPendingPortalNotice(portalTitle As String, nextPhaseNote As String, session As UserSession)
-        MessageBox.Show(
-            $"Autentikasi berhasil untuk {portalTitle}.{Environment.NewLine}{Environment.NewLine}" &
-            $"Nama: {session.DisplayName}{Environment.NewLine}" &
-            $"Identitas: {session.IdentityNumber}{Environment.NewLine}" &
-            $"Peran: {session.Role.ToUpperInvariant()}{Environment.NewLine}{Environment.NewLine}" &
-            nextPhaseNote,
-            $"Mutu EDOM — {portalTitle}",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information)
-
-        SessionContext.ClearSession()
     End Sub
 
     ''' <summary>
