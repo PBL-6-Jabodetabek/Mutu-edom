@@ -880,12 +880,14 @@ Namespace Services
 
             Const sql As String =
                 "WITH kelas_base AS (" &
-                "    SELECT k.id_kelas, k.nama_kelas, k.id_matkul, mk.nama_matkul, mk.semester_kurikulum, " &
+                "    SELECT k.id_kelas, k.id_kelas_induk, COALESCE(ki.nama_kelas, k.nama_kelas) AS nama_kelas_tampil, " &
+                "           k.id_matkul, mk.nama_matkul, mk.semester_kurikulum, " &
                 "           mk.id_prodi, ps.nama_prodi, k.id_dosen, d.nama_lengkap AS nama_dosen, d.nip, " &
                 "           k.id_semester, s.nama_semester, mk.is_wajib_edom, k.created_at, " &
                 "           COUNT(DISTINCT pk.id_mahasiswa) AS peserta_cnt, " &
                 "           COUNT(DISTINCT mes.id_mahasiswa) AS mengisi_cnt " &
                 "    FROM kelas_kuliah k " &
+                "    LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = k.id_kelas_induk " &
                 "    INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
                 "    INNER JOIN program_studi ps ON ps.id_prodi = mk.id_prodi " &
                 "    INNER JOIN dosen d ON d.id_dosen = k.id_dosen " &
@@ -895,17 +897,17 @@ Namespace Services
                 "    WHERE (@semId = 0 OR k.id_semester = @semId) " &
                 "      AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
                 "      AND (@smtKur = 0 OR mk.semester_kurikulum = @smtKur) " &
-                "      AND (@q = '' OR k.nama_kelas ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR d.nama_lengkap ILIKE '%' || @q || '%') " &
-                "    GROUP BY k.id_kelas, k.nama_kelas, k.id_matkul, mk.nama_matkul, mk.semester_kurikulum, mk.id_prodi, ps.nama_prodi, k.id_dosen, d.nama_lengkap, d.nip, k.id_semester, s.nama_semester, mk.is_wajib_edom, k.created_at" &
+                "      AND (@q = '' OR COALESCE(ki.nama_kelas, k.nama_kelas) ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR d.nama_lengkap ILIKE '%' || @q || '%') " &
+                "    GROUP BY k.id_kelas, k.id_kelas_induk, ki.nama_kelas, k.nama_kelas, k.id_matkul, mk.nama_matkul, mk.semester_kurikulum, mk.id_prodi, ps.nama_prodi, k.id_dosen, d.nama_lengkap, d.nip, k.id_semester, s.nama_semester, mk.is_wajib_edom, k.created_at" &
                 ") " &
-                "SELECT id_kelas, nama_kelas, id_matkul, nama_matkul, semester_kurikulum, id_prodi, nama_prodi, " &
+                "SELECT id_kelas, id_kelas_induk, nama_kelas_tampil, id_matkul, nama_matkul, semester_kurikulum, id_prodi, nama_prodi, " &
                 "       id_dosen, nama_dosen, nip, id_semester, nama_semester, is_wajib_edom, created_at, " &
                 "       peserta_cnt, mengisi_cnt, COUNT(*) OVER() AS total_rows " &
                 "FROM kelas_base " &
                 "WHERE (@status = '' " &
                 "       OR (@status = 'SELESAI' AND peserta_cnt > 0 AND mengisi_cnt >= peserta_cnt) " &
                 "       OR (@status = 'BERLANGSUNG' AND (peserta_cnt = 0 OR mengisi_cnt < peserta_cnt))) " &
-                "ORDER BY nama_kelas ASC, nama_matkul ASC " &
+                "ORDER BY nama_kelas_tampil ASC, nama_matkul ASC " &
                 "LIMIT @limit OFFSET @offset;"
 
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
@@ -921,24 +923,25 @@ Namespace Services
 
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()
-                            result.TotalCount = Convert.ToInt32(reader.GetInt64(16))
+                            result.TotalCount = Convert.ToInt32(reader.GetInt64(17))
                             result.Items.Add(New KelasRecord With {
                                 .IdKelas = reader.GetInt32(0),
-                                .NamaKelas = reader.GetString(1),
-                                .IdMatkul = reader.GetInt32(2),
-                                .NamaMatkul = reader.GetString(3),
-                                .SemesterKurikulum = reader.GetInt16(4),
-                                .IdProdi = reader.GetInt32(5),
-                                .NamaProdi = reader.GetString(6),
-                                .IdDosen = reader.GetInt32(7),
-                                .NamaDosen = reader.GetString(8),
-                                .NipDosen = reader.GetString(9),
-                                .IdSemester = reader.GetInt32(10),
-                                .NamaSemester = reader.GetString(11),
-                                .IsWajibEdom = reader.GetBoolean(12),
-                                .CreatedAt = reader.GetFieldValue(Of DateTimeOffset)(13),
-                                .JumlahPeserta = Convert.ToInt32(reader.GetInt64(14)),
-                                .JumlahMengisi = Convert.ToInt32(reader.GetInt64(15))
+                                .IdKelasInduk = If(reader.IsDBNull(1), CType(Nothing, Integer?), reader.GetInt32(1)),
+                                .NamaKelas = reader.GetString(2),
+                                .IdMatkul = reader.GetInt32(3),
+                                .NamaMatkul = reader.GetString(4),
+                                .SemesterKurikulum = reader.GetInt16(5),
+                                .IdProdi = reader.GetInt32(6),
+                                .NamaProdi = reader.GetString(7),
+                                .IdDosen = reader.GetInt32(8),
+                                .NamaDosen = reader.GetString(9),
+                                .NipDosen = reader.GetString(10),
+                                .IdSemester = reader.GetInt32(11),
+                                .NamaSemester = reader.GetString(12),
+                                .IsWajibEdom = reader.GetBoolean(13),
+                                .CreatedAt = reader.GetFieldValue(Of DateTimeOffset)(14),
+                                .JumlahPeserta = Convert.ToInt32(reader.GetInt64(15)),
+                                .JumlahMengisi = Convert.ToInt32(reader.GetInt64(16))
                             })
                         End While
                     End Using
@@ -951,18 +954,33 @@ Namespace Services
         Public Shared Async Function SaveKelasAsync(req As KelasSaveRequest) As Task(Of Integer)
             If req Is Nothing Then Throw New ArgumentNullException(NameOf(req))
             Dim namaClean As String = If(req.NamaKelas, String.Empty).Trim().ToUpperInvariant()
-            If String.IsNullOrWhiteSpace(namaClean) Then Throw New ArgumentException("Nama kelas wajib diisi (contoh: TI-5A).")
+            If (Not req.IdKelasInduk.HasValue OrElse req.IdKelasInduk.Value <= 0) AndAlso String.IsNullOrWhiteSpace(namaClean) Then
+                Throw New ArgumentException("Kelas induk wajib dipilih (contoh: TI-5A).")
+            End If
             If req.IdMatkul <= 0 OrElse req.IdDosen <= 0 OrElse req.IdSemester <= 0 Then
                 Throw New ArgumentException("Mata kuliah, dosen pengampu, dan semester wajib dipilih.")
             End If
 
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
+                If req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0 Then
+                    Const kiSql As String = "SELECT nama_kelas FROM kelas_induk WHERE id_kelas_induk = @kid LIMIT 1;"
+                    Using kiCmd As New NpgsqlCommand(kiSql, conn)
+                        kiCmd.Parameters.AddWithValue("@kid", req.IdKelasInduk.Value)
+                        Dim resolved = Await kiCmd.ExecuteScalarAsync()
+                        If resolved Is Nothing OrElse resolved Is DBNull.Value Then
+                            Throw New ArgumentException("Kelas induk yang dipilih tidak ditemukan.")
+                        End If
+                        namaClean = resolved.ToString()
+                    End Using
+                End If
+
                 If req.IdKelas <= 0 Then
                     Const insertSql As String =
-                        "INSERT INTO kelas_kuliah (nama_kelas, id_matkul, id_dosen, id_semester) " &
-                        "VALUES (@nama, @mk, @dosen, @sem) RETURNING id_kelas;"
+                        "INSERT INTO kelas_kuliah (id_kelas_induk, nama_kelas, id_matkul, id_dosen, id_semester) " &
+                        "VALUES (@kid, @nama, @mk, @dosen, @sem) RETURNING id_kelas;"
                     Using cmd As New NpgsqlCommand(insertSql, conn)
+                        cmd.Parameters.AddWithValue("@kid", If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, CObj(req.IdKelasInduk.Value), DBNull.Value))
                         cmd.Parameters.AddWithValue("@nama", namaClean)
                         cmd.Parameters.AddWithValue("@mk", req.IdMatkul)
                         cmd.Parameters.AddWithValue("@dosen", req.IdDosen)
@@ -971,9 +989,10 @@ Namespace Services
                     End Using
                 Else
                     Const updateSql As String =
-                        "UPDATE kelas_kuliah SET nama_kelas = @nama, id_matkul = @mk, id_dosen = @dosen, id_semester = @sem " &
+                        "UPDATE kelas_kuliah SET id_kelas_induk = @kid, nama_kelas = @nama, id_matkul = @mk, id_dosen = @dosen, id_semester = @sem " &
                         "WHERE id_kelas = @id;"
                     Using cmd As New NpgsqlCommand(updateSql, conn)
+                        cmd.Parameters.AddWithValue("@kid", If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, CObj(req.IdKelasInduk.Value), DBNull.Value))
                         cmd.Parameters.AddWithValue("@nama", namaClean)
                         cmd.Parameters.AddWithValue("@mk", req.IdMatkul)
                         cmd.Parameters.AddWithValue("@dosen", req.IdDosen)
@@ -989,16 +1008,17 @@ Namespace Services
         Public Shared Async Function GetPesertaKelasChecklistAsync(idKelas As Integer, Optional searchQuery As String = "") As Task(Of List(Of PesertaKelasItem))
             Dim q As String = If(searchQuery, String.Empty).Trim()
             Const sql As String =
-                "SELECT m.id_mahasiswa, m.nim, m.nama_lengkap, m.nama_kelas_induk, ps.nama_prodi, " &
+                "SELECT m.id_mahasiswa, m.nim, m.nama_lengkap, COALESCE(ki.nama_kelas, m.nama_kelas_induk) AS nama_kelas_tampil, ps.nama_prodi, " &
                 "       (pk.id_peserta IS NOT NULL) AS is_enrolled, " &
                 "       COALESCE(mes.is_selesai, FALSE) AS sudah_mengisi " &
                 "FROM mahasiswa m " &
                 "INNER JOIN program_studi ps ON ps.id_prodi = m.id_prodi " &
+                "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = m.id_kelas_induk " &
                 "LEFT JOIN peserta_kelas pk ON pk.id_mahasiswa = m.id_mahasiswa AND pk.id_kelas = @kelasId " &
                 "LEFT JOIN mahasiswa_evaluasi_status mes ON mes.id_mahasiswa = m.id_mahasiswa AND mes.id_kelas = @kelasId " &
                 "WHERE m.status_akademik = 'Aktif' " &
-                "  AND (@q = '' OR m.nama_lengkap ILIKE '%' || @q || '%' OR m.nim ILIKE '%' || @q || '%' OR m.nama_kelas_induk ILIKE '%' || @q || '%') " &
-                "ORDER BY (pk.id_peserta IS NOT NULL) DESC, m.nama_kelas_induk ASC, m.nama_lengkap ASC;"
+                "  AND (@q = '' OR m.nama_lengkap ILIKE '%' || @q || '%' OR m.nim ILIKE '%' || @q || '%' OR COALESCE(ki.nama_kelas, m.nama_kelas_induk) ILIKE '%' || @q || '%') " &
+                "ORDER BY (pk.id_peserta IS NOT NULL) DESC, nama_kelas_tampil ASC, m.nama_lengkap ASC;"
 
             Dim items As New List(Of PesertaKelasItem)()
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
