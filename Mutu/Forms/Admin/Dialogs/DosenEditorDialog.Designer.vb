@@ -38,7 +38,6 @@ Namespace Forms.Admin.Dialogs
             cboStatus = New ComboBox()
             pnlAccountBox = New Mutu.Controls.RoundedPanel()
             chkCreateAccount = New CheckBox()
-            lblAccountHint = New Label()
             lblPassword = New Label()
             txtPassword = New Mutu.Controls.RoundedTextBox()
             lblFormError = New Label()
@@ -217,7 +216,6 @@ Namespace Forms.Admin.Dialogs
             pnlAccountBox.BorderWidth = 1.0F
             pnlAccountBox.Controls.Add(txtPassword)
             pnlAccountBox.Controls.Add(lblPassword)
-            pnlAccountBox.Controls.Add(lblAccountHint)
             pnlAccountBox.Controls.Add(chkCreateAccount)
             pnlAccountBox.CornerRadius = 10
             pnlAccountBox.FillColor = Color.FromArgb(248, 250, 252)
@@ -233,14 +231,6 @@ Namespace Forms.Admin.Dialogs
             chkCreateAccount.Location = New Point(16, 14)
             chkCreateAccount.Name = "chkCreateAccount"
             chkCreateAccount.Text = "Buat / Reset Akun Login Portal Dosen"
-            '
-            ' lblAccountHint
-            '
-            lblAccountHint.AutoSize = True
-            lblAccountHint.Font = New Font("Segoe UI", 8.0!, FontStyle.Regular)
-            lblAccountHint.ForeColor = Color.FromArgb(100, 116, 139)
-            lblAccountHint.Location = New Point(16, 38)
-            lblAccountHint.Name = "lblAccountHint"
             '
             ' lblPassword
             '
@@ -351,7 +341,6 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents cboStatus As ComboBox
         Friend WithEvents pnlAccountBox As Mutu.Controls.RoundedPanel
         Friend WithEvents chkCreateAccount As CheckBox
-        Friend WithEvents lblAccountHint As Label
         Friend WithEvents lblPassword As Label
         Friend WithEvents txtPassword As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblFormError As Label

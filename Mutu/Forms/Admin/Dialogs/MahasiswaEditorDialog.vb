@@ -5,12 +5,15 @@ Imports Mutu.Services
 Namespace Forms.Admin.Dialogs
 
     ''' <summary>
-    ''' Dialog modal untuk menambah atau memperbarui data Mahasiswa serta sinkronisasi akun login portal mahasiswa.
+    ''' Dialog modal untuk menambah atau memperbarui data Mahasiswa, memilih Kelas Induk dari master tabel kelas_induk,
+    ''' serta menyinkronkan akun login portal mahasiswa.
     ''' </summary>
     Public Class MahasiswaEditorDialog
 
         Private ReadOnly _existingRecord As MahasiswaRecord
         Private ReadOnly _prodiList As List(Of ProgramStudiItem)
+        Private _kelasIndukList As New List(Of KelasIndukRecord)()
+        Private _isInitializing As Boolean = True
 
         Public Sub New(prodiList As List(Of ProgramStudiItem), Optional existingRecord As MahasiswaRecord = Nothing)
             InitializeComponent()
@@ -18,41 +21,103 @@ Namespace Forms.Admin.Dialogs
             _existingRecord = existingRecord
         End Sub
 
-        Private Sub MahasiswaEditorDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Private Async Sub MahasiswaEditorDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
-            PopulateDropdowns()
+            _isInitializing = True
+            Try
+                PopulateStaticDropdowns()
+                Await LoadKelasIndukDropdownAsync()
 
-            If _existingRecord Is Nothing Then
-                lblDialogTitle.Text = "Tambah Data Mahasiswa Baru"
-                Text = "Tambah Mahasiswa — Mutu EDOM"
-                nudAngkatan.Value = Math.Max(nudAngkatan.Minimum, Math.Min(nudAngkatan.Maximum, DateTime.Now.Year))
-                chkCreateAccount.Checked = True
-            Else
-                lblDialogTitle.Text = "Edit Data Mahasiswa"
-                Text = "Edit Mahasiswa — Mutu EDOM"
-                txtNim.Text = _existingRecord.Nim
-                txtKelasInduk.Text = _existingRecord.NamaKelasInduk
-                txtNama.Text = _existingRecord.NamaLengkap
-                cboProdi.SelectedValue = _existingRecord.IdProdi
-                cboStatusAkademik.SelectedItem = _existingRecord.StatusAkademik
-                nudAngkatan.Value = Math.Max(nudAngkatan.Minimum, Math.Min(nudAngkatan.Maximum, _existingRecord.Angkatan))
-                nudSemester.Value = Math.Max(nudSemester.Minimum, Math.Min(nudSemester.Maximum, _existingRecord.SemesterSaatIni))
-                chkCreateAccount.Checked = False
-                chkCreateAccount.Text = If(_existingRecord.IdUser.HasValue,
-                                           "Reset Kata Sandi Akun Login Mahasiswa",
-                                           "Buat Akun Login Portal Mahasiswa")
-            End If
+                If _existingRecord Is Nothing Then
+                    lblDialogTitle.Text = "Tambah Data Mahasiswa Baru"
+                    Text = "Tambah Mahasiswa — Mutu EDOM"
+                    nudAngkatan.Value = Math.Max(nudAngkatan.Minimum, Math.Min(nudAngkatan.Maximum, DateTime.Now.Year))
+                    chkCreateAccount.Checked = True
+                    ApplySelectedKelasDefaults()
+                Else
+                    lblDialogTitle.Text = "Edit Data Mahasiswa"
+                    Text = "Edit Mahasiswa — Mutu EDOM"
+                    txtNim.Text = _existingRecord.Nim
+                    txtNama.Text = _existingRecord.NamaLengkap
+                    cboProdi.SelectedValue = _existingRecord.IdProdi
+                    cboStatusAkademik.SelectedItem = _existingRecord.StatusAkademik
+                    nudAngkatan.Value = Math.Max(nudAngkatan.Minimum, Math.Min(nudAngkatan.Maximum, _existingRecord.Angkatan))
+                    nudSemester.Value = Math.Max(nudSemester.Minimum, Math.Min(nudSemester.Maximum, _existingRecord.SemesterSaatIni))
 
-            UpdatePasswordFieldState()
+                    If _existingRecord.IdKelasInduk.HasValue Then
+                        cboKelasInduk.SelectedValue = _existingRecord.IdKelasInduk.Value
+                    ElseIf Not String.IsNullOrWhiteSpace(_existingRecord.NamaKelasInduk) Then
+                        Dim matched = _kelasIndukList.FirstOrDefault(
+                            Function(k) String.Equals(k.NamaKelas, _existingRecord.NamaKelasInduk, StringComparison.OrdinalIgnoreCase))
+                        If matched IsNot Nothing Then
+                            cboKelasInduk.SelectedValue = matched.IdKelasInduk
+                        End If
+                    End If
+
+                    chkCreateAccount.Checked = False
+                    chkCreateAccount.Text = If(_existingRecord.IdUser.HasValue,
+                                               "Reset Kata Sandi Akun Login Mahasiswa",
+                                               "Buat Akun Login Portal Mahasiswa")
+                End If
+
+                UpdatePasswordFieldState()
+            Finally
+                _isInitializing = False
+            End Try
         End Sub
 
-        Private Sub PopulateDropdowns()
+        Private Sub PopulateStaticDropdowns()
             cboProdi.DisplayMember = NameOf(ProgramStudiItem.NamaProdi)
             cboProdi.ValueMember = NameOf(ProgramStudiItem.IdProdi)
             cboProdi.DataSource = New List(Of ProgramStudiItem)(_prodiList)
 
             cboStatusAkademik.Items.AddRange({"Aktif", "Cuti Akademik", "Lulus", "Nonaktif"})
             cboStatusAkademik.SelectedIndex = 0
+        End Sub
+
+        Private Async Function LoadKelasIndukDropdownAsync(Optional selectKelasIndukId As Integer? = Nothing) As Task
+            Try
+                _kelasIndukList = Await AdminMasterService.GetAllKelasIndukAsync(onlyActive:=True)
+            Catch ex As Exception
+                _kelasIndukList = New List(Of KelasIndukRecord)()
+                ShowError($"Gagal memuat daftar kelas induk (pastikan migrasi 002_add_kelas_induk.sql sudah dijalankan): {ex.Message}")
+            End Try
+
+            cboKelasInduk.DisplayMember = NameOf(KelasIndukRecord.DisplayLabel)
+            cboKelasInduk.ValueMember = NameOf(KelasIndukRecord.IdKelasInduk)
+            cboKelasInduk.DataSource = _kelasIndukList
+
+            If selectKelasIndukId.HasValue AndAlso _kelasIndukList.Any(Function(k) k.IdKelasInduk = selectKelasIndukId.Value) Then
+                cboKelasInduk.SelectedValue = selectKelasIndukId.Value
+            ElseIf _kelasIndukList.Count > 0 Then
+                cboKelasInduk.SelectedIndex = 0
+            End If
+        End Function
+
+        Private Sub cboKelasInduk_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboKelasInduk.SelectedIndexChanged
+            If _isInitializing Then Return
+            ApplySelectedKelasDefaults()
+        End Sub
+
+        Private Sub ApplySelectedKelasDefaults()
+            Dim selected = TryCast(cboKelasInduk.SelectedItem, KelasIndukRecord)
+            If selected Is Nothing Then Return
+
+            cboProdi.SelectedValue = selected.IdProdi
+            nudAngkatan.Value = Math.Max(nudAngkatan.Minimum, Math.Min(nudAngkatan.Maximum, selected.Angkatan))
+            nudSemester.Value = Math.Max(nudSemester.Minimum, Math.Min(nudSemester.Maximum, selected.SemesterSaatIni))
+        End Sub
+
+        Private Async Sub btnAddKelasInduk_Click(sender As Object, e As EventArgs) Handles btnAddKelasInduk.Click
+            Using dlg As New KelasIndukEditorDialog(_prodiList)
+                If dlg.ShowDialog(Me) = DialogResult.OK Then
+                    Dim prevInit As Boolean = _isInitializing
+                    _isInitializing = True
+                    Await LoadKelasIndukDropdownAsync(dlg.SavedKelasIndukId)
+                    _isInitializing = prevInit
+                    ApplySelectedKelasDefaults()
+                End If
+            End Using
         End Sub
 
         Private Sub chkCreateAccount_CheckedChanged(sender As Object, e As EventArgs) Handles chkCreateAccount.CheckedChanged
@@ -71,8 +136,8 @@ Namespace Forms.Admin.Dialogs
             ClearErrors()
 
             Dim nim As String = txtNim.Text.Trim()
-            Dim kelasInduk As String = txtKelasInduk.Text.Trim().ToUpperInvariant()
             Dim nama As String = txtNama.Text.Trim()
+            Dim selectedKelas = TryCast(cboKelasInduk.SelectedItem, KelasIndukRecord)
 
             If String.IsNullOrWhiteSpace(nim) Then
                 txtNim.HasError = True
@@ -81,10 +146,9 @@ Namespace Forms.Admin.Dialogs
                 Return
             End If
 
-            If String.IsNullOrWhiteSpace(kelasInduk) Then
-                txtKelasInduk.HasError = True
-                ShowError("Kelas induk wajib diisi (contoh: TI-5A).")
-                txtKelasInduk.FocusInput()
+            If selectedKelas Is Nothing Then
+                ShowError("Kelas induk wajib dipilih (klik tombol + di kanan jika kelas belum tersedia).")
+                cboKelasInduk.Focus()
                 Return
             End If
 
@@ -112,7 +176,8 @@ Namespace Forms.Admin.Dialogs
                 .Nim = nim,
                 .NamaLengkap = nama,
                 .IdProdi = DirectCast(cboProdi.SelectedValue, Integer),
-                .NamaKelasInduk = kelasInduk,
+                .IdKelasInduk = selectedKelas.IdKelasInduk,
+                .NamaKelasInduk = selectedKelas.NamaKelas,
                 .Angkatan = CShort(nudAngkatan.Value),
                 .SemesterSaatIni = CShort(nudSemester.Value),
                 .StatusAkademik = If(cboStatusAkademik.SelectedItem?.ToString(), "Aktif"),
@@ -139,7 +204,6 @@ Namespace Forms.Admin.Dialogs
 
         Private Sub ClearErrors()
             txtNim.HasError = False
-            txtKelasInduk.HasError = False
             txtNama.HasError = False
             txtPassword.HasError = False
             lblFormError.Visible = False

@@ -253,10 +253,126 @@ Namespace Services
 
 #End Region
 
-#Region "Manajemen Mahasiswa"
+#Region "Master Kelas Induk & Mahasiswa"
+
+        Public Shared Async Function GetAllKelasIndukAsync(Optional onlyActive As Boolean = True,
+                                                           Optional idProdi As Integer? = Nothing) As Task(Of List(Of KelasIndukRecord))
+            Dim prodiFilter As Integer = If(idProdi.HasValue, idProdi.Value, 0)
+            Const sql As String =
+                "SELECT ki.id_kelas_induk, ki.nama_kelas, ki.id_prodi, ps.kode_prodi, ps.nama_prodi, " &
+                "       ki.angkatan, ki.semester_saat_ini, ki.is_aktif, COUNT(m.id_mahasiswa) AS jml_mhs " &
+                "FROM kelas_induk ki " &
+                "INNER JOIN program_studi ps ON ps.id_prodi = ki.id_prodi " &
+                "LEFT JOIN mahasiswa m ON m.id_kelas_induk = ki.id_kelas_induk " &
+                "WHERE (@onlyActive = FALSE OR ki.is_aktif = TRUE) " &
+                "  AND (@prodiId = 0 OR ki.id_prodi = @prodiId) " &
+                "GROUP BY ki.id_kelas_induk, ki.nama_kelas, ki.id_prodi, ps.kode_prodi, ps.nama_prodi, ki.angkatan, ki.semester_saat_ini, ki.is_aktif " &
+                "ORDER BY ps.kode_prodi ASC, ki.semester_saat_ini ASC, ki.nama_kelas ASC;"
+
+            Dim items As New List(Of KelasIndukRecord)()
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@onlyActive", onlyActive)
+                    cmd.Parameters.AddWithValue("@prodiId", prodiFilter)
+                    Using reader = Await cmd.ExecuteReaderAsync()
+                        While Await reader.ReadAsync()
+                            items.Add(New KelasIndukRecord With {
+                                .IdKelasInduk = reader.GetInt32(0),
+                                .NamaKelas = reader.GetString(1),
+                                .IdProdi = reader.GetInt32(2),
+                                .KodeProdi = reader.GetString(3),
+                                .NamaProdi = reader.GetString(4),
+                                .Angkatan = reader.GetInt16(5),
+                                .SemesterSaatIni = reader.GetInt16(6),
+                                .IsAktif = reader.GetBoolean(7),
+                                .JumlahMahasiswa = Convert.ToInt32(reader.GetInt64(8))
+                            })
+                        End While
+                    End Using
+                End Using
+            End Using
+            Return items
+        End Function
+
+        Public Shared Async Function SaveKelasIndukAsync(req As KelasIndukSaveRequest) As Task(Of Integer)
+            If req Is Nothing Then Throw New ArgumentNullException(NameOf(req))
+            Dim namaClean As String = If(req.NamaKelas, String.Empty).Trim().ToUpperInvariant()
+            If String.IsNullOrWhiteSpace(namaClean) Then
+                Throw New ArgumentException("Nama kelas wajib diisi (contoh: TI-2A, TMD-5C).")
+            End If
+            If req.IdProdi <= 0 Then Throw New ArgumentException("Program studi wajib dipilih.")
+            If req.SemesterSaatIni < 1S OrElse req.SemesterSaatIni > 14S Then
+                Throw New ArgumentException("Semester kelas harus antara 1 sampai 14.")
+            End If
+
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                Using tx As NpgsqlTransaction = Await conn.BeginTransactionAsync()
+                    Try
+                        Dim savedId As Integer
+                        If req.IdKelasInduk <= 0 Then
+                            Const insSql As String =
+                                "INSERT INTO kelas_induk (nama_kelas, id_prodi, angkatan, semester_saat_ini, is_aktif) " &
+                                "VALUES (@nama, @prodi, @angkatan, @smt, @aktif) " &
+                                "RETURNING id_kelas_induk;"
+                            Using cmd As New NpgsqlCommand(insSql, conn, tx)
+                                cmd.Parameters.AddWithValue("@nama", namaClean)
+                                cmd.Parameters.AddWithValue("@prodi", req.IdProdi)
+                                cmd.Parameters.AddWithValue("@angkatan", req.Angkatan)
+                                cmd.Parameters.AddWithValue("@smt", req.SemesterSaatIni)
+                                cmd.Parameters.AddWithValue("@aktif", req.IsAktif)
+                                savedId = Convert.ToInt32(Await cmd.ExecuteScalarAsync())
+                            End Using
+                        Else
+                            Const updSql As String =
+                                "UPDATE kelas_induk SET nama_kelas = @nama, id_prodi = @prodi, angkatan = @angkatan, " &
+                                "semester_saat_ini = @smt, is_aktif = @aktif WHERE id_kelas_induk = @id;"
+                            Using cmd As New NpgsqlCommand(updSql, conn, tx)
+                                cmd.Parameters.AddWithValue("@nama", namaClean)
+                                cmd.Parameters.AddWithValue("@prodi", req.IdProdi)
+                                cmd.Parameters.AddWithValue("@angkatan", req.Angkatan)
+                                cmd.Parameters.AddWithValue("@smt", req.SemesterSaatIni)
+                                cmd.Parameters.AddWithValue("@aktif", req.IsAktif)
+                                cmd.Parameters.AddWithValue("@id", req.IdKelasInduk)
+                                Await cmd.ExecuteNonQueryAsync()
+                            End Using
+
+                            ' Sinkronkan nama kelas denormalized pada mahasiswa & kelas_kuliah
+                            Const syncMhsSql As String = "UPDATE mahasiswa SET nama_kelas_induk = @nama WHERE id_kelas_induk = @id;"
+                            Using syncMhsCmd As New NpgsqlCommand(syncMhsSql, conn, tx)
+                                syncMhsCmd.Parameters.AddWithValue("@nama", namaClean)
+                                syncMhsCmd.Parameters.AddWithValue("@id", req.IdKelasInduk)
+                                Await syncMhsCmd.ExecuteNonQueryAsync()
+                            End Using
+
+                            Const syncKelasSql As String = "UPDATE kelas_kuliah SET nama_kelas = @nama WHERE id_kelas_induk = @id;"
+                            Using syncKelasCmd As New NpgsqlCommand(syncKelasSql, conn, tx)
+                                syncKelasCmd.Parameters.AddWithValue("@nama", namaClean)
+                                syncKelasCmd.Parameters.AddWithValue("@id", req.IdKelasInduk)
+                                Await syncKelasCmd.ExecuteNonQueryAsync()
+                            End Using
+
+                            savedId = req.IdKelasInduk
+                        End If
+
+                        Await tx.CommitAsync()
+                        Return savedId
+                    Catch
+                        tx.Rollback()
+                        Throw
+                    End Try
+                End Using
+            End Using
+        End Function
 
         Public Shared Async Function GetDistinctKelasIndukAsync() As Task(Of List(Of String))
-            Const sql As String = "SELECT DISTINCT nama_kelas_induk FROM mahasiswa ORDER BY nama_kelas_induk ASC;"
+            Const sql As String =
+                "SELECT nama_kelas FROM (" &
+                "    SELECT nama_kelas FROM kelas_induk WHERE is_aktif = TRUE " &
+                "    UNION " &
+                "    SELECT DISTINCT nama_kelas_induk AS nama_kelas FROM mahasiswa WHERE TRIM(COALESCE(nama_kelas_induk, '')) <> ''" &
+                ") t ORDER BY nama_kelas ASC;"
             Dim items As New List(Of String)()
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
@@ -289,7 +405,7 @@ Namespace Services
                 "    COUNT(*), " &
                 "    COUNT(*) FILTER (WHERE status_akademik = 'Aktif' AND wajib_cnt > 0 AND selesai_cnt >= wajib_cnt), " &
                 "    COUNT(*) FILTER (WHERE status_akademik = 'Aktif' AND (wajib_cnt = 0 OR selesai_cnt < wajib_cnt)), " &
-                "    (SELECT COUNT(DISTINCT nama_kelas_induk) FROM mahasiswa)" &
+                "    (SELECT COUNT(*) FROM kelas_induk WHERE is_aktif = TRUE)" &
                 "FROM mhs_prog;"
 
             Dim summary As New MahasiswaKpiSummary()
@@ -333,22 +449,24 @@ Namespace Services
             Const sql As String =
                 "WITH mhs_data AS (" &
                 "    SELECT m.id_mahasiswa, m.id_user, m.nim, m.nama_lengkap, m.id_prodi, ps.kode_prodi, ps.nama_prodi, " &
-                "           m.nama_kelas_induk, m.angkatan, m.semester_saat_ini, m.status_akademik, m.created_at, " &
+                "           m.id_kelas_induk, COALESCE(ki.nama_kelas, m.nama_kelas_induk) AS nama_kelas_tampil, " &
+                "           m.angkatan, m.semester_saat_ini, m.status_akademik, m.created_at, " &
                 "           COUNT(DISTINCT k.id_kelas) FILTER (WHERE mk.is_wajib_edom = TRUE) AS wajib_cnt, " &
                 "           COUNT(DISTINCT mes.id_kelas) AS selesai_cnt " &
                 "    FROM mahasiswa m " &
                 "    INNER JOIN program_studi ps ON ps.id_prodi = m.id_prodi " &
+                "    LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = m.id_kelas_induk " &
                 "    LEFT JOIN peserta_kelas pk ON pk.id_mahasiswa = m.id_mahasiswa " &
                 "    LEFT JOIN kelas_kuliah k ON k.id_kelas = pk.id_kelas AND (@semId = 0 OR k.id_semester = @semId) " &
                 "    LEFT JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
                 "    LEFT JOIN mahasiswa_evaluasi_status mes ON mes.id_mahasiswa = m.id_mahasiswa AND mes.id_kelas = k.id_kelas AND mes.is_selesai = TRUE AND mk.is_wajib_edom = TRUE " &
                 "    WHERE (@prodiId = 0 OR m.id_prodi = @prodiId) " &
-                "      AND (@kelasFilter = '' OR LOWER(m.nama_kelas_induk) = LOWER(@kelasFilter)) " &
+                "      AND (@kelasFilter = '' OR LOWER(COALESCE(ki.nama_kelas, m.nama_kelas_induk)) = LOWER(@kelasFilter)) " &
                 "      AND (@q = '' OR m.nama_lengkap ILIKE '%' || @q || '%' OR m.nim ILIKE '%' || @q || '%') " &
-                "    GROUP BY m.id_mahasiswa, m.id_user, m.nim, m.nama_lengkap, m.id_prodi, ps.kode_prodi, ps.nama_prodi, m.nama_kelas_induk, m.angkatan, m.semester_saat_ini, m.status_akademik, m.created_at" &
+                "    GROUP BY m.id_mahasiswa, m.id_user, m.nim, m.nama_lengkap, m.id_prodi, ps.kode_prodi, ps.nama_prodi, m.id_kelas_induk, ki.nama_kelas, m.nama_kelas_induk, m.angkatan, m.semester_saat_ini, m.status_akademik, m.created_at" &
                 ") " &
                 "SELECT id_mahasiswa, id_user, nim, nama_lengkap, id_prodi, kode_prodi, nama_prodi, " &
-                "       nama_kelas_induk, angkatan, semester_saat_ini, status_akademik, created_at, " &
+                "       id_kelas_induk, nama_kelas_tampil, angkatan, semester_saat_ini, status_akademik, created_at, " &
                 "       wajib_cnt, selesai_cnt, COUNT(*) OVER() AS total_rows " &
                 "FROM mhs_data " &
                 "WHERE (@edomFilter = '' " &
@@ -370,7 +488,7 @@ Namespace Services
 
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()
-                            result.TotalCount = Convert.ToInt32(reader.GetInt64(14))
+                            result.TotalCount = Convert.ToInt32(reader.GetInt64(15))
                             result.Items.Add(New MahasiswaRecord With {
                                 .IdMahasiswa = reader.GetInt32(0),
                                 .IdUser = If(reader.IsDBNull(1), CType(Nothing, Integer?), reader.GetInt32(1)),
@@ -379,13 +497,14 @@ Namespace Services
                                 .IdProdi = reader.GetInt32(4),
                                 .KodeProdi = reader.GetString(5),
                                 .NamaProdi = reader.GetString(6),
-                                .NamaKelasInduk = reader.GetString(7),
-                                .Angkatan = reader.GetInt16(8),
-                                .SemesterSaatIni = reader.GetInt16(9),
-                                .StatusAkademik = reader.GetString(10),
-                                .CreatedAt = reader.GetFieldValue(Of DateTimeOffset)(11),
-                                .JumlahWajibEdom = Convert.ToInt32(reader.GetInt64(12)),
-                                .JumlahSelesaiEdom = Convert.ToInt32(reader.GetInt64(13))
+                                .IdKelasInduk = If(reader.IsDBNull(7), CType(Nothing, Integer?), reader.GetInt32(7)),
+                                .NamaKelasInduk = reader.GetString(8),
+                                .Angkatan = reader.GetInt16(9),
+                                .SemesterSaatIni = reader.GetInt16(10),
+                                .StatusAkademik = reader.GetString(11),
+                                .CreatedAt = reader.GetFieldValue(Of DateTimeOffset)(12),
+                                .JumlahWajibEdom = Convert.ToInt32(reader.GetInt64(13)),
+                                .JumlahSelesaiEdom = Convert.ToInt32(reader.GetInt64(14))
                             })
                         End While
                     End Using
@@ -400,8 +519,11 @@ Namespace Services
             Dim nimClean As String = If(req.Nim, String.Empty).Trim()
             Dim namaClean As String = If(req.NamaLengkap, String.Empty).Trim()
             Dim kelasClean As String = If(req.NamaKelasInduk, String.Empty).Trim()
-            If String.IsNullOrWhiteSpace(nimClean) OrElse String.IsNullOrWhiteSpace(namaClean) OrElse String.IsNullOrWhiteSpace(kelasClean) Then
-                Throw New ArgumentException("NIM, nama lengkap, dan kelas induk mahasiswa wajib diisi.")
+            If String.IsNullOrWhiteSpace(nimClean) OrElse String.IsNullOrWhiteSpace(namaClean) Then
+                Throw New ArgumentException("NIM dan nama lengkap mahasiswa wajib diisi.")
+            End If
+            If (Not req.IdKelasInduk.HasValue OrElse req.IdKelasInduk.Value <= 0) AndAlso String.IsNullOrWhiteSpace(kelasClean) Then
+                Throw New ArgumentException("Kelas induk mahasiswa wajib dipilih.")
             End If
             If req.IdProdi <= 0 Then Throw New ArgumentException("Program studi wajib dipilih.")
 
@@ -409,6 +531,18 @@ Namespace Services
                 Await conn.OpenAsync()
                 Using tx As NpgsqlTransaction = Await conn.BeginTransactionAsync()
                     Try
+                        If req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0 Then
+                            Const kelasSql As String = "SELECT nama_kelas FROM kelas_induk WHERE id_kelas_induk = @kid LIMIT 1;"
+                            Using kelasCmd As New NpgsqlCommand(kelasSql, conn, tx)
+                                kelasCmd.Parameters.AddWithValue("@kid", req.IdKelasInduk.Value)
+                                Dim resolvedName = Await kelasCmd.ExecuteScalarAsync()
+                                If resolvedName Is Nothing OrElse resolvedName Is DBNull.Value Then
+                                    Throw New ArgumentException("Kelas induk yang dipilih tidak ditemukan di database.")
+                                End If
+                                kelasClean = resolvedName.ToString()
+                            End Using
+                        End If
+
                         Dim linkedUserId As Integer? = Nothing
                         If req.IdMahasiswa > 0 Then
                             Const existingUserSql As String = "SELECT id_user FROM mahasiswa WHERE id_mahasiswa = @id LIMIT 1;"
@@ -431,8 +565,8 @@ Namespace Services
                         Dim savedId As Integer
                         If req.IdMahasiswa <= 0 Then
                             Const insertSql As String =
-                                "INSERT INTO mahasiswa (id_user, nim, nama_lengkap, id_prodi, nama_kelas_induk, angkatan, semester_saat_ini, status_akademik) " &
-                                "VALUES (@uid, @nim, @nama, @prodi, @kelas, @angkatan, @smt, @status) " &
+                                "INSERT INTO mahasiswa (id_user, nim, nama_lengkap, id_prodi, id_kelas_induk, nama_kelas_induk, angkatan, semester_saat_ini, status_akademik) " &
+                                "VALUES (@uid, @nim, @nama, @prodi, @kid, @kelas, @angkatan, @smt, @status) " &
                                 "RETURNING id_mahasiswa;"
                             Using cmd As New NpgsqlCommand(insertSql, conn, tx)
                                 AddMahasiswaParams(cmd, linkedUserId, nimClean, namaClean, kelasClean, req)
@@ -441,7 +575,7 @@ Namespace Services
                         Else
                             Const updateSql As String =
                                 "UPDATE mahasiswa SET id_user = COALESCE(@uid, id_user), nim = @nim, nama_lengkap = @nama, " &
-                                "id_prodi = @prodi, nama_kelas_induk = @kelas, angkatan = @angkatan, " &
+                                "id_prodi = @prodi, id_kelas_induk = @kid, nama_kelas_induk = @kelas, angkatan = @angkatan, " &
                                 "semester_saat_ini = @smt, status_akademik = @status " &
                                 "WHERE id_mahasiswa = @id;"
                             Using cmd As New NpgsqlCommand(updateSql, conn, tx)
@@ -467,6 +601,7 @@ Namespace Services
             cmd.Parameters.AddWithValue("@nim", nimClean)
             cmd.Parameters.AddWithValue("@nama", namaClean)
             cmd.Parameters.AddWithValue("@prodi", req.IdProdi)
+            cmd.Parameters.AddWithValue("@kid", If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, CObj(req.IdKelasInduk.Value), DBNull.Value))
             cmd.Parameters.AddWithValue("@kelas", kelasClean)
             cmd.Parameters.AddWithValue("@angkatan", req.Angkatan)
             cmd.Parameters.AddWithValue("@smt", req.SemesterSaatIni)

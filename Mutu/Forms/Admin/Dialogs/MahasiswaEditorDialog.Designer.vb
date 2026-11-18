@@ -25,7 +25,8 @@ Namespace Forms.Admin.Dialogs
             lblNim = New Label()
             txtNim = New Mutu.Controls.RoundedTextBox()
             lblKelasInduk = New Label()
-            txtKelasInduk = New Mutu.Controls.RoundedTextBox()
+            cboKelasInduk = New ComboBox()
+            btnAddKelasInduk = New Mutu.Controls.RoundedButton()
             lblNama = New Label()
             txtNama = New Mutu.Controls.RoundedTextBox()
             lblProdi = New Label()
@@ -38,7 +39,6 @@ Namespace Forms.Admin.Dialogs
             nudSemester = New NumericUpDown()
             pnlAccountBox = New Mutu.Controls.RoundedPanel()
             chkCreateAccount = New CheckBox()
-            lblAccountHint = New Label()
             lblPassword = New Label()
             txtPassword = New Mutu.Controls.RoundedTextBox()
             lblFormError = New Label()
@@ -68,7 +68,8 @@ Namespace Forms.Admin.Dialogs
             pnlBody.Controls.Add(lblProdi)
             pnlBody.Controls.Add(txtNama)
             pnlBody.Controls.Add(lblNama)
-            pnlBody.Controls.Add(txtKelasInduk)
+            pnlBody.Controls.Add(btnAddKelasInduk)
+            pnlBody.Controls.Add(cboKelasInduk)
             pnlBody.Controls.Add(lblKelasInduk)
             pnlBody.Controls.Add(txtNim)
             pnlBody.Controls.Add(lblNim)
@@ -122,12 +123,28 @@ Namespace Forms.Admin.Dialogs
             lblKelasInduk.Name = "lblKelasInduk"
             lblKelasInduk.Text = "Kelas Induk *"
             '
-            ' txtKelasInduk
+            ' cboKelasInduk
             '
-            txtKelasInduk.Location = New Point(288, 100)
-            txtKelasInduk.Name = "txtKelasInduk"
-            txtKelasInduk.PlaceholderText = "Contoh: TI-5A"
-            txtKelasInduk.Size = New Size(248, 38)
+            cboKelasInduk.DropDownStyle = ComboBoxStyle.DropDownList
+            cboKelasInduk.Font = New Font("Segoe UI", 9.5!)
+            cboKelasInduk.Location = New Point(288, 104)
+            cboKelasInduk.Name = "cboKelasInduk"
+            cboKelasInduk.Size = New Size(204, 28)
+            '
+            ' btnAddKelasInduk
+            '
+            btnAddKelasInduk.BorderColor = Color.FromArgb(203, 213, 225)
+            btnAddKelasInduk.BorderWidth = 1.0F
+            btnAddKelasInduk.CornerRadius = 8
+            btnAddKelasInduk.Font = New Font("Segoe UI", 10.0!, FontStyle.Bold)
+            btnAddKelasInduk.ForeColor = Color.FromArgb(54, 60, 177)
+            btnAddKelasInduk.HoverColor = Color.FromArgb(238, 242, 255)
+            btnAddKelasInduk.Location = New Point(498, 101)
+            btnAddKelasInduk.Name = "btnAddKelasInduk"
+            btnAddKelasInduk.NormalColor = Color.White
+            btnAddKelasInduk.PressedColor = Color.FromArgb(224, 231, 255)
+            btnAddKelasInduk.Size = New Size(38, 34)
+            btnAddKelasInduk.Text = "+"
             '
             ' lblNama
             '
@@ -223,7 +240,6 @@ Namespace Forms.Admin.Dialogs
             pnlAccountBox.BorderWidth = 1.0F
             pnlAccountBox.Controls.Add(txtPassword)
             pnlAccountBox.Controls.Add(lblPassword)
-            pnlAccountBox.Controls.Add(lblAccountHint)
             pnlAccountBox.Controls.Add(chkCreateAccount)
             pnlAccountBox.CornerRadius = 10
             pnlAccountBox.FillColor = Color.FromArgb(248, 250, 252)
@@ -239,15 +255,6 @@ Namespace Forms.Admin.Dialogs
             chkCreateAccount.Location = New Point(16, 14)
             chkCreateAccount.Name = "chkCreateAccount"
             chkCreateAccount.Text = "Buat / Reset Akun Login Portal Mahasiswa"
-            '
-            ' lblAccountHint
-            '
-            lblAccountHint.AutoSize = True
-            lblAccountHint.Font = New Font("Segoe UI", 8.0!)
-            lblAccountHint.ForeColor = Color.FromArgb(100, 116, 139)
-            lblAccountHint.Location = New Point(16, 38)
-            lblAccountHint.Name = "lblAccountHint"
-            lblAccountHint.Text = "Username otomatis memakai NIM dan kata sandi di-hash PBKDF2-SHA256."
             '
             ' lblPassword
             '
@@ -347,7 +354,8 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents lblNim As Label
         Friend WithEvents txtNim As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblKelasInduk As Label
-        Friend WithEvents txtKelasInduk As Mutu.Controls.RoundedTextBox
+        Friend WithEvents cboKelasInduk As ComboBox
+        Friend WithEvents btnAddKelasInduk As Mutu.Controls.RoundedButton
         Friend WithEvents lblNama As Label
         Friend WithEvents txtNama As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblProdi As Label
@@ -360,7 +368,6 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents nudSemester As NumericUpDown
         Friend WithEvents pnlAccountBox As Mutu.Controls.RoundedPanel
         Friend WithEvents chkCreateAccount As CheckBox
-        Friend WithEvents lblAccountHint As Label
         Friend WithEvents lblPassword As Label
         Friend WithEvents txtPassword As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblFormError As Label

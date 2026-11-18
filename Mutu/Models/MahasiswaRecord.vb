@@ -11,6 +11,7 @@ Namespace Models
         Public Property IdProdi As Integer
         Public Property KodeProdi As String = String.Empty
         Public Property NamaProdi As String = String.Empty
+        Public Property IdKelasInduk As Integer?
         Public Property NamaKelasInduk As String = String.Empty
         Public Property Angkatan As Short
         Public Property SemesterSaatIni As Short
@@ -47,6 +48,7 @@ Namespace Models
         Public Property Nim As String = String.Empty
         Public Property NamaLengkap As String = String.Empty
         Public Property IdProdi As Integer
+        Public Property IdKelasInduk As Integer?
         Public Property NamaKelasInduk As String = String.Empty
         Public Property Angkatan As Short
         Public Property SemesterSaatIni As Short
