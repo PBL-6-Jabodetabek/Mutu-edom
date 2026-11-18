@@ -473,6 +473,47 @@ Namespace Services
             cmd.Parameters.AddWithValue("@status", If(String.IsNullOrWhiteSpace(req.StatusAkademik), "Aktif", req.StatusAkademik.Trim()))
         End Sub
 
+        ''' <summary>
+        ''' Mengambil daftar status kepatuhan pengisian EDOM per kelas milik seorang mahasiswa.
+        ''' Mematuhi aturan anonimitas: hanya membaca mahasiswa_evaluasi_status, tanpa akses jawaban_evaluasi.
+        ''' </summary>
+        Public Shared Async Function GetMahasiswaClassCompletionAsync(idMahasiswa As Integer, Optional idSemester As Integer? = Nothing) As Task(Of List(Of MahasiswaClassStatusItem))
+            Dim semId As Integer = If(idSemester.HasValue, idSemester.Value, 0)
+            Const sql As String =
+                "SELECT k.nama_kelas, mk.nama_matkul, d.nama_lengkap, mk.is_wajib_edom, " &
+                "       COALESCE(mes.is_selesai, FALSE), mes.waktu_selesai " &
+                "FROM peserta_kelas pk " &
+                "INNER JOIN kelas_kuliah k ON k.id_kelas = pk.id_kelas " &
+                "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
+                "INNER JOIN dosen d ON d.id_dosen = k.id_dosen " &
+                "LEFT JOIN mahasiswa_evaluasi_status mes ON mes.id_mahasiswa = pk.id_mahasiswa AND mes.id_kelas = k.id_kelas " &
+                "WHERE pk.id_mahasiswa = @mhsId " &
+                "  AND (@semId = 0 OR k.id_semester = @semId) " &
+                "ORDER BY mk.is_wajib_edom DESC, mk.nama_matkul ASC;"
+
+            Dim items As New List(Of MahasiswaClassStatusItem)()
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@mhsId", idMahasiswa)
+                    cmd.Parameters.AddWithValue("@semId", semId)
+                    Using reader = Await cmd.ExecuteReaderAsync()
+                        While Await reader.ReadAsync()
+                            items.Add(New MahasiswaClassStatusItem With {
+                                .NamaKelas = reader.GetString(0),
+                                .NamaMatkul = reader.GetString(1),
+                                .NamaDosen = reader.GetString(2),
+                                .IsWajibEdom = reader.GetBoolean(3),
+                                .IsSelesai = reader.GetBoolean(4),
+                                .WaktuSelesaiUtc = If(reader.IsDBNull(5), CType(Nothing, DateTimeOffset?), reader.GetFieldValue(Of DateTimeOffset)(5))
+                            })
+                        End While
+                    End Using
+                End Using
+            End Using
+            Return items
+        End Function
+
 #End Region
 
 #Region "Manajemen Mata Kuliah"

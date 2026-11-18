@@ -65,4 +65,16 @@ Namespace Models
         Public Property TotalSebaranKelas As Integer
     End Class
 
+    ''' <summary>
+    ''' Status kepatuhan pengisian EDOM per mata kuliah milik seorang mahasiswa (tanpa isi jawaban).
+    ''' </summary>
+    Public Class MahasiswaClassStatusItem
+        Public Property NamaKelas As String = String.Empty
+        Public Property NamaMatkul As String = String.Empty
+        Public Property NamaDosen As String = String.Empty
+        Public Property IsWajibEdom As Boolean
+        Public Property IsSelesai As Boolean
+        Public Property WaktuSelesaiUtc As DateTimeOffset?
+    End Class
+
 End Namespace

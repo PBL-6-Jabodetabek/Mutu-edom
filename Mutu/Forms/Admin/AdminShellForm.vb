@@ -123,7 +123,7 @@ Namespace Forms.Admin
                 Case "dosen"
                     Return New Views.UcManajemenDosen()
                 Case "mahasiswa"
-                    Return New AdminModulePlaceholderView(menuKey, "Manajemen Data Mahasiswa", "Halaman Manajemen Data Mahasiswa (Figma 129:1049) dijadwalkan pada Tahap 3.3.", "+ Tambah Mahasiswa")
+                    Return New Views.UcManajemenMahasiswa()
                 Case "matakuliah"
                     Return New AdminModulePlaceholderView(menuKey, "Manajemen Mata Kuliah", "Halaman Manajemen Mata Kuliah (Figma 140:2158) dijadwalkan pada Tahap 3.4.", "+ Tambah Mata Kuliah")
                 Case "kelas"
