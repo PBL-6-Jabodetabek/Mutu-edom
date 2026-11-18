@@ -82,6 +82,8 @@ Namespace Forms.Admin.Dialogs
                     )
                 Next
 
+                BindPillarSummary()
+
                 Dim maxResp As Long = If(_items.Count > 0, _items.Max(Function(i) i.TotalResponden), 0L)
                 lblStatusFooter.Text = $"Menampilkan {_items.Count} butir instrumen • Total responden tervalidasi: {maxResp}"
             Catch ex As Exception
@@ -92,6 +94,27 @@ Namespace Forms.Admin.Dialogs
                                 MessageBoxIcon.Error)
             End Try
         End Function
+
+        Private Sub BindPillarSummary()
+            BindSinglePillarCard(cardPilarA, "A. Pedagogik", "Pedagogik")
+            BindSinglePillarCard(cardPilarB, "B. Profesional", "Profesional")
+            BindSinglePillarCard(cardPilarC, "C. Kepribadian", "Kepribadian")
+            BindSinglePillarCard(cardPilarD, "D. Sosial", "Sosial")
+        End Sub
+
+        Private Sub BindSinglePillarCard(card As Mutu.Controls.PillarScoreCard, title As String, categoryKey As String)
+            Dim rows = _items.Where(Function(i) String.Equals(i.KategoriKompetensi, categoryKey, StringComparison.OrdinalIgnoreCase) AndAlso i.TotalResponden > 0).ToList()
+            card.PillarTitle = title
+            If rows.Count = 0 Then
+                card.Score = 0D
+                card.PredicateText = "Belum Ada Data"
+                Return
+            End If
+
+            Dim avgScore As Decimal = Decimal.Round(rows.Average(Function(r) r.IndeksSkor), 2, MidpointRounding.AwayFromZero)
+            card.Score = avgScore
+            card.PredicateText = AdminExportHelper.ResolvePredicate(avgScore)
+        End Sub
 
         Private Sub btnExportCsv_Click(sender As Object, e As EventArgs) Handles btnExportCsv.Click
             If _items.Count = 0 Then Return

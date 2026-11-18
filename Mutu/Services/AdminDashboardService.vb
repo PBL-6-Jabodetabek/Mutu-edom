@@ -203,6 +203,9 @@ Namespace Services
                     "SELECT " &
                     "    COALESCE(ROUND(AVG(v.nilai_edom_rata_rata)::numeric, 2), 0.00), " &
                     "    COUNT(*) FILTER (WHERE v.nilai_edom_rata_rata >= 89.50), " &
+                    "    COUNT(*) FILTER (WHERE v.nilai_edom_rata_rata >= 80.00 AND v.nilai_edom_rata_rata < 89.50), " &
+                    "    COUNT(*) FILTER (WHERE v.nilai_edom_rata_rata IS NOT NULL AND v.nilai_edom_rata_rata < 80.00), " &
+                    "    COUNT(*), " &
                     "    COALESCE(MAX(v.nilai_edom_rata_rata), 0.00), " &
                     "    (SELECT COUNT(DISTINCT mes.id_mahasiswa) " &
                     "     FROM mahasiswa_evaluasi_status mes " &
@@ -210,10 +213,12 @@ Namespace Services
                     "     INNER JOIN mata_kuliah mk2 ON mk2.id_matkul = k2.id_matkul " &
                     "     WHERE mes.is_selesai = TRUE " &
                     "       AND (@semId = 0 OR k2.id_semester = @semId) " &
-                    "       AND (@prodiId = 0 OR mk2.id_prodi = @prodiId)) " &
+                    "       AND (@prodiId = 0 OR mk2.id_prodi = @prodiId)), " &
+                    "    (SELECT COUNT(*) FROM mahasiswa m WHERE m.status_akademik = 'Aktif' AND (@prodiId = 0 OR m.id_prodi = @prodiId)) " &
                     "FROM vw_rekap_kompetensi_kelas v " &
                     "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
-                    "WHERE (@semId = 0 OR v.id_semester = @semId) " &
+                    "WHERE mk.is_wajib_edom = TRUE " &
+                    "  AND (@semId = 0 OR v.id_semester = @semId) " &
                     "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId);"
 
                 Using cmd As New NpgsqlCommand(sql, conn)
@@ -223,8 +228,38 @@ Namespace Services
                         If Await reader.ReadAsync() Then
                             kpi.IndeksMutuJurusan = reader.GetDecimal(0)
                             kpi.JumlahSangatBaik = Convert.ToInt32(reader.GetInt64(1))
-                            kpi.CapaianTertinggi = reader.GetDecimal(2)
-                            kpi.TotalRespondenTervalidasi = Convert.ToInt32(reader.GetInt64(3))
+                            kpi.JumlahBaik = Convert.ToInt32(reader.GetInt64(2))
+                            kpi.JumlahPerluPembinaan = Convert.ToInt32(reader.GetInt64(3))
+                            kpi.TotalKelasWajib = Convert.ToInt32(reader.GetInt64(4))
+                            kpi.CapaianTertinggi = reader.GetDecimal(5)
+                            kpi.TotalRespondenTervalidasi = Convert.ToInt32(reader.GetInt64(6))
+                            kpi.TotalMahasiswaAktif = Convert.ToInt32(reader.GetInt64(7))
+                        End If
+                    End Using
+                End Using
+
+                Const topSql As String =
+                    "SELECT mk.nama_matkul, d.nama_lengkap, COALESCE(ki.nama_kelas, v.nama_kelas) " &
+                    "FROM vw_rekap_kompetensi_kelas v " &
+                    "INNER JOIN kelas_kuliah k ON k.id_kelas = v.id_kelas " &
+                    "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = k.id_kelas_induk " &
+                    "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
+                    "INNER JOIN dosen d ON d.id_dosen = v.id_dosen " &
+                    "WHERE mk.is_wajib_edom = TRUE " &
+                    "  AND v.nilai_edom_rata_rata IS NOT NULL " &
+                    "  AND (@semId = 0 OR v.id_semester = @semId) " &
+                    "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
+                    "ORDER BY v.nilai_edom_rata_rata DESC, v.jumlah_responden DESC, d.nama_lengkap ASC " &
+                    "LIMIT 1;"
+
+                Using topCmd As New NpgsqlCommand(topSql, conn)
+                    topCmd.Parameters.AddWithValue("@semId", semId)
+                    topCmd.Parameters.AddWithValue("@prodiId", prodiId)
+                    Using reader = Await topCmd.ExecuteReaderAsync()
+                        If Await reader.ReadAsync() Then
+                            kpi.CapaianTertinggiMatkul = reader.GetString(0)
+                            kpi.CapaianTertinggiDosen = reader.GetString(1)
+                            kpi.CapaianTertinggiKelas = reader.GetString(2)
                         End If
                     End Using
                 End Using
@@ -255,8 +290,9 @@ Namespace Services
             Const sql As String =
                 "WITH base AS (" &
                 "    SELECT v.id_kelas, d.nama_lengkap AS nama_dosen, ps.nama_prodi, mk.nama_matkul, " &
-                "           v.nama_kelas, s.nama_semester, v.skor_pedagogik, v.skor_profesional, " &
-                "           v.skor_kepribadian, v.skor_sosial, v.nilai_edom_rata_rata, v.jumlah_responden, " &
+                "           COALESCE(ki.nama_kelas, v.nama_kelas) AS nama_kelas, s.nama_semester, " &
+                "           v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                "           v.nilai_edom_rata_rata, v.jumlah_responden, " &
                 "           CASE " &
                 "               WHEN v.nilai_edom_rata_rata IS NULL THEN 'Belum Ada Data' " &
                 "               WHEN v.nilai_edom_rata_rata >= 89.50 THEN 'Sangat Baik' " &
@@ -266,6 +302,8 @@ Namespace Services
                 "               ELSE 'Sangat Kurang' " &
                 "           END AS predikat " &
                 "    FROM vw_rekap_kompetensi_kelas v " &
+                "    INNER JOIN kelas_kuliah kk ON kk.id_kelas = v.id_kelas " &
+                "    LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = kk.id_kelas_induk " &
                 "    INNER JOIN dosen d ON d.id_dosen = v.id_dosen " &
                 "    INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
                 "    INNER JOIN program_studi ps ON ps.id_prodi = mk.id_prodi " &
@@ -273,13 +311,15 @@ Namespace Services
                 "    WHERE mk.is_wajib_edom = TRUE " &
                 "      AND (@semId = 0 OR v.id_semester = @semId) " &
                 "      AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
-                "      AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR v.nama_kelas ILIKE '%' || @q || '%') " &
+                "      AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR COALESCE(ki.nama_kelas, v.nama_kelas) ILIKE '%' || @q || '%') " &
                 ") " &
                 "SELECT id_kelas, nama_dosen, nama_prodi, nama_matkul, nama_kelas, nama_semester, " &
                 "       skor_pedagogik, skor_profesional, skor_kepribadian, skor_sosial, " &
                 "       nilai_edom_rata_rata, jumlah_responden, predikat, COUNT(*) OVER() AS total_rows " &
                 "FROM base " &
-                "WHERE (@pred = '' OR LOWER(predikat) = LOWER(@pred)) " &
+                "WHERE (@pred = '' " &
+                "       OR (@pred = 'PERLU_PEMBINAAN' AND predikat IN ('Cukup', 'Kurang', 'Sangat Kurang')) " &
+                "       OR LOWER(predikat) = LOWER(@pred)) " &
                 "ORDER BY COALESCE(nilai_edom_rata_rata, 0) DESC, nama_dosen ASC " &
                 "LIMIT @limit OFFSET @offset;"
 
@@ -369,7 +409,8 @@ Namespace Services
                 "    COALESCE(ROUND(AVG(v.skor_sosial)::numeric, 2), 0.00) " &
                 "FROM vw_rekap_kompetensi_kelas v " &
                 "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
-                "WHERE (@semId = 0 OR v.id_semester = @semId) " &
+                "WHERE mk.is_wajib_edom = TRUE " &
+                "  AND (@semId = 0 OR v.id_semester = @semId) " &
                 "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId);"
 
             Dim p1 As Decimal = 0D

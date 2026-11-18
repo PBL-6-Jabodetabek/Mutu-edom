@@ -129,7 +129,7 @@ Namespace Forms.Admin
                 Case "kelas"
                     Return New Views.UcManajemenKelas()
                 Case "rekap"
-                    Return New AdminModulePlaceholderView(menuKey, "Rekapitulasi Hasil Evaluasi EDOM", "Halaman Rekapitulasi Hasil Evaluasi EDOM (Figma 145:4173) dijadwalkan pada Tahap 3.6.")
+                    Return New Views.UcRekapitulasiEdom()
                 Case Else
                     Return New AdminModulePlaceholderView("beranda", "Dashboard Administrator", "Modul tidak ditemukan.")
             End Select

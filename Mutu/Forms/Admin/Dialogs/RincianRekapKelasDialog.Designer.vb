@@ -23,6 +23,11 @@ Namespace Forms.Admin.Dialogs
             lblTitle = New Label()
             lblSubtitle = New Label()
             badgePredikat = New Mutu.Controls.BadgeLabel()
+            tblPillarSummary = New TableLayoutPanel()
+            cardPilarA = New Mutu.Controls.PillarScoreCard()
+            cardPilarB = New Mutu.Controls.PillarScoreCard()
+            cardPilarC = New Mutu.Controls.PillarScoreCard()
+            cardPilarD = New Mutu.Controls.PillarScoreCard()
             pnlGridWrapper = New Mutu.Controls.RoundedPanel()
             dgvIndikator = New Mutu.Controls.StyledDataGridView()
             pnlFooter = New Panel()
@@ -30,6 +35,7 @@ Namespace Forms.Admin.Dialogs
             btnExportCsv = New Mutu.Controls.RoundedButton()
             btnClose = New Mutu.Controls.RoundedButton()
             pnlHeader.SuspendLayout()
+            tblPillarSummary.SuspendLayout()
             pnlGridWrapper.SuspendLayout()
             CType(dgvIndikator, System.ComponentModel.ISupportInitialize).BeginInit()
             pnlFooter.SuspendLayout()
@@ -58,6 +64,7 @@ Namespace Forms.Admin.Dialogs
             lblTitle.Size = New Size(260, 22)
             lblTitle.TabIndex = 0
             lblTitle.Text = "Rincian 27 Indikator Evaluasi"
+            lblTitle.UseMnemonic = False
             '
             ' lblSubtitle
             '
@@ -69,6 +76,7 @@ Namespace Forms.Admin.Dialogs
             lblSubtitle.Size = New Size(320, 16)
             lblSubtitle.TabIndex = 1
             lblSubtitle.Text = "Memuat rincian kelas perkuliahan..."
+            lblSubtitle.UseMnemonic = False
             '
             ' badgePredikat
             '
@@ -80,6 +88,61 @@ Namespace Forms.Admin.Dialogs
             badgePredikat.Size = New Size(116, 26)
             badgePredikat.TabIndex = 2
             badgePredikat.Text = "Skor: -"
+            '
+            ' tblPillarSummary
+            '
+            tblPillarSummary.ColumnCount = 4
+            tblPillarSummary.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0!))
+            tblPillarSummary.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0!))
+            tblPillarSummary.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0!))
+            tblPillarSummary.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0!))
+            tblPillarSummary.Controls.Add(cardPilarA, 0, 0)
+            tblPillarSummary.Controls.Add(cardPilarB, 1, 0)
+            tblPillarSummary.Controls.Add(cardPilarC, 2, 0)
+            tblPillarSummary.Controls.Add(cardPilarD, 3, 0)
+            tblPillarSummary.Dock = DockStyle.Top
+            tblPillarSummary.Location = New Point(20, 82)
+            tblPillarSummary.Name = "tblPillarSummary"
+            tblPillarSummary.Padding = New Padding(0, 10, 0, 10)
+            tblPillarSummary.RowCount = 1
+            tblPillarSummary.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0!))
+            tblPillarSummary.Size = New Size(940, 102)
+            '
+            ' cardPilarA
+            '
+            cardPilarA.Dock = DockStyle.Fill
+            cardPilarA.Margin = New Padding(0, 0, 6, 0)
+            cardPilarA.Name = "cardPilarA"
+            cardPilarA.PillarTitle = "A. Pedagogik"
+            cardPilarA.PredicateText = "Belum Ada Data"
+            cardPilarA.Score = 0D
+            '
+            ' cardPilarB
+            '
+            cardPilarB.Dock = DockStyle.Fill
+            cardPilarB.Margin = New Padding(4, 0, 4, 0)
+            cardPilarB.Name = "cardPilarB"
+            cardPilarB.PillarTitle = "B. Profesional"
+            cardPilarB.PredicateText = "Belum Ada Data"
+            cardPilarB.Score = 0D
+            '
+            ' cardPilarC
+            '
+            cardPilarC.Dock = DockStyle.Fill
+            cardPilarC.Margin = New Padding(4, 0, 4, 0)
+            cardPilarC.Name = "cardPilarC"
+            cardPilarC.PillarTitle = "C. Kepribadian"
+            cardPilarC.PredicateText = "Belum Ada Data"
+            cardPilarC.Score = 0D
+            '
+            ' cardPilarD
+            '
+            cardPilarD.Dock = DockStyle.Fill
+            cardPilarD.Margin = New Padding(6, 0, 0, 0)
+            cardPilarD.Name = "cardPilarD"
+            cardPilarD.PillarTitle = "D. Sosial"
+            cardPilarD.PredicateText = "Belum Ada Data"
+            cardPilarD.Score = 0D
             '
             ' pnlGridWrapper
             '
@@ -164,11 +227,12 @@ Namespace Forms.Admin.Dialogs
             AutoScaleDimensions = New SizeF(7.0!, 15.0!)
             AutoScaleMode = AutoScaleMode.Font
             BackColor = Color.FromArgb(248, 250, 252)
-            ClientSize = New Size(980, 656)
+            ClientSize = New Size(980, 710)
             Controls.Add(pnlGridWrapper)
+            Controls.Add(tblPillarSummary)
             Controls.Add(pnlFooter)
             Controls.Add(pnlHeader)
-            MinimumSize = New Size(860, 560)
+            MinimumSize = New Size(860, 600)
             Name = "RincianRekapKelasDialog"
             Padding = New Padding(20, 16, 20, 16)
             ShowInTaskbar = False
@@ -176,6 +240,7 @@ Namespace Forms.Admin.Dialogs
             Text = "Rincian Evaluasi 27 Butir — Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
+            tblPillarSummary.ResumeLayout(False)
             pnlGridWrapper.ResumeLayout(False)
             CType(dgvIndikator, System.ComponentModel.ISupportInitialize).EndInit()
             pnlFooter.ResumeLayout(False)
@@ -187,6 +252,11 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents lblTitle As Label
         Friend WithEvents lblSubtitle As Label
         Friend WithEvents badgePredikat As Mutu.Controls.BadgeLabel
+        Friend WithEvents tblPillarSummary As TableLayoutPanel
+        Friend WithEvents cardPilarA As Mutu.Controls.PillarScoreCard
+        Friend WithEvents cardPilarB As Mutu.Controls.PillarScoreCard
+        Friend WithEvents cardPilarC As Mutu.Controls.PillarScoreCard
+        Friend WithEvents cardPilarD As Mutu.Controls.PillarScoreCard
         Friend WithEvents pnlGridWrapper As Mutu.Controls.RoundedPanel
         Friend WithEvents dgvIndikator As Mutu.Controls.StyledDataGridView
         Friend WithEvents pnlFooter As Panel

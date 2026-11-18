@@ -70,8 +70,15 @@ Namespace Models
     Public Class RekapitulasiKpiSummary
         Public Property IndeksMutuJurusan As Decimal
         Public Property JumlahSangatBaik As Integer
+        Public Property JumlahBaik As Integer
+        Public Property JumlahPerluPembinaan As Integer
+        Public Property TotalKelasWajib As Integer
         Public Property TotalRespondenTervalidasi As Integer
+        Public Property TotalMahasiswaAktif As Integer
         Public Property CapaianTertinggi As Decimal
+        Public Property CapaianTertinggiMatkul As String = String.Empty
+        Public Property CapaianTertinggiDosen As String = String.Empty
+        Public Property CapaianTertinggiKelas As String = String.Empty
         Public Property PillarScores As New List(Of PillarScoreInfo)()
     End Class
 
