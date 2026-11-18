@@ -89,7 +89,7 @@ Namespace Forms.Auth
                 OpenPortalForm(New Forms.Admin.AdminShellForm())
             Case "mahasiswa"
                 ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (MAHASISWA).")
-                ShowPendingPortalNotice("Portal Mahasiswa", "Portal Mahasiswa akan diaktifkan pada Tahap 4.", session)
+                OpenPortalForm(New Forms.Mahasiswa.MahasiswaMainForm())
             Case "dosen"
                 ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (DOSEN).")
                 ShowPendingPortalNotice("Portal Dosen", "Portal Dosen akan diaktifkan pada Tahap 5.", session)
