@@ -292,16 +292,14 @@ Namespace Forms.Dosen
         Private Sub dgvCourses_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvCourses.CellContentClick
             If e.RowIndex < 0 OrElse e.RowIndex >= _visibleCourses.Count Then Return
             If e.ColumnIndex <> dgvCourses.Columns("colAksi").Index Then Return
+            If _dashboard Is Nothing Then Return
 
             Dim selected As ClassSummaryItem = _visibleCourses(e.RowIndex)
-            ' Akan membuka DosenRincianForm pada Tahap 5.2
-            MessageBox.Show(
-                $"Rincian 27 Indikator untuk:{Environment.NewLine}" &
-                $"{selected.KodeMk} — {selected.NamaMatkul} (Kelas {selected.NamaKelas}){Environment.NewLine}{Environment.NewLine}" &
-                "Halaman Rincian Evaluasi 27 Indikator (DosenRincianForm) akan diaktifkan pada Tahap 5.2.",
-                "Mutu EDOM — Rincian Evaluasi",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information)
+            Using dlg As New DosenRincianForm(_dashboard.Profile.IdDosen, selected.IdKelas)
+                If dlg.ShowDialog(Me) = DialogResult.Abort Then
+                    SessionContext.Logout(Me)
+                End If
+            End Using
         End Sub
 
         Private Sub pnlScrollHost_Resize(sender As Object, e As EventArgs) Handles pnlScrollHost.Resize
