@@ -125,7 +125,7 @@ Namespace Forms.Admin
                 Case "mahasiswa"
                     Return New Views.UcManajemenMahasiswa()
                 Case "matakuliah"
-                    Return New AdminModulePlaceholderView(menuKey, "Manajemen Mata Kuliah", "Halaman Manajemen Mata Kuliah (Figma 140:2158) dijadwalkan pada Tahap 3.4.", "+ Tambah Mata Kuliah")
+                    Return New Views.UcManajemenMataKuliah()
                 Case "kelas"
                     Return New AdminModulePlaceholderView(menuKey, "Manajemen Kelas Perkuliahan", "Halaman Manajemen Kelas Perkuliahan (Figma 145:3052) dijadwalkan pada Tahap 3.5.", "+ Buat Kelas Baru")
                 Case "rekap"

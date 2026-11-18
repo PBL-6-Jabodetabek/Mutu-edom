@@ -201,8 +201,21 @@ Namespace Services
             cmd.Parameters.AddWithValue("@status", If(String.IsNullOrWhiteSpace(req.StatusKeaktifan), "Aktif", req.StatusKeaktifan.Trim()))
         End Sub
 
-        Public Shared Async Function GetClassesByDosenAsync(idDosen As Integer, Optional idSemester As Integer? = Nothing) As Task(Of List(Of KelasMonitoringRow))
+        Public Shared Function GetClassesByDosenAsync(idDosen As Integer, Optional idSemester As Integer? = Nothing) As Task(Of List(Of KelasMonitoringRow))
+            Return QueryClassMonitoringByFilterAsync(idDosen:=idDosen, idMatkul:=Nothing, idSemester:=idSemester)
+        End Function
+
+        Public Shared Function GetClassesByMatkulAsync(idMatkul As Integer, Optional idSemester As Integer? = Nothing) As Task(Of List(Of KelasMonitoringRow))
+            Return QueryClassMonitoringByFilterAsync(idDosen:=Nothing, idMatkul:=idMatkul, idSemester:=idSemester)
+        End Function
+
+        Private Shared Async Function QueryClassMonitoringByFilterAsync(idDosen As Integer?,
+                                                                         idMatkul As Integer?,
+                                                                         idSemester As Integer?) As Task(Of List(Of KelasMonitoringRow))
             Dim semId As Integer = If(idSemester.HasValue, idSemester.Value, 0)
+            Dim dosenFilter As Integer = If(idDosen.HasValue, idDosen.Value, 0)
+            Dim matkulFilter As Integer = If(idMatkul.HasValue, idMatkul.Value, 0)
+
             Const sql As String =
                 "SELECT k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, k.nama_kelas, ps.nama_prodi, " &
                 "       COUNT(DISTINCT pk.id_mahasiswa) AS total_peserta, " &
@@ -215,7 +228,8 @@ Namespace Services
                 "LEFT JOIN peserta_kelas pk ON pk.id_kelas = k.id_kelas " &
                 "LEFT JOIN mahasiswa_evaluasi_status mes ON mes.id_kelas = k.id_kelas AND mes.id_mahasiswa = pk.id_mahasiswa AND mes.is_selesai = TRUE " &
                 "LEFT JOIN vw_rekap_kompetensi_kelas v ON v.id_kelas = k.id_kelas " &
-                "WHERE k.id_dosen = @dosenId " &
+                "WHERE (@dosenId = 0 OR k.id_dosen = @dosenId) " &
+                "  AND (@matkulId = 0 OR k.id_matkul = @matkulId) " &
                 "  AND (@semId = 0 OR k.id_semester = @semId) " &
                 "GROUP BY k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, k.nama_kelas, ps.nama_prodi, v.nilai_edom_rata_rata " &
                 "ORDER BY k.nama_kelas ASC, mk.nama_matkul ASC;"
@@ -224,7 +238,8 @@ Namespace Services
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
                 Using cmd As New NpgsqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@dosenId", idDosen)
+                    cmd.Parameters.AddWithValue("@dosenId", dosenFilter)
+                    cmd.Parameters.AddWithValue("@matkulId", matkulFilter)
                     cmd.Parameters.AddWithValue("@semId", semId)
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()
