@@ -33,26 +33,25 @@ Namespace Controls
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
             grid.ColumnHeadersHeight = 40
 
-            Dim headerStyle As New DataGridViewCellStyle With {
-                .BackColor = ThemeColors.SubtleBackground,
-                .ForeColor = ThemeColors.TextSecondary,
-                .Font = New Font("Segoe UI", 8.75!, FontStyle.Bold),
-                .Padding = New Padding(12, 8, 12, 8),
-                .Alignment = DataGridViewContentAlignment.MiddleLeft,
-                .SelectionBackColor = ThemeColors.SubtleBackground,
+            With grid.ColumnHeadersDefaultCellStyle
+                .BackColor = ThemeColors.SubtleBackground
+                .ForeColor = ThemeColors.TextSecondary
+                .Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
+                .Padding = New Padding(12, 8, 12, 8)
+                .Alignment = DataGridViewContentAlignment.MiddleLeft
+                .SelectionBackColor = ThemeColors.SubtleBackground
                 .SelectionForeColor = ThemeColors.TextSecondary
-            }
-            grid.ColumnHeadersDefaultCellStyle = headerStyle
+            End With
 
-            Dim rowStyle As New DataGridViewCellStyle With {
-                .BackColor = ThemeColors.SurfaceWhite,
-                .ForeColor = ThemeColors.TextBody,
-                .Font = New Font("Segoe UI", 9.25!, FontStyle.Regular),
-                .Padding = New Padding(12, 6, 12, 6),
-                .SelectionBackColor = Color.FromArgb(238, 242, 255),
+            ' Ubah properti DefaultCellStyle langsung agar perubahan WrapMode selanjutnya oleh view tetap terwarisi
+            With grid.DefaultCellStyle
+                .BackColor = ThemeColors.SurfaceWhite
+                .ForeColor = ThemeColors.TextBody
+                .Font = New Font("Segoe UI", 9.25!, FontStyle.Regular)
+                .Padding = New Padding(12, 6, 12, 6)
+                .SelectionBackColor = Color.FromArgb(238, 242, 255)
                 .SelectionForeColor = ThemeColors.TextHeading
-            }
-            grid.DefaultCellStyle = rowStyle
+            End With
 
             grid.RowHeadersVisible = False
             grid.RowTemplate.Height = 44

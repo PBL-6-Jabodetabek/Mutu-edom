@@ -64,6 +64,7 @@ Namespace Forms.Admin.Dialogs
             lblSub.Location = New Point(24, 42)
             lblSub.Name = "lblSub"
             lblSub.Text = "Konfigurasi daftar kelas resmi (TI-2A, TI-5A, TMD-5C, dll.) untuk Mahasiswa & Kelas Perkuliahan."
+            lblSub.UseMnemonic = False
             '
             ' btnAddKelasInduk
             '
@@ -128,6 +129,7 @@ Namespace Forms.Admin.Dialogs
             lblFooterNote.Location = New Point(24, 21)
             lblFooterNote.Name = "lblFooterNote"
             lblFooterNote.Text = "Perubahan nama kelas induk otomatis disinkronkan ke data mahasiswa & kelas kuliah terkait."
+            lblFooterNote.UseMnemonic = False
             '
             ' btnClose
             '

@@ -225,6 +225,7 @@ Namespace Forms.Admin.Views
             lblTableTitle.Location = New Point(20, 14)
             lblTableTitle.Name = "lblTableTitle"
             lblTableTitle.Text = "Pemetaan Kelas & Penugasan Pengajar"
+            lblTableTitle.UseMnemonic = False
             '
             ' lblTableSub
             '

@@ -195,13 +195,7 @@ Namespace Controls
 
             currentY += 24
             Dim valueRect As New Rectangle(Padding.Left, currentY, contentWidth, 38)
-            TextRenderer.DrawText(
-                e.Graphics,
-                _valueText,
-                _valueFont,
-                valueRect,
-                ThemeColors.TextHeading,
-                TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+            DrawFittedValueText(e.Graphics, _valueText, valueRect)
 
             If Not String.IsNullOrWhiteSpace(_subtitleText) Then
                 Dim subtitleRect As New Rectangle(Padding.Left, Height - Padding.Bottom - 18, contentWidth, 18)
@@ -234,6 +228,47 @@ Namespace Controls
                 Rectangle.Round(bounds),
                 palette.TextColor,
                 TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+        End Sub
+
+        Private Sub DrawFittedValueText(g As Graphics, text As String, bounds As Rectangle)
+            Dim measured As Size = TextRenderer.MeasureText(
+                text,
+                _valueFont,
+                New Size(Integer.MaxValue, Integer.MaxValue),
+                TextFormatFlags.NoPadding)
+
+            If measured.Width <= bounds.Width Then
+                TextRenderer.DrawText(
+                    g,
+                    text,
+                    _valueFont,
+                    bounds,
+                    ThemeColors.TextHeading,
+                    TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+                Return
+            End If
+
+            Dim fitSize As Single = _valueFont.Size
+            While fitSize > 13.5F
+                fitSize -= 0.5F
+                Using candidate As New Font(_valueFont.FontFamily, fitSize, _valueFont.Style)
+                    Dim sizeCheck As Size = TextRenderer.MeasureText(
+                        text,
+                        candidate,
+                        New Size(Integer.MaxValue, Integer.MaxValue),
+                        TextFormatFlags.NoPadding)
+                    If sizeCheck.Width <= bounds.Width OrElse fitSize <= 13.5F Then
+                        TextRenderer.DrawText(
+                            g,
+                            text,
+                            candidate,
+                            bounds,
+                            ThemeColors.TextHeading,
+                            TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+                        Return
+                    End If
+                End Using
+            End While
         End Sub
 
     End Class

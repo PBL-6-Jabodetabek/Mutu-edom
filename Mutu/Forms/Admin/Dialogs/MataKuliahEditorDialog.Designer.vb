@@ -90,6 +90,7 @@ Namespace Forms.Admin.Dialogs
             lblDialogSub.Location = New Point(24, 46)
             lblDialogSub.Name = "lblDialogSub"
             lblDialogSub.Text = "Kode MK (6 karakter) & SKS disimpan di database untuk integritas kurikulum."
+            lblDialogSub.UseMnemonic = False
             '
             ' lblKodeMk
             '

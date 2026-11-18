@@ -134,6 +134,7 @@ Namespace Forms.Admin.Dialogs
             lblNama.Location = New Point(24, 148)
             lblNama.Name = "lblNama"
             lblNama.Text = "Nama Lengkap & Gelar Akademik *"
+            lblNama.UseMnemonic = False
             '
             ' txtNama
             '

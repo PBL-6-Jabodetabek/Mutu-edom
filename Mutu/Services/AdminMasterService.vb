@@ -559,14 +559,23 @@ Namespace Services
                         End If
 
                         Dim linkedUserId As Integer? = Nothing
+                        Dim oldKelasIndukId As Integer? = Nothing
+                        Dim oldNamaKelas As String = String.Empty
+                        Dim oldStatusAkademik As String = String.Empty
                         If req.IdMahasiswa > 0 Then
-                            Const existingUserSql As String = "SELECT id_user FROM mahasiswa WHERE id_mahasiswa = @id LIMIT 1;"
-                            Using lookupCmd As New NpgsqlCommand(existingUserSql, conn, tx)
+                            Const existingMhsSql As String =
+                                "SELECT id_user, id_kelas_induk, nama_kelas_induk, status_akademik " &
+                                "FROM mahasiswa WHERE id_mahasiswa = @id LIMIT 1;"
+                            Using lookupCmd As New NpgsqlCommand(existingMhsSql, conn, tx)
                                 lookupCmd.Parameters.AddWithValue("@id", req.IdMahasiswa)
-                                Dim raw = Await lookupCmd.ExecuteScalarAsync()
-                                If raw IsNot Nothing AndAlso raw IsNot DBNull.Value Then
-                                    linkedUserId = Convert.ToInt32(raw)
-                                End If
+                                Using reader = Await lookupCmd.ExecuteReaderAsync()
+                                    If Await reader.ReadAsync() Then
+                                        If Not reader.IsDBNull(0) Then linkedUserId = reader.GetInt32(0)
+                                        If Not reader.IsDBNull(1) Then oldKelasIndukId = reader.GetInt32(1)
+                                        If Not reader.IsDBNull(2) Then oldNamaKelas = reader.GetString(2)
+                                        If Not reader.IsDBNull(3) Then oldStatusAkademik = reader.GetString(3)
+                                    End If
+                                End Using
                             End Using
                         End If
 
@@ -599,6 +608,34 @@ Namespace Services
                                 Await cmd.ExecuteNonQueryAsync()
                             End Using
                             savedId = req.IdMahasiswa
+                        End If
+
+                        If String.Equals(req.StatusAkademik, "Aktif", StringComparison.OrdinalIgnoreCase) Then
+                            Dim newKid As Integer? = If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, req.IdKelasInduk, Nothing)
+                            Dim kelasChanged As Boolean =
+                                (Not Nullable.Equals(oldKelasIndukId, newKid)) OrElse
+                                (Not String.Equals(oldNamaKelas.Trim(), kelasClean, StringComparison.OrdinalIgnoreCase))
+                            Dim becameActive As Boolean = Not String.Equals(oldStatusAkademik, "Aktif", StringComparison.OrdinalIgnoreCase)
+
+                            Dim shouldEnroll As Boolean = (req.IdMahasiswa <= 0) OrElse kelasChanged OrElse becameActive
+                            If Not shouldEnroll Then
+                                Const countActiveEnrollSql As String =
+                                    "SELECT COUNT(1) FROM peserta_kelas pk " &
+                                    "INNER JOIN kelas_kuliah k ON k.id_kelas = pk.id_kelas " &
+                                    "INNER JOIN semester s ON s.id_semester = k.id_semester " &
+                                    "WHERE pk.id_mahasiswa = @mhsId AND s.is_aktif = TRUE " &
+                                    "  AND ((@kid > 0 AND k.id_kelas_induk = @kid) OR (k.id_kelas_induk IS NULL AND UPPER(TRIM(k.nama_kelas)) = UPPER(@kelas)));"
+                                Using cntCmd As New NpgsqlCommand(countActiveEnrollSql, conn, tx)
+                                    cntCmd.Parameters.AddWithValue("@mhsId", savedId)
+                                    cntCmd.Parameters.AddWithValue("@kid", If(newKid.HasValue, newKid.Value, 0))
+                                    cntCmd.Parameters.AddWithValue("@kelas", kelasClean)
+                                    shouldEnroll = (Convert.ToInt64(Await cntCmd.ExecuteScalarAsync()) = 0L)
+                                End Using
+                            End If
+
+                            If shouldEnroll Then
+                                Await EnrollStudentToHomeroomClassesAsync(conn, tx, savedId, newKid, kelasClean)
+                            End If
                         End If
 
                         Await tx.CommitAsync()
@@ -963,45 +1000,88 @@ Namespace Services
 
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
-                If req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0 Then
-                    Const kiSql As String = "SELECT nama_kelas FROM kelas_induk WHERE id_kelas_induk = @kid LIMIT 1;"
-                    Using kiCmd As New NpgsqlCommand(kiSql, conn)
-                        kiCmd.Parameters.AddWithValue("@kid", req.IdKelasInduk.Value)
-                        Dim resolved = Await kiCmd.ExecuteScalarAsync()
-                        If resolved Is Nothing OrElse resolved Is DBNull.Value Then
-                            Throw New ArgumentException("Kelas induk yang dipilih tidak ditemukan.")
+                Using tx As NpgsqlTransaction = Await conn.BeginTransactionAsync()
+                    Try
+                        Dim resolvedKid As Integer? = If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, req.IdKelasInduk, Nothing)
+                        If resolvedKid.HasValue Then
+                            Const kiSql As String = "SELECT nama_kelas FROM kelas_induk WHERE id_kelas_induk = @kid LIMIT 1;"
+                            Using kiCmd As New NpgsqlCommand(kiSql, conn, tx)
+                                kiCmd.Parameters.AddWithValue("@kid", resolvedKid.Value)
+                                Dim resolved = Await kiCmd.ExecuteScalarAsync()
+                                If resolved Is Nothing OrElse resolved Is DBNull.Value Then
+                                    Throw New ArgumentException("Kelas induk yang dipilih tidak ditemukan.")
+                                End If
+                                namaClean = resolved.ToString()
+                            End Using
                         End If
-                        namaClean = resolved.ToString()
-                    End Using
-                End If
 
-                If req.IdKelas <= 0 Then
-                    Const insertSql As String =
-                        "INSERT INTO kelas_kuliah (id_kelas_induk, nama_kelas, id_matkul, id_dosen, id_semester) " &
-                        "VALUES (@kid, @nama, @mk, @dosen, @sem) RETURNING id_kelas;"
-                    Using cmd As New NpgsqlCommand(insertSql, conn)
-                        cmd.Parameters.AddWithValue("@kid", If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, CObj(req.IdKelasInduk.Value), DBNull.Value))
-                        cmd.Parameters.AddWithValue("@nama", namaClean)
-                        cmd.Parameters.AddWithValue("@mk", req.IdMatkul)
-                        cmd.Parameters.AddWithValue("@dosen", req.IdDosen)
-                        cmd.Parameters.AddWithValue("@sem", req.IdSemester)
-                        Return Convert.ToInt32(Await cmd.ExecuteScalarAsync())
-                    End Using
-                Else
-                    Const updateSql As String =
-                        "UPDATE kelas_kuliah SET id_kelas_induk = @kid, nama_kelas = @nama, id_matkul = @mk, id_dosen = @dosen, id_semester = @sem " &
-                        "WHERE id_kelas = @id;"
-                    Using cmd As New NpgsqlCommand(updateSql, conn)
-                        cmd.Parameters.AddWithValue("@kid", If(req.IdKelasInduk.HasValue AndAlso req.IdKelasInduk.Value > 0, CObj(req.IdKelasInduk.Value), DBNull.Value))
-                        cmd.Parameters.AddWithValue("@nama", namaClean)
-                        cmd.Parameters.AddWithValue("@mk", req.IdMatkul)
-                        cmd.Parameters.AddWithValue("@dosen", req.IdDosen)
-                        cmd.Parameters.AddWithValue("@sem", req.IdSemester)
-                        cmd.Parameters.AddWithValue("@id", req.IdKelas)
-                        Await cmd.ExecuteNonQueryAsync()
-                        Return req.IdKelas
-                    End Using
-                End If
+                        Dim savedKelasId As Integer
+                        If req.IdKelas <= 0 Then
+                            Const insertSql As String =
+                                "INSERT INTO kelas_kuliah (id_kelas_induk, nama_kelas, id_matkul, id_dosen, id_semester) " &
+                                "VALUES (@kid, @nama, @mk, @dosen, @sem) RETURNING id_kelas;"
+                            Using cmd As New NpgsqlCommand(insertSql, conn, tx)
+                                cmd.Parameters.AddWithValue("@kid", If(resolvedKid.HasValue, CObj(resolvedKid.Value), DBNull.Value))
+                                cmd.Parameters.AddWithValue("@nama", namaClean)
+                                cmd.Parameters.AddWithValue("@mk", req.IdMatkul)
+                                cmd.Parameters.AddWithValue("@dosen", req.IdDosen)
+                                cmd.Parameters.AddWithValue("@sem", req.IdSemester)
+                                savedKelasId = Convert.ToInt32(Await cmd.ExecuteScalarAsync())
+                            End Using
+
+                            Await EnrollHomeroomStudentsToClassAsync(conn, tx, savedKelasId, resolvedKid, namaClean)
+                        Else
+                            Dim oldKid As Integer? = Nothing
+                            Dim oldNama As String = String.Empty
+                            Const oldSql As String = "SELECT id_kelas_induk, nama_kelas FROM kelas_kuliah WHERE id_kelas = @id LIMIT 1;"
+                            Using oldCmd As New NpgsqlCommand(oldSql, conn, tx)
+                                oldCmd.Parameters.AddWithValue("@id", req.IdKelas)
+                                Using r = Await oldCmd.ExecuteReaderAsync()
+                                    If Await r.ReadAsync() Then
+                                        If Not r.IsDBNull(0) Then oldKid = r.GetInt32(0)
+                                        If Not r.IsDBNull(1) Then oldNama = r.GetString(1)
+                                    End If
+                                End Using
+                            End Using
+
+                            Const updateSql As String =
+                                "UPDATE kelas_kuliah SET id_kelas_induk = @kid, nama_kelas = @nama, id_matkul = @mk, id_dosen = @dosen, id_semester = @sem " &
+                                "WHERE id_kelas = @id;"
+                            Using cmd As New NpgsqlCommand(updateSql, conn, tx)
+                                cmd.Parameters.AddWithValue("@kid", If(resolvedKid.HasValue, CObj(resolvedKid.Value), DBNull.Value))
+                                cmd.Parameters.AddWithValue("@nama", namaClean)
+                                cmd.Parameters.AddWithValue("@mk", req.IdMatkul)
+                                cmd.Parameters.AddWithValue("@dosen", req.IdDosen)
+                                cmd.Parameters.AddWithValue("@sem", req.IdSemester)
+                                cmd.Parameters.AddWithValue("@id", req.IdKelas)
+                                Await cmd.ExecuteNonQueryAsync()
+                            End Using
+                            savedKelasId = req.IdKelas
+
+                            Dim kelasChanged As Boolean =
+                                (Not Nullable.Equals(oldKid, resolvedKid)) OrElse
+                                (Not String.Equals(oldNama.Trim(), namaClean, StringComparison.OrdinalIgnoreCase))
+
+                            Dim shouldEnroll As Boolean = kelasChanged
+                            If Not shouldEnroll Then
+                                Using cntCmd As New NpgsqlCommand("SELECT COUNT(1) FROM peserta_kelas WHERE id_kelas = @id;", conn, tx)
+                                    cntCmd.Parameters.AddWithValue("@id", savedKelasId)
+                                    shouldEnroll = (Convert.ToInt64(Await cntCmd.ExecuteScalarAsync()) = 0L)
+                                End Using
+                            End If
+
+                            If shouldEnroll Then
+                                Await EnrollHomeroomStudentsToClassAsync(conn, tx, savedKelasId, resolvedKid, namaClean)
+                            End If
+                        End If
+
+                        Await tx.CommitAsync()
+                        Return savedKelasId
+                    Catch
+                        tx.Rollback()
+                        Throw
+                    End Try
+                End Using
             End Using
         End Function
 
@@ -1072,6 +1152,59 @@ Namespace Services
                         Throw
                     End Try
                 End Using
+            End Using
+        End Function
+
+        Private Shared Async Function EnrollHomeroomStudentsToClassAsync(conn As NpgsqlConnection,
+                                                                         tx As NpgsqlTransaction,
+                                                                         idKelas As Integer,
+                                                                         idKelasInduk As Integer?,
+                                                                         namaKelas As String) As Task
+            Dim kidVal As Integer = If(idKelasInduk.HasValue AndAlso idKelasInduk.Value > 0, idKelasInduk.Value, 0)
+            Dim namaClean As String = If(namaKelas, String.Empty).Trim().ToUpperInvariant()
+            If kidVal <= 0 AndAlso String.IsNullOrWhiteSpace(namaClean) Then Return
+
+            Const sql As String =
+                "INSERT INTO peserta_kelas (id_kelas, id_mahasiswa) " &
+                "SELECT @kelasId, m.id_mahasiswa " &
+                "FROM mahasiswa m " &
+                "WHERE m.status_akademik = 'Aktif' " &
+                "  AND ((@kid > 0 AND m.id_kelas_induk = @kid) " &
+                "       OR (m.id_kelas_induk IS NULL AND @nama <> '' AND UPPER(TRIM(m.nama_kelas_induk)) = @nama)) " &
+                "ON CONFLICT (id_kelas, id_mahasiswa) DO NOTHING;"
+
+            Using cmd As New NpgsqlCommand(sql, conn, tx)
+                cmd.Parameters.AddWithValue("@kelasId", idKelas)
+                cmd.Parameters.AddWithValue("@kid", kidVal)
+                cmd.Parameters.AddWithValue("@nama", namaClean)
+                Await cmd.ExecuteNonQueryAsync()
+            End Using
+        End Function
+
+        Private Shared Async Function EnrollStudentToHomeroomClassesAsync(conn As NpgsqlConnection,
+                                                                           tx As NpgsqlTransaction,
+                                                                           idMahasiswa As Integer,
+                                                                           idKelasInduk As Integer?,
+                                                                           namaKelas As String) As Task
+            Dim kidVal As Integer = If(idKelasInduk.HasValue AndAlso idKelasInduk.Value > 0, idKelasInduk.Value, 0)
+            Dim namaClean As String = If(namaKelas, String.Empty).Trim().ToUpperInvariant()
+            If kidVal <= 0 AndAlso String.IsNullOrWhiteSpace(namaClean) Then Return
+
+            Const sql As String =
+                "INSERT INTO peserta_kelas (id_kelas, id_mahasiswa) " &
+                "SELECT k.id_kelas, @mhsId " &
+                "FROM kelas_kuliah k " &
+                "INNER JOIN semester s ON s.id_semester = k.id_semester " &
+                "WHERE s.is_aktif = TRUE " &
+                "  AND ((@kid > 0 AND k.id_kelas_induk = @kid) " &
+                "       OR (k.id_kelas_induk IS NULL AND @nama <> '' AND UPPER(TRIM(k.nama_kelas)) = @nama)) " &
+                "ON CONFLICT (id_kelas, id_mahasiswa) DO NOTHING;"
+
+            Using cmd As New NpgsqlCommand(sql, conn, tx)
+                cmd.Parameters.AddWithValue("@mhsId", idMahasiswa)
+                cmd.Parameters.AddWithValue("@kid", kidVal)
+                cmd.Parameters.AddWithValue("@nama", namaClean)
+                Await cmd.ExecuteNonQueryAsync()
             End Using
         End Function
 

@@ -79,12 +79,12 @@ Namespace Forms.Admin.Views
             dgvKelas.AutoGenerateColumns = False
 
             dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 5, .MinimumWidth = 38})
-            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKelas", .HeaderText = "Kelas & Semester", .FillWeight = 12, .MinimumWidth = 100})
-            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colMatkul", .HeaderText = "Mata Kuliah & Prodi", .FillWeight = 23, .MinimumWidth = 175})
-            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colDosen", .HeaderText = "Dosen Pengampu", .FillWeight = 22, .MinimumWidth = 165})
+            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKelas", .HeaderText = "Kelas & Semester", .FillWeight = 13, .MinimumWidth = 128})
+            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colMatkul", .HeaderText = "Mata Kuliah & Prodi", .FillWeight = 22, .MinimumWidth = 170})
+            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colDosen", .HeaderText = "Dosen Pengampu", .FillWeight = 20, .MinimumWidth = 160})
             dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPeserta", .HeaderText = "Peserta", .FillWeight = 8, .MinimumWidth = 72})
             dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colProgres", .HeaderText = "Progres Pengisian", .FillWeight = 16, .MinimumWidth = 145})
-            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colStatus", .HeaderText = "Status", .FillWeight = 9, .MinimumWidth = 82})
+            dgvKelas.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colStatus", .HeaderText = "Status", .FillWeight = 10, .MinimumWidth = 98})
             dgvKelas.Columns.Add(New DataGridViewButtonColumn With {
                 .Name = "colPesertaBtn",
                 .HeaderText = "Peserta",
