@@ -201,6 +201,56 @@ Namespace Services
             cmd.Parameters.AddWithValue("@status", If(String.IsNullOrWhiteSpace(req.StatusKeaktifan), "Aktif", req.StatusKeaktifan.Trim()))
         End Sub
 
+        Public Shared Async Function GetClassesByDosenAsync(idDosen As Integer, Optional idSemester As Integer? = Nothing) As Task(Of List(Of KelasMonitoringRow))
+            Dim semId As Integer = If(idSemester.HasValue, idSemester.Value, 0)
+            Const sql As String =
+                "SELECT k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, k.nama_kelas, ps.nama_prodi, " &
+                "       COUNT(DISTINCT pk.id_mahasiswa) AS total_peserta, " &
+                "       COUNT(DISTINCT mes.id_mahasiswa) AS total_mengisi, " &
+                "       v.nilai_edom_rata_rata " &
+                "FROM kelas_kuliah k " &
+                "INNER JOIN dosen d ON d.id_dosen = k.id_dosen " &
+                "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
+                "INNER JOIN program_studi ps ON ps.id_prodi = mk.id_prodi " &
+                "LEFT JOIN peserta_kelas pk ON pk.id_kelas = k.id_kelas " &
+                "LEFT JOIN mahasiswa_evaluasi_status mes ON mes.id_kelas = k.id_kelas AND mes.id_mahasiswa = pk.id_mahasiswa AND mes.is_selesai = TRUE " &
+                "LEFT JOIN vw_rekap_kompetensi_kelas v ON v.id_kelas = k.id_kelas " &
+                "WHERE k.id_dosen = @dosenId " &
+                "  AND (@semId = 0 OR k.id_semester = @semId) " &
+                "GROUP BY k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, k.nama_kelas, ps.nama_prodi, v.nilai_edom_rata_rata " &
+                "ORDER BY k.nama_kelas ASC, mk.nama_matkul ASC;"
+
+            Dim items As New List(Of KelasMonitoringRow)()
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@dosenId", idDosen)
+                    cmd.Parameters.AddWithValue("@semId", semId)
+                    Using reader = Await cmd.ExecuteReaderAsync()
+                        While Await reader.ReadAsync()
+                            Dim peserta As Integer = Convert.ToInt32(reader.GetInt64(6))
+                            Dim mengisi As Integer = Convert.ToInt32(reader.GetInt64(7))
+                            Dim pct As Decimal = If(peserta > 0, Math.Round((CDec(mengisi) / CDec(peserta)) * 100D, 1), 0D)
+                            items.Add(New KelasMonitoringRow With {
+                                .IdKelas = reader.GetInt32(0),
+                                .NamaDosen = reader.GetString(1),
+                                .NipDosen = reader.GetString(2),
+                                .NamaMatkul = reader.GetString(3),
+                                .NamaKelas = reader.GetString(4),
+                                .NamaProdi = reader.GetString(5),
+                                .JumlahPeserta = peserta,
+                                .JumlahMengisi = mengisi,
+                                .PersentasePartisipasi = pct,
+                                .SkorEdom = If(reader.IsDBNull(8), CType(Nothing, Decimal?), reader.GetDecimal(8)),
+                                .Status = If(peserta > 0 AndAlso mengisi >= peserta, "Selesai", "Berlangsung")
+                            })
+                        End While
+                    End Using
+                End Using
+            End Using
+            Return items
+        End Function
+
 #End Region
 
 #Region "Manajemen Mahasiswa"

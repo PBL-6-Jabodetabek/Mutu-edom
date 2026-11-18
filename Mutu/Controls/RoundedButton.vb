@@ -82,6 +82,17 @@ Namespace Controls
         End Property
 
         <Category("Appearance")>
+        Public Property DisabledColor As Color
+            Get
+                Return _disabledColor
+            End Get
+            Set(value As Color)
+                _disabledColor = value
+                Invalidate()
+            End Set
+        End Property
+
+        <Category("Appearance")>
         Public Property BorderColor As Color
             Get
                 Return _borderColor
