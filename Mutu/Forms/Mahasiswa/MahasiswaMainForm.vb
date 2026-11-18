@@ -1,13 +1,41 @@
+Imports System.Globalization
 Imports Mutu.Common
+Imports Mutu.Controls
 Imports Mutu.Models
 Imports Mutu.Services
 
 Namespace Forms.Mahasiswa
 
     ''' <summary>
-    ''' Portal utama Mahasiswa (kerangka Tahap 4.0, akan dilengkapi penuh di Tahap 4.1).
+    ''' Halaman Utama Portal Mahasiswa (Figma 53:3):
+    ''' menampilkan banner kewajiban EDOM + batas pengisian, 3 kartu ringkasan progres,
+    ''' filter status (Semua / Belum Diisi / Selesai), serta daftar mata kuliah wajib EDOM.
     ''' </summary>
     Public Class MahasiswaMainForm
+
+        Private Enum CourseStatusFilter
+            All
+            Pending
+            Completed
+        End Enum
+
+        Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+        Private ReadOnly _outerScrollWrapper As New Panel With {
+            .Dock = DockStyle.Top,
+            .AutoSize = True,
+            .AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            .BackColor = Color.Transparent
+        }
+        Private _dashboard As MahasiswaPortalDashboardData
+        Private _activeFilter As CourseStatusFilter = CourseStatusFilter.All
+
+        Public Sub New()
+            InitializeComponent()
+            pnlScrollHost.Controls.Remove(pnlMainContainer)
+            pnlMainContainer.Location = New Point(0, 0)
+            _outerScrollWrapper.Controls.Add(pnlMainContainer)
+            pnlScrollHost.Controls.Add(_outerScrollWrapper)
+        End Sub
 
         Private Async Sub MahasiswaMainForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
@@ -20,34 +48,238 @@ Namespace Forms.Mahasiswa
                 Return
             End Try
 
+            LayoutMainContainer()
+            ApplyFilterTabStyles()
+            Await LoadDashboardAsync()
+        End Sub
+
+        Private Async Function LoadDashboardAsync() As Task
             Dim session As UserSession = SessionContext.CurrentSession
             topNavbar.UserDisplayName = If(String.IsNullOrWhiteSpace(session.DisplayName), "Mahasiswa", session.DisplayName)
             topNavbar.UserMetaText = If(String.IsNullOrWhiteSpace(session.HomeClassName),
                                         session.IdentityNumber,
                                         $"{session.IdentityNumber} • {session.HomeClassName}")
 
-            Await LoadPortalSummaryAsync(session)
-        End Sub
-
-        Private Async Function LoadPortalSummaryAsync(session As UserSession) As Task
             Try
-                Dim dashboard As MahasiswaPortalDashboardData = Await MahasiswaPortalService.GetDashboardDataAsync(
-                    session.ProfileId,
-                    session.IdentityNumber)
-
-                If dashboard.ActiveSemester IsNot Nothing Then
-                    topNavbar.PeriodText = dashboard.ActiveSemester.NamaSemester
-                End If
-
-                topNavbar.UserDisplayName = dashboard.Profile.NamaLengkap
-                topNavbar.UserMetaText = $"{dashboard.Profile.Nim} • {dashboard.Profile.NamaKelasInduk}"
-                lblWelcomeTitle.Text = $"Selamat datang, {dashboard.Profile.NamaLengkap}"
-                lblWelcomeDesc.Text =
-                    $"Program Studi: {dashboard.Profile.NamaProdi}   |   Progres EDOM: {dashboard.Profile.TotalSelesaiEdom} dari {dashboard.Profile.TotalWajibEdom} Mata Kuliah ({dashboard.Profile.StatusKhsText})."
+                _dashboard = Await MahasiswaPortalService.GetDashboardDataAsync(session.ProfileId, session.IdentityNumber)
+                BindHeaderAndBanner()
+                BindSummaryCards()
+                BindFilterCounts()
+                RenderCourseList()
             Catch ex As Exception
-                lblWelcomeDesc.Text = $"Gagal memuat data Portal Mahasiswa: {ex.Message}"
+                lblEmptyState.Text = $"Gagal memuat data Portal Mahasiswa: {ex.Message}"
+                lblEmptyState.Visible = True
+                pnlCourseListBody.Visible = False
             End Try
         End Function
+
+        Private Sub BindHeaderAndBanner()
+            If _dashboard Is Nothing Then Return
+            Dim p = _dashboard.Profile
+
+            topNavbar.UserDisplayName = p.NamaLengkap
+            topNavbar.UserMetaText = $"{p.Nim} • {p.NamaKelasInduk}"
+
+            If _dashboard.ActiveSemester IsNot Nothing Then
+                topNavbar.PeriodText = _dashboard.ActiveSemester.NamaSemester
+                lblDeadlineBadge.Text = $"{_dashboard.ActiveSemester.TanggalSelesai.ToString("dd MMM yyyy", IdCulture)} • 23:59 WIB"
+            Else
+                topNavbar.PeriodText = "Belum Ada Periode Aktif"
+                lblDeadlineBadge.Text = "Belum Ditetapkan"
+            End If
+
+            If p.TotalWajibEdom > 0 AndAlso p.TotalBelumDiisi = 0 Then
+                pnlBanner.FillColor = ThemeColors.EmeraldBg
+                pnlBanner.BorderColor = Color.FromArgb(167, 243, 208)
+                lblBannerTitle.ForeColor = ThemeColors.EmeraldText
+                lblBannerBody.ForeColor = ThemeColors.EmeraldText
+                lblDeadlineCaption.ForeColor = ThemeColors.EmeraldText
+                lblDeadlineBadge.BackColor = Color.FromArgb(209, 250, 229)
+                lblDeadlineBadge.ForeColor = ThemeColors.EmeraldText
+                lblBannerTitle.Text = "Seluruh Kuesioner Evaluasi Semester Ini Selesai — Akses KHS Terbuka"
+                lblBannerBody.Text =
+                    $"Terima kasih, {p.NamaLengkap}. Anda telah menyelesaikan seluruh {p.TotalWajibEdom} kuesioner EDOM pada semester ini secara anonim. Status prasyarat pencetakan Kartu Hasil Studi (KHS) Anda telah terbuka."
+            Else
+                pnlBanner.FillColor = Color.FromArgb(238, 242, 255)
+                pnlBanner.BorderColor = Color.FromArgb(199, 210, 254)
+                lblBannerTitle.ForeColor = Color.FromArgb(30, 27, 75)
+                lblBannerBody.ForeColor = ThemeColors.BrandHeroBorder
+                lblDeadlineCaption.ForeColor = ThemeColors.PrimaryIndigoHover
+                lblDeadlineBadge.BackColor = Color.FromArgb(224, 231, 255)
+                lblDeadlineBadge.ForeColor = ThemeColors.BrandHeroBorder
+                lblBannerTitle.Text = "Kewajiban Pengisian Kuesioner Evaluasi Dosen"
+                lblBannerBody.Text =
+                    "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS). Identitas Anda dijamin 100% anonim dan tidak dapat ditelusuri oleh dosen pengampu."
+            End If
+        End Sub
+
+        Private Sub BindSummaryCards()
+            If _dashboard Is Nothing Then Return
+            Dim p = _dashboard.Profile
+
+            Dim pct As Decimal = p.PersentaseProgres
+            lblProgPercent.Text = $"{pct.ToString("0", CultureInfo.InvariantCulture)}%"
+            lblProgValue.Text = p.TotalSelesaiEdom.ToString("N0", IdCulture)
+            lblProgUnit.Text = $"dari {p.TotalWajibEdom.ToString("N0", IdCulture)} Mata Kuliah"
+            lblProgUnit.Left = lblProgValue.Right + 8
+            pbProgress.Value = pct
+            pbProgress.FillColor = If(p.IsKhsTerbuka, ThemeColors.EmeraldBase, ThemeColors.PrimarySidebarIndigo)
+
+            lblPendingValue.Text = p.TotalBelumDiisi.ToString("N0", IdCulture)
+            lblPendingUnit.Text = "Mata Kuliah Tersisa"
+            lblPendingUnit.Left = lblPendingValue.Right + 8
+
+            If p.TotalWajibEdom = 0 Then
+                badgeKhsStatus.BadgeStyle = BadgeVariant.Neutral
+                badgeKhsStatus.Text = "Belum Ada Kelas"
+                lblPendingValue.ForeColor = ThemeColors.TextSecondary
+                lblPendingSub.Text = "Belum ada mata kuliah wajib EDOM terdaftar untuk akun Anda."
+            ElseIf p.TotalBelumDiisi > 0 Then
+                badgeKhsStatus.BadgeStyle = BadgeVariant.Warning
+                badgeKhsStatus.Text = "Perlu Tindakan"
+                lblPendingValue.ForeColor = ThemeColors.AmberDark
+                lblPendingSub.Text = "Selesaikan kuesioner untuk membuka pratinjau nilai KHS."
+            Else
+                badgeKhsStatus.BadgeStyle = BadgeVariant.Success
+                badgeKhsStatus.Text = "KHS Terbuka"
+                lblPendingValue.ForeColor = ThemeColors.EmeraldText
+                lblPendingSub.Text = "Seluruh kuesioner wajib telah selesai diisi secara anonim."
+            End If
+            badgeKhsStatus.Left = pnlCardPending.ClientSize.Width - badgeKhsStatus.Width - 20
+        End Sub
+
+        Private Sub BindFilterCounts()
+            Dim courses = If(_dashboard?.Courses, New List(Of CourseEvaluationItem)())
+            Dim totalCount As Integer = courses.Count
+            Dim doneCount As Integer = courses.Where(Function(c) c.IsSelesai).Count()
+            Dim pendingCount As Integer = Math.Max(0, totalCount - doneCount)
+
+            btnFilterAll.Text = $"Semua ({totalCount})"
+            btnFilterPending.Text = $"Belum Diisi ({pendingCount})"
+            btnFilterDone.Text = $"Selesai ({doneCount})"
+        End Sub
+
+        Private Sub RenderCourseList()
+            Dim courses = If(_dashboard?.Courses, New List(Of CourseEvaluationItem)())
+            Dim filtered As List(Of CourseEvaluationItem)
+
+            Select Case _activeFilter
+                Case CourseStatusFilter.Pending
+                    filtered = courses.Where(Function(c) Not c.IsSelesai).ToList()
+                Case CourseStatusFilter.Completed
+                    filtered = courses.Where(Function(c) c.IsSelesai).ToList()
+                Case Else
+                    filtered = courses
+            End Select
+
+            pnlCourseListBody.SuspendLayout()
+            Try
+                pnlCourseListBody.Controls.Clear()
+
+                If filtered.Count = 0 Then
+                    pnlCourseListBody.Visible = False
+                    lblEmptyState.Visible = True
+
+                    If courses.Count = 0 Then
+                        lblEmptyState.Text = "Belum ada kelas perkuliahan wajib EDOM yang terdaftar pada semester aktif ini."
+                    ElseIf _activeFilter = CourseStatusFilter.Pending Then
+                        lblEmptyState.Text = "Semua kuesioner mata kuliah pada semester ini telah selesai diisi secara anonim."
+                    ElseIf _activeFilter = CourseStatusFilter.Completed Then
+                        lblEmptyState.Text = "Belum ada kuesioner mata kuliah yang diselesaikan pada semester ini."
+                    Else
+                        lblEmptyState.Text = "Tidak ada data mata kuliah untuk ditampilkan."
+                    End If
+                    Return
+                End If
+
+                lblEmptyState.Visible = False
+                pnlCourseListBody.Visible = True
+
+                Dim cardWidth As Integer = Math.Max(560, pnlMainContainer.Width - 4)
+                For Each item In filtered
+                    Dim card As New CourseEvaluationCard With {
+                        .Width = cardWidth,
+                        .CourseItem = item
+                    }
+                    AddHandler card.StartEvaluationClicked, AddressOf OnCourseStartEvaluationClicked
+                    pnlCourseListBody.Controls.Add(card)
+                Next
+            Finally
+                pnlCourseListBody.ResumeLayout(True)
+            End Try
+        End Sub
+
+        Private Sub ApplyFilterTabStyles()
+            StyleFilterTab(btnFilterAll, _activeFilter = CourseStatusFilter.All)
+            StyleFilterTab(btnFilterPending, _activeFilter = CourseStatusFilter.Pending)
+            StyleFilterTab(btnFilterDone, _activeFilter = CourseStatusFilter.Completed)
+        End Sub
+
+        Private Shared Sub StyleFilterTab(btn As RoundedButton, isActive As Boolean)
+            If isActive Then
+                btn.NormalColor = ThemeColors.SurfaceWhite
+                btn.HoverColor = ThemeColors.SurfaceWhite
+                btn.PressedColor = ThemeColors.SurfaceWhite
+                btn.ForeColor = ThemeColors.TextHeading
+            Else
+                btn.NormalColor = ThemeColors.SubtleBackground
+                btn.HoverColor = ThemeColors.BorderLight
+                btn.PressedColor = ThemeColors.SurfaceWhite
+                btn.ForeColor = ThemeColors.TextSecondary
+            End If
+        End Sub
+
+        Private Sub btnFilterAll_Click(sender As Object, e As EventArgs) Handles btnFilterAll.Click
+            _activeFilter = CourseStatusFilter.All
+            ApplyFilterTabStyles()
+            RenderCourseList()
+        End Sub
+
+        Private Sub btnFilterPending_Click(sender As Object, e As EventArgs) Handles btnFilterPending.Click
+            _activeFilter = CourseStatusFilter.Pending
+            ApplyFilterTabStyles()
+            RenderCourseList()
+        End Sub
+
+        Private Sub btnFilterDone_Click(sender As Object, e As EventArgs) Handles btnFilterDone.Click
+            _activeFilter = CourseStatusFilter.Completed
+            ApplyFilterTabStyles()
+            RenderCourseList()
+        End Sub
+
+        Private Async Sub OnCourseStartEvaluationClicked(sender As Object, course As CourseEvaluationItem)
+            If course Is Nothing OrElse course.IsSelesai OrElse _dashboard Is Nothing Then Return
+
+            Using dlg As New FormEvaluasiDialog(_dashboard.Profile.IdMahasiswa, _dashboard.Profile.Nim, course)
+                If dlg.ShowDialog(Me) = DialogResult.OK Then
+                    Await LoadDashboardAsync()
+                End If
+            End Using
+        End Sub
+
+        Private Sub pnlScrollHost_Resize(sender As Object, e As EventArgs) Handles pnlScrollHost.Resize
+            LayoutMainContainer()
+        End Sub
+
+        Private Sub LayoutMainContainer()
+            Dim availableW As Integer = Math.Max(620, pnlScrollHost.ClientSize.Width - pnlScrollHost.Padding.Horizontal)
+            Dim targetW As Integer = Math.Min(1120, availableW)
+            Dim leftX As Integer = Math.Max(0, (availableW - targetW) \ 2)
+
+            pnlMainContainer.MaximumSize = New Size(targetW, 0)
+            pnlMainContainer.MinimumSize = New Size(targetW, 0)
+            pnlMainContainer.Width = targetW
+            pnlMainContainer.Left = leftX
+
+            Dim cardW As Integer = Math.Max(560, targetW - 4)
+            For Each ctrl As Control In pnlCourseListBody.Controls
+                ctrl.Width = cardW
+            Next
+
+            lblProgPercent.Left = pnlCardProgress.ClientSize.Width - lblProgPercent.Width - 20
+            badgeKhsStatus.Left = pnlCardPending.ClientSize.Width - badgeKhsStatus.Width - 20
+            badgeAnonStatus.Left = pnlCardAnon.ClientSize.Width - badgeAnonStatus.Width - 20
+        End Sub
 
         Private Sub topNavbar_LogoutClicked(sender As Object, e As EventArgs) Handles topNavbar.LogoutClicked
             Dim confirm = MessageBox.Show(
