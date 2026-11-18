@@ -1,16 +1,42 @@
 Imports System.Globalization
 Imports Mutu.Common
+Imports Mutu.Controls
 Imports Mutu.Models
 Imports Mutu.Services
 
 Namespace Forms.Dosen
 
     ''' <summary>
-    ''' Portal Dosen Pengampu (kerangka Tahap 5.0, tampilan lengkap dibangun di Tahap 5.1).
+    ''' Halaman Utama Portal Dosen Pengampu (Figma 93:3):
+    ''' menampilkan 3 KPI kinerja pengajaran, capaian 4 pilar kompetensi,
+    ''' tabel rekapitulasi evaluasi per mata kuliah diampu, serta ekspor rekap CSV/XLS.
     ''' </summary>
     Public Class DosenDashboardForm
 
+        Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+        Private ReadOnly _outerScrollWrapper As New Panel With {
+            .Dock = DockStyle.Top,
+            .AutoSize = True,
+            .AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            .BackColor = Color.Transparent
+        }
+
         Private _dashboard As DosenPortalDashboardData
+        Private _visibleCourses As New List(Of ClassSummaryItem)()
+
+        Public Sub New()
+            InitializeComponent()
+            ConfigureGridColumns()
+
+            pnlMainContainer.Controls.Clear()
+            Dim spacer1 As New Panel With {.Dock = DockStyle.Top, .Height = 14, .BackColor = Color.Transparent}
+            pnlMainContainer.Controls.AddRange({pnlTableCard, spacer1, pnlPillarContainer, tblKpiRow, pnlPageHeader})
+
+            pnlScrollHost.Controls.Remove(pnlMainContainer)
+            pnlMainContainer.Location = New Point(0, 0)
+            _outerScrollWrapper.Controls.Add(pnlMainContainer)
+            pnlScrollHost.Controls.Add(_outerScrollWrapper)
+        End Sub
 
         Private Async Sub DosenDashboardForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
@@ -23,33 +49,284 @@ Namespace Forms.Dosen
                 Return
             End Try
 
+            LayoutMainContainer()
+            Await LoadDashboardAsync()
+        End Sub
+
+        Private Sub ConfigureGridColumns()
+            dgvCourses.Columns.Clear()
+            dgvCourses.AutoGenerateColumns = False
+
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 4, .MinimumWidth = 36})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colMatkul", .HeaderText = "Mata Kuliah & Kelas", .FillWeight = 28, .MinimumWidth = 210})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPedagogik", .HeaderText = "Pedagogik", .FillWeight = 9, .MinimumWidth = 78})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colProfesional", .HeaderText = "Profesional", .FillWeight = 9, .MinimumWidth = 80})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKepribadian", .HeaderText = "Kepribadian", .FillWeight = 9, .MinimumWidth = 82})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colSosial", .HeaderText = "Sosial", .FillWeight = 8, .MinimumWidth = 64})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNilai", .HeaderText = "Nilai EDOM", .FillWeight = 10, .MinimumWidth = 82})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colResponden", .HeaderText = "Responden", .FillWeight = 12, .MinimumWidth = 96})
+            dgvCourses.Columns.Add(New DataGridViewButtonColumn With {
+                .Name = "colAksi",
+                .HeaderText = "Aksi",
+                .Text = "Rincian",
+                .UseColumnTextForButtonValue = True,
+                .FlatStyle = FlatStyle.Flat,
+                .FillWeight = 9,
+                .MinimumWidth = 80
+            })
+
+            dgvCourses.DefaultCellStyle.WrapMode = DataGridViewTriState.True
+            dgvCourses.RowTemplate.Height = 54
+            dgvCourses.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None
+
+            dgvCourses.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+            For Each colName In {"colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilai", "colResponden"}
+                dgvCourses.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+                dgvCourses.Columns(colName).DefaultCellStyle.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
+            Next
+            dgvCourses.Columns("colNilai").DefaultCellStyle.Font = New Font("Consolas", 9.5!, FontStyle.Bold)
+        End Sub
+
+        Private Async Function LoadDashboardAsync() As Task
             Dim session As UserSession = SessionContext.CurrentSession
             topNavbar.UserDisplayName = If(String.IsNullOrWhiteSpace(session.DisplayName), "Dosen", session.DisplayName)
             topNavbar.UserMetaText = $"NIP: {session.IdentityNumber}"
 
-            Await LoadPortalSummaryAsync(session)
-        End Sub
-
-        Private Async Function LoadPortalSummaryAsync(session As UserSession) As Task
             Try
                 _dashboard = Await DosenPortalService.GetDashboardDataAsync(session.ProfileId, session.IdentityNumber)
-                If _dashboard.ActiveSemester IsNot Nothing Then
-                    topNavbar.PeriodText = _dashboard.ActiveSemester.NamaSemester
-                End If
-
-                topNavbar.UserDisplayName = _dashboard.Profile.NamaLengkap
-                topNavbar.UserMetaText = $"NIP: {_dashboard.Profile.Nip}"
-                lblWelcomeTitle.Text = $"Dashboard Kinerja Pengajaran — {_dashboard.Profile.NamaLengkap}"
-
-                Dim indeksText As String = If(_dashboard.IndeksMutuEdom.HasValue,
-                                              $"{_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})",
-                                              "Belum Ada Responden")
-                lblWelcomeDesc.Text =
-                    $"Program Studi: {_dashboard.Profile.NamaProdi}   |   Kelas Diampu: {_dashboard.Courses.Count}   |   Indeks EDOM: {indeksText}"
+                BindHeaderAndKpis()
+                BindPillarCards()
+                RenderCoursesTable()
+                LayoutMainContainer()
             Catch ex As Exception
-                lblWelcomeDesc.Text = $"Gagal memuat data Portal Dosen: {ex.Message}"
+                lblEmptyTable.Text = $"Gagal memuat data Portal Dosen: {ex.Message}"
+                lblEmptyTable.Visible = True
+                dgvCourses.Visible = False
             End Try
         End Function
+
+        Private Sub BindHeaderAndKpis()
+            If _dashboard Is Nothing Then Return
+
+            topNavbar.UserDisplayName = _dashboard.Profile.NamaLengkap
+            topNavbar.UserMetaText = $"NIP: {_dashboard.Profile.Nip}"
+
+            If _dashboard.ActiveSemester IsNot Nothing Then
+                topNavbar.PeriodText = _dashboard.ActiveSemester.NamaSemester
+            Else
+                topNavbar.PeriodText = "Belum Ada Periode Aktif"
+            End If
+
+            ' Status partisipasi keseluruhan di kanan page header
+            If _dashboard.Courses.Count = 0 Then
+                badgeParticipation.BadgeStyle = BadgeVariant.Neutral
+                badgeParticipation.Text = "Belum Ada Penugasan Kelas"
+            ElseIf _dashboard.TotalPeserta > 0 AndAlso _dashboard.TotalResponden >= _dashboard.TotalPeserta Then
+                badgeParticipation.BadgeStyle = BadgeVariant.Success
+                badgeParticipation.Text = "Semua Evaluasi Selesai (100% Partisipasi)"
+            Else
+                badgeParticipation.BadgeStyle = BadgeVariant.Info
+                badgeParticipation.Text = $"{_dashboard.TotalResponden} / {_dashboard.TotalPeserta} Responden ({_dashboard.PersentasePartisipasi.ToString("0.0", CultureInfo.InvariantCulture)}%)"
+            End If
+
+            ' KPI 1: Indeks Mutu EDOM
+            If _dashboard.IndeksMutuEdom.HasValue Then
+                lblKpiIndeksVal.Text = _dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)
+                badgePredikat.BadgeStyle = AdminExportHelper.ResolvePredicateBadge(_dashboard.Predikat)
+                badgePredikat.Text = $"Predikat {_dashboard.HurufMutu}"
+                lblKpiIndeksFoot.Text = $"Kategori: {_dashboard.Predikat}  •  {_dashboard.Courses.Count} Kelas Diampu"
+            Else
+                lblKpiIndeksVal.Text = "0.00"
+                badgePredikat.BadgeStyle = BadgeVariant.Neutral
+                badgePredikat.Text = "Belum Ada Data"
+                lblKpiIndeksFoot.Text = $"Menunggu respons mahasiswa ({_dashboard.Courses.Count} Kelas)"
+            End If
+            lblKpiIndeksUnit.Left = lblKpiIndeksVal.Right + 6
+
+            ' KPI 2: Partisipasi Mahasiswa
+            Dim pct As Decimal = _dashboard.PersentasePartisipasi
+            lblKpiPartPct.Text = $"{pct.ToString("0.0", CultureInfo.InvariantCulture)}%"
+            lblKpiPartVal.Text = _dashboard.TotalResponden.ToString("N0", IdCulture)
+            lblKpiPartUnit.Text = $"dari {_dashboard.TotalPeserta.ToString("N0", IdCulture)} Mahasiswa"
+            lblKpiPartUnit.Left = lblKpiPartVal.Right + 8
+            pbPartisipasi.Value = pct
+
+            If _dashboard.TotalPeserta = 0 Then
+                lblKpiPartFootRight.Text = "Belum Ada Peserta"
+                lblKpiPartFootRight.ForeColor = ThemeColors.TextMuted
+            ElseIf pct >= 80D Then
+                lblKpiPartFootRight.Text = "Tercapai"
+                lblKpiPartFootRight.ForeColor = ThemeColors.EmeraldText
+            Else
+                lblKpiPartFootRight.Text = "Dalam Proses"
+                lblKpiPartFootRight.ForeColor = ThemeColors.AmberText
+            End If
+
+            ' KPI 3: Pilar Unggulan Tertinggi
+            Dim topPillar = _dashboard.PillarScores.Where(Function(p) p.IndeksSkor > 0D).OrderByDescending(Function(p) p.IndeksSkor).FirstOrDefault()
+            If topPillar IsNot Nothing Then
+                lblKpiTopVal.Text = topPillar.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)
+                lblKpiTopName.Text = topPillar.JudulSingkat
+                lblKpiTopName.Left = lblKpiTopVal.Right + 10
+                lblKpiTopName.Width = Math.Max(100, pnlKpiTopPilar.ClientSize.Width - lblKpiTopName.Left - 18)
+                badgeTopPilar.BadgeStyle = BadgeVariant.Warning
+                badgeTopPilar.Text = "Tertinggi"
+                lblKpiTopFoot.Text = $"{topPillar.JumlahButir} indikator • {topPillar.DeskripsiSingkat}"
+            Else
+                lblKpiTopVal.Text = "0.00"
+                lblKpiTopName.Text = "-"
+                lblKpiTopName.Left = lblKpiTopVal.Right + 10
+                badgeTopPilar.BadgeStyle = BadgeVariant.Neutral
+                badgeTopPilar.Text = "Belum Ada"
+                lblKpiTopFoot.Text = "Menunggu respons mahasiswa masuk."
+            End If
+        End Sub
+
+        Private Sub BindPillarCards()
+            If _dashboard Is Nothing Then Return
+
+            Dim avgText As String = If(_dashboard.IndeksMutuEdom.HasValue,
+                                       $"Rata-rata: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)}",
+                                       "Rata-rata: 0.00")
+            lblPillarAvg.Text = avgText
+
+            BindSinglePillar(cardPilarA, "A. Pedagogik (9 Butir)", FindPillar("A"))
+            BindSinglePillar(cardPilarB, "B. Profesional (8 Butir)", FindPillar("B"))
+            BindSinglePillar(cardPilarC, "C. Kepribadian (6 Butir)", FindPillar("C"))
+            BindSinglePillar(cardPilarD, "D. Sosial (4 Butir)", FindPillar("D"))
+        End Sub
+
+        Private Function FindPillar(kode As String) As PillarScoreSummary
+            If _dashboard Is Nothing OrElse _dashboard.PillarScores Is Nothing Then Return Nothing
+            Return _dashboard.PillarScores.FirstOrDefault(Function(p) String.Equals(p.KodePilar, kode, StringComparison.OrdinalIgnoreCase))
+        End Function
+
+        Private Shared Sub BindSinglePillar(card As PillarScoreCard, fallbackTitle As String, info As PillarScoreSummary)
+            If info Is Nothing Then
+                card.PillarTitle = fallbackTitle
+                card.Score = 0D
+                card.PredicateText = "Belum Ada Data"
+                Return
+            End If
+
+            card.PillarTitle = $"{info.NamaPilar} ({info.JumlahButir} Butir)"
+            card.Score = info.IndeksSkor
+            card.PredicateText = info.Predikat
+        End Sub
+
+        Private Sub RenderCoursesTable()
+            Dim allCourses = If(_dashboard?.Courses, New List(Of ClassSummaryItem)())
+            Dim q As String = txtSearch.Text.Trim()
+
+            If String.IsNullOrEmpty(q) Then
+                _visibleCourses = New List(Of ClassSummaryItem)(allCourses)
+            Else
+                _visibleCourses = allCourses.Where(Function(c)
+                                                       Return c.NamaMatkul.Contains(q, StringComparison.OrdinalIgnoreCase) OrElse
+                                                              c.NamaKelas.Contains(q, StringComparison.OrdinalIgnoreCase) OrElse
+                                                              c.KodeMk.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                                   End Function).ToList()
+            End If
+
+            dgvCourses.Rows.Clear()
+
+            If _visibleCourses.Count = 0 Then
+                dgvCourses.Visible = False
+                lblEmptyTable.Visible = True
+                lblEmptyTable.Text = If(allCourses.Count = 0,
+                                        "Belum ada kelas perkuliahan wajib EDOM yang diampu pada semester aktif ini.",
+                                        "Tidak ada mata kuliah atau kelas yang sesuai dengan kata kunci pencarian.")
+                pnlTableCard.Height = 280
+            Else
+                lblEmptyTable.Visible = False
+                dgvCourses.Visible = True
+
+                For i As Integer = 0 To _visibleCourses.Count - 1
+                    Dim c = _visibleCourses(i)
+                    Dim rowIdx As Integer = dgvCourses.Rows.Add(
+                        (i + 1).ToString(),
+                        $"{c.NamaMatkul}{Environment.NewLine}Kelas {c.NamaKelas} • {c.Sks} SKS",
+                        FormatScore(c.SkorPedagogik),
+                        FormatScore(c.SkorProfesional),
+                        FormatScore(c.SkorKepribadian),
+                        FormatScore(c.SkorSosial),
+                        FormatScore(c.NilaiEdom),
+                        $"{c.JumlahResponden} / {c.JumlahPeserta} Mhs",
+                        "Rincian"
+                    )
+
+                    Dim row = dgvCourses.Rows(rowIdx)
+                    row.Cells("colNilai").Style.ForeColor = ResolveScoreColor(c.NilaiEdom)
+                Next
+
+                Dim tableBodyHeight As Integer = Math.Max(180, dgvCourses.ColumnHeadersHeight + (_visibleCourses.Count * 54) + 12)
+                pnlTableCard.Height = pnlTableHeader.Height + tableBodyHeight + pnlTableFooter.Height + 4
+            End If
+
+            Dim totalResp As Integer = If(_dashboard IsNot Nothing, _dashboard.TotalResponden, 0)
+            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   •   Agregat 4 Pilar (Skala 0–100)"
+            If _dashboard IsNot Nothing AndAlso _dashboard.IndeksMutuEdom.HasValue Then
+                lblTableFootRight.Text = $"Rata-rata Semester: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
+            Else
+                lblTableFootRight.Text = "Rata-rata Semester: 0.00 / 100 (-)"
+            End If
+        End Sub
+
+        Private Shared Function FormatScore(val As Decimal?) As String
+            If Not val.HasValue Then Return "-"
+            Return val.Value.ToString("0.00", CultureInfo.InvariantCulture)
+        End Function
+
+        Private Shared Function ResolveScoreColor(val As Decimal?) As Color
+            If Not val.HasValue Then Return ThemeColors.TextMuted
+            If val.Value >= 89.50D Then Return ThemeColors.EmeraldText
+            If val.Value >= 80.00D Then Return ThemeColors.PrimarySidebarIndigo
+            Return ThemeColors.AmberText
+        End Function
+
+        Private Sub txtSearch_TextChanged(sender As Object, e As EventArgs) Handles txtSearch.TextChanged
+            RenderCoursesTable()
+            LayoutMainContainer()
+        End Sub
+
+        Private Sub dgvCourses_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvCourses.CellContentClick
+            If e.RowIndex < 0 OrElse e.RowIndex >= _visibleCourses.Count Then Return
+            If e.ColumnIndex <> dgvCourses.Columns("colAksi").Index Then Return
+
+            Dim selected As ClassSummaryItem = _visibleCourses(e.RowIndex)
+            ' Akan membuka DosenRincianForm pada Tahap 5.2
+            MessageBox.Show(
+                $"Rincian 27 Indikator untuk:{Environment.NewLine}" &
+                $"{selected.KodeMk} — {selected.NamaMatkul} (Kelas {selected.NamaKelas}){Environment.NewLine}{Environment.NewLine}" &
+                "Halaman Rincian Evaluasi 27 Indikator (DosenRincianForm) akan diaktifkan pada Tahap 5.2.",
+                "Mutu EDOM — Rincian Evaluasi",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+        End Sub
+
+        Private Sub pnlScrollHost_Resize(sender As Object, e As EventArgs) Handles pnlScrollHost.Resize
+            LayoutMainContainer()
+        End Sub
+
+        Private Sub LayoutMainContainer()
+            Dim availableW As Integer = Math.Max(660, pnlScrollHost.ClientSize.Width - pnlScrollHost.Padding.Horizontal)
+            Dim targetW As Integer = Math.Min(1120, availableW)
+            Dim leftX As Integer = Math.Max(0, (availableW - targetW) \ 2)
+
+            pnlMainContainer.MaximumSize = New Size(targetW, 0)
+            pnlMainContainer.MinimumSize = New Size(targetW, 0)
+            pnlMainContainer.Width = targetW
+            pnlMainContainer.Left = leftX
+
+            badgeParticipation.Left = pnlPageHeader.ClientSize.Width - badgeParticipation.Width
+            badgePredikat.Left = pnlKpiIndeks.ClientSize.Width - badgePredikat.Width - 20
+            lblKpiPartPct.Left = pnlKpiPartisipasi.ClientSize.Width - lblKpiPartPct.Width - 20
+            lblKpiPartFootRight.Left = pnlKpiPartisipasi.ClientSize.Width - lblKpiPartFootRight.Width - 20
+            badgeTopPilar.Left = pnlKpiTopPilar.ClientSize.Width - badgeTopPilar.Width - 20
+            lblKpiTopName.Width = Math.Max(100, pnlKpiTopPilar.ClientSize.Width - lblKpiTopName.Left - 18)
+            lblPillarAvg.Left = pnlPillarHeader.ClientSize.Width - lblPillarAvg.Width
+            lblTableFootRight.Left = pnlTableFooter.ClientSize.Width - lblTableFootRight.Width - 20
+        End Sub
 
         Private Sub topNavbar_ActionButtonClicked(sender As Object, e As EventArgs) Handles topNavbar.ActionButtonClicked
             If _dashboard Is Nothing Then Return
