@@ -132,17 +132,19 @@ Namespace Services
                 ' 2. Agregasi 4 Pilar Kompetensi Jurusan (NUMERIC)
                 summary.PillarScores = Await QueryPillarScoresAsync(conn, targetSemesterId, Nothing)
 
-                ' 3. Tabel Pemantauan Real-Time (Top 5 untuk Beranda)
+                ' 3. Tabel Pemantauan Real-Time (Top 5 untuk Beranda) + evaluasi Fuzzy Mamdani
                 Dim normalizedSearch As String = If(searchQuery, String.Empty).Trim()
                 Dim prodiFilter As Integer = If(idProdi.HasValue, idProdi.Value, 0)
 
                 Const monitorSql As String =
-                    "SELECT k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, k.nama_kelas, ps.nama_prodi, " &
+                    "SELECT k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, COALESCE(ki.nama_kelas, k.nama_kelas) AS nama_kelas_tampil, ps.nama_prodi, " &
                     "       COUNT(DISTINCT pk.id_mahasiswa) AS total_peserta, " &
                     "       COUNT(DISTINCT mes.id_mahasiswa) AS total_mengisi, " &
                     "       v.nilai_edom_rata_rata, " &
-                    "       COUNT(*) OVER() AS total_rows " &
+                    "       COUNT(*) OVER() AS total_rows, " &
+                    "       v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial " &
                     "FROM kelas_kuliah k " &
+                    "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = k.id_kelas_induk " &
                     "INNER JOIN dosen d ON d.id_dosen = k.id_dosen " &
                     "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
                     "INNER JOIN program_studi ps ON ps.id_prodi = mk.id_prodi " &
@@ -152,10 +154,14 @@ Namespace Services
                     "WHERE mk.is_wajib_edom = TRUE " &
                     "  AND (@semId = 0 OR k.id_semester = @semId) " &
                     "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
-                    "  AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR k.nama_kelas ILIKE '%' || @q || '%') " &
-                    "GROUP BY k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, k.nama_kelas, ps.nama_prodi, v.nilai_edom_rata_rata " &
-                    "ORDER BY (CASE WHEN COUNT(DISTINCT pk.id_mahasiswa) > 0 AND COUNT(DISTINCT mes.id_mahasiswa) >= COUNT(DISTINCT pk.id_mahasiswa) THEN 0 ELSE 1 END), COALESCE(v.nilai_edom_rata_rata, 0) DESC, k.nama_kelas ASC " &
+                    "  AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR COALESCE(ki.nama_kelas, k.nama_kelas) ILIKE '%' || @q || '%') " &
+                    "GROUP BY k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, ki.nama_kelas, k.nama_kelas, ps.nama_prodi, " &
+                    "         v.nilai_edom_rata_rata, v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial " &
+                    "ORDER BY (CASE WHEN COUNT(DISTINCT pk.id_mahasiswa) > 0 AND COUNT(DISTINCT mes.id_mahasiswa) >= COUNT(DISTINCT pk.id_mahasiswa) THEN 0 ELSE 1 END), COALESCE(v.nilai_edom_rata_rata, 0) DESC, nama_kelas_tampil ASC " &
                     "LIMIT 5;"
+
+                Dim fuzzyBatchByClassId As New Dictionary(Of Integer, FuzzyPillarInput)()
+                Dim semesterRatedClassIds As New HashSet(Of Integer)()
 
                 Using cmd As New NpgsqlCommand(monitorSql, conn)
                     cmd.Parameters.AddWithValue("@semId", targetSemesterId)
@@ -164,14 +170,27 @@ Namespace Services
 
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()
+                            Dim idKelas As Integer = reader.GetInt32(0)
                             Dim peserta As Integer = Convert.ToInt32(reader.GetInt64(6))
                             Dim mengisi As Integer = Convert.ToInt32(reader.GetInt64(7))
                             Dim pct As Decimal = If(peserta > 0, Math.Round((CDec(mengisi) / CDec(peserta)) * 100D, 1), 0D)
                             Dim statusText As String = If(peserta > 0 AndAlso mengisi >= peserta, "Selesai", "Berlangsung")
                             summary.TotalMonitoringKelas = Convert.ToInt32(reader.GetInt64(9))
 
+                            If Not reader.IsDBNull(10) AndAlso Not reader.IsDBNull(11) AndAlso
+                               Not reader.IsDBNull(12) AndAlso Not reader.IsDBNull(13) Then
+                                fuzzyBatchByClassId(idKelas) = New FuzzyPillarInput With {
+                                    .Id = idKelas,
+                                    .Pedagogik = reader.GetDecimal(10),
+                                    .Profesional = reader.GetDecimal(11),
+                                    .Kepribadian = reader.GetDecimal(12),
+                                    .Sosial = reader.GetDecimal(13),
+                                    .Scale = 100
+                                }
+                            End If
+
                             summary.MonitoringKelas.Add(New KelasMonitoringRow With {
-                                .IdKelas = reader.GetInt32(0),
+                                .IdKelas = idKelas,
                                 .NamaDosen = reader.GetString(1),
                                 .NipDosen = reader.GetString(2),
                                 .NamaMatkul = reader.GetString(3),
@@ -186,6 +205,61 @@ Namespace Services
                         End While
                     End Using
                 End Using
+
+                ' Ambil seluruh kelas bernilai pada semester aktif untuk menghitung rata-rata skor EDOM Fuzzy Mamdani
+                Const ratedClassesSql As String =
+                    "SELECT v.id_kelas, v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial " &
+                    "FROM vw_rekap_kompetensi_kelas v " &
+                    "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
+                    "WHERE mk.is_wajib_edom = TRUE " &
+                    "  AND (@semId = 0 OR v.id_semester = @semId) " &
+                    "  AND v.skor_pedagogik IS NOT NULL " &
+                    "  AND v.skor_profesional IS NOT NULL " &
+                    "  AND v.skor_kepribadian IS NOT NULL " &
+                    "  AND v.skor_sosial IS NOT NULL;"
+
+                Using ratedCmd As New NpgsqlCommand(ratedClassesSql, conn)
+                    ratedCmd.Parameters.AddWithValue("@semId", targetSemesterId)
+                    Using reader = Await ratedCmd.ExecuteReaderAsync()
+                        While Await reader.ReadAsync()
+                            Dim cid As Integer = reader.GetInt32(0)
+                            semesterRatedClassIds.Add(cid)
+                            If Not fuzzyBatchByClassId.ContainsKey(cid) Then
+                                fuzzyBatchByClassId(cid) = New FuzzyPillarInput With {
+                                    .Id = cid,
+                                    .Pedagogik = reader.GetDecimal(1),
+                                    .Profesional = reader.GetDecimal(2),
+                                    .Kepribadian = reader.GetDecimal(3),
+                                    .Sosial = reader.GetDecimal(4),
+                                    .Scale = 100
+                                }
+                            End If
+                        End While
+                    End Using
+                End Using
+
+                If fuzzyBatchByClassId.Count > 0 Then
+                    Dim fuzzyResults = Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatchByClassId.Values)
+
+                    For Each row In summary.MonitoringKelas
+                        Dim res As FuzzyEdomEvaluationResult = Nothing
+                        If fuzzyResults.TryGetValue(row.IdKelas, res) Then
+                            row.SkorEdom = res.CrispScore
+                        End If
+                    Next
+
+                    Dim semScores As New List(Of Decimal)()
+                    For Each cid In semesterRatedClassIds
+                        Dim res As FuzzyEdomEvaluationResult = Nothing
+                        If fuzzyResults.TryGetValue(cid, res) Then
+                            semScores.Add(res.CrispScore)
+                        End If
+                    Next
+
+                    If semScores.Count > 0 Then
+                        summary.RataRataSkorEdom = Decimal.Round(semScores.Average(), 2, MidpointRounding.AwayFromZero)
+                    End If
+                End If
             End Using
 
             Return summary
@@ -199,14 +273,8 @@ Namespace Services
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
 
-                Const sql As String =
+                Const metaSql As String =
                     "SELECT " &
-                    "    COALESCE(ROUND(AVG(v.nilai_edom_rata_rata)::numeric, 2), 0.00), " &
-                    "    COUNT(*) FILTER (WHERE v.nilai_edom_rata_rata >= 89.50), " &
-                    "    COUNT(*) FILTER (WHERE v.nilai_edom_rata_rata >= 80.00 AND v.nilai_edom_rata_rata < 89.50), " &
-                    "    COUNT(*) FILTER (WHERE v.nilai_edom_rata_rata IS NOT NULL AND v.nilai_edom_rata_rata < 80.00), " &
-                    "    COUNT(*), " &
-                    "    COALESCE(MAX(v.nilai_edom_rata_rata), 0.00), " &
                     "    (SELECT COUNT(DISTINCT mes.id_mahasiswa) " &
                     "     FROM mahasiswa_evaluasi_status mes " &
                     "     INNER JOIN kelas_kuliah k2 ON k2.id_kelas = mes.id_kelas " &
@@ -214,55 +282,102 @@ Namespace Services
                     "     WHERE mes.is_selesai = TRUE " &
                     "       AND (@semId = 0 OR k2.id_semester = @semId) " &
                     "       AND (@prodiId = 0 OR mk2.id_prodi = @prodiId)), " &
-                    "    (SELECT COUNT(*) FROM mahasiswa m WHERE m.status_akademik = 'Aktif' AND (@prodiId = 0 OR m.id_prodi = @prodiId)) " &
-                    "FROM vw_rekap_kompetensi_kelas v " &
-                    "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
-                    "WHERE mk.is_wajib_edom = TRUE " &
-                    "  AND (@semId = 0 OR v.id_semester = @semId) " &
-                    "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId);"
+                    "    (SELECT COUNT(*) FROM mahasiswa m WHERE m.status_akademik = 'Aktif' AND (@prodiId = 0 OR m.id_prodi = @prodiId));"
 
-                Using cmd As New NpgsqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@semId", semId)
-                    cmd.Parameters.AddWithValue("@prodiId", prodiId)
-                    Using reader = Await cmd.ExecuteReaderAsync()
+                Using metaCmd As New NpgsqlCommand(metaSql, conn)
+                    metaCmd.Parameters.AddWithValue("@semId", semId)
+                    metaCmd.Parameters.AddWithValue("@prodiId", prodiId)
+                    Using reader = Await metaCmd.ExecuteReaderAsync()
                         If Await reader.ReadAsync() Then
-                            kpi.IndeksMutuJurusan = reader.GetDecimal(0)
-                            kpi.JumlahSangatBaik = Convert.ToInt32(reader.GetInt64(1))
-                            kpi.JumlahBaik = Convert.ToInt32(reader.GetInt64(2))
-                            kpi.JumlahPerluPembinaan = Convert.ToInt32(reader.GetInt64(3))
-                            kpi.TotalKelasWajib = Convert.ToInt32(reader.GetInt64(4))
-                            kpi.CapaianTertinggi = reader.GetDecimal(5)
-                            kpi.TotalRespondenTervalidasi = Convert.ToInt32(reader.GetInt64(6))
-                            kpi.TotalMahasiswaAktif = Convert.ToInt32(reader.GetInt64(7))
+                            kpi.TotalRespondenTervalidasi = Convert.ToInt32(reader.GetInt64(0))
+                            kpi.TotalMahasiswaAktif = Convert.ToInt32(reader.GetInt64(1))
                         End If
                     End Using
                 End Using
 
-                Const topSql As String =
-                    "SELECT mk.nama_matkul, d.nama_lengkap, COALESCE(ki.nama_kelas, v.nama_kelas) " &
+                Const classesSql As String =
+                    "SELECT v.id_kelas, mk.nama_matkul, d.nama_lengkap, COALESCE(ki.nama_kelas, v.nama_kelas) AS nama_kelas_tampil, " &
+                    "       v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                    "       v.nilai_edom_rata_rata, COALESCE(v.jumlah_responden, 0) " &
                     "FROM vw_rekap_kompetensi_kelas v " &
                     "INNER JOIN kelas_kuliah k ON k.id_kelas = v.id_kelas " &
                     "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = k.id_kelas_induk " &
                     "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
                     "INNER JOIN dosen d ON d.id_dosen = v.id_dosen " &
                     "WHERE mk.is_wajib_edom = TRUE " &
-                    "  AND v.nilai_edom_rata_rata IS NOT NULL " &
                     "  AND (@semId = 0 OR v.id_semester = @semId) " &
-                    "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
-                    "ORDER BY v.nilai_edom_rata_rata DESC, v.jumlah_responden DESC, d.nama_lengkap ASC " &
-                    "LIMIT 1;"
+                    "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId);"
 
-                Using topCmd As New NpgsqlCommand(topSql, conn)
-                    topCmd.Parameters.AddWithValue("@semId", semId)
-                    topCmd.Parameters.AddWithValue("@prodiId", prodiId)
-                    Using reader = Await topCmd.ExecuteReaderAsync()
-                        If Await reader.ReadAsync() Then
-                            kpi.CapaianTertinggiMatkul = reader.GetString(0)
-                            kpi.CapaianTertinggiDosen = reader.GetString(1)
-                            kpi.CapaianTertinggiKelas = reader.GetString(2)
-                        End If
+                Dim classRows As New List(Of Tuple(Of Integer, String, String, String, Decimal?, Integer))()
+                Dim fuzzyBatch As New List(Of FuzzyPillarInput)()
+
+                Using classCmd As New NpgsqlCommand(classesSql, conn)
+                    classCmd.Parameters.AddWithValue("@semId", semId)
+                    classCmd.Parameters.AddWithValue("@prodiId", prodiId)
+                    Using reader = Await classCmd.ExecuteReaderAsync()
+                        While Await reader.ReadAsync()
+                            Dim cid As Integer = reader.GetInt32(0)
+                            Dim matkul As String = reader.GetString(1)
+                            Dim dosen As String = reader.GetString(2)
+                            Dim kelas As String = reader.GetString(3)
+                            Dim fallbackNilai As Decimal? = If(reader.IsDBNull(8), CType(Nothing, Decimal?), reader.GetDecimal(8))
+                            Dim jmlResp As Integer = Convert.ToInt32(reader.GetInt64(9))
+
+                            If Not reader.IsDBNull(4) AndAlso Not reader.IsDBNull(5) AndAlso
+                               Not reader.IsDBNull(6) AndAlso Not reader.IsDBNull(7) Then
+                                fuzzyBatch.Add(New FuzzyPillarInput With {
+                                    .Id = cid,
+                                    .Pedagogik = reader.GetDecimal(4),
+                                    .Profesional = reader.GetDecimal(5),
+                                    .Kepribadian = reader.GetDecimal(6),
+                                    .Sosial = reader.GetDecimal(7),
+                                    .Scale = 100
+                                })
+                            End If
+
+                            classRows.Add(Tuple.Create(cid, matkul, dosen, kelas, fallbackNilai, jmlResp))
+                        End While
                     End Using
                 End Using
+
+                kpi.TotalKelasWajib = classRows.Count
+
+                Dim fuzzyResults As Dictionary(Of Integer, FuzzyEdomEvaluationResult) =
+                    If(fuzzyBatch.Count > 0, Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatch), New Dictionary(Of Integer, FuzzyEdomEvaluationResult)())
+
+                Dim ratedList As New List(Of Tuple(Of Decimal, String, String, String, String, Integer))()
+                For Each row In classRows
+                    Dim score As Decimal? = row.Item5
+                    Dim pred As String = AdminExportHelper.ResolvePredicate(score)
+
+                    Dim fuzzyRes As FuzzyEdomEvaluationResult = Nothing
+                    If fuzzyResults.TryGetValue(row.Item1, fuzzyRes) Then
+                        score = fuzzyRes.CrispScore
+                        pred = fuzzyRes.Predikat
+                    End If
+
+                    If score.HasValue Then
+                        ratedList.Add(Tuple.Create(score.Value, pred, row.Item2, row.Item3, row.Item4, row.Item6))
+                    End If
+                Next
+
+                If ratedList.Count > 0 Then
+                    kpi.IndeksMutuJurusan = Decimal.Round(ratedList.Average(Function(r) r.Item1), 2, MidpointRounding.AwayFromZero)
+                    kpi.JumlahSangatBaik = ratedList.Where(Function(r) String.Equals(r.Item2, "Sangat Baik", StringComparison.OrdinalIgnoreCase)).Count()
+                    kpi.JumlahBaik = ratedList.Where(Function(r) String.Equals(r.Item2, "Baik", StringComparison.OrdinalIgnoreCase)).Count()
+                    kpi.JumlahPerluPembinaan = ratedList.Where(Function(r) Not String.Equals(r.Item2, "Sangat Baik", StringComparison.OrdinalIgnoreCase) AndAlso Not String.Equals(r.Item2, "Baik", StringComparison.OrdinalIgnoreCase)).Count()
+
+                    Dim topClass = ratedList _
+                        .OrderByDescending(Function(r) r.Item1) _
+                        .ThenByDescending(Function(r) r.Item6) _
+                        .ThenBy(Function(r) r.Item4, StringComparer.OrdinalIgnoreCase) _
+                        .First()
+
+                    kpi.CapaianTertinggi = topClass.Item1
+                    kpi.CapaianTertinggiMatkul = topClass.Item3
+                    kpi.CapaianTertinggiDosen = topClass.Item4
+                    kpi.CapaianTertinggiKelas = topClass.Item5
+                End If
 
                 kpi.PillarScores = Await QueryPillarScoresAsync(conn, semId, idProdi)
             End Using
@@ -288,40 +403,24 @@ Namespace Services
             Dim offset As Integer = (result.Page - 1) * result.PageSize
 
             Const sql As String =
-                "WITH base AS (" &
-                "    SELECT v.id_kelas, d.nama_lengkap AS nama_dosen, ps.nama_prodi, mk.nama_matkul, " &
-                "           COALESCE(ki.nama_kelas, v.nama_kelas) AS nama_kelas, s.nama_semester, " &
-                "           v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
-                "           v.nilai_edom_rata_rata, v.jumlah_responden, " &
-                "           CASE " &
-                "               WHEN v.nilai_edom_rata_rata IS NULL THEN 'Belum Ada Data' " &
-                "               WHEN v.nilai_edom_rata_rata >= 89.50 THEN 'Sangat Baik' " &
-                "               WHEN v.nilai_edom_rata_rata >= 80.00 THEN 'Baik' " &
-                "               WHEN v.nilai_edom_rata_rata >= 65.00 THEN 'Cukup' " &
-                "               WHEN v.nilai_edom_rata_rata >= 50.00 THEN 'Kurang' " &
-                "               ELSE 'Sangat Kurang' " &
-                "           END AS predikat " &
-                "    FROM vw_rekap_kompetensi_kelas v " &
-                "    INNER JOIN kelas_kuliah kk ON kk.id_kelas = v.id_kelas " &
-                "    LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = kk.id_kelas_induk " &
-                "    INNER JOIN dosen d ON d.id_dosen = v.id_dosen " &
-                "    INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
-                "    INNER JOIN program_studi ps ON ps.id_prodi = mk.id_prodi " &
-                "    INNER JOIN semester s ON s.id_semester = v.id_semester " &
-                "    WHERE mk.is_wajib_edom = TRUE " &
-                "      AND (@semId = 0 OR v.id_semester = @semId) " &
-                "      AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
-                "      AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR COALESCE(ki.nama_kelas, v.nama_kelas) ILIKE '%' || @q || '%') " &
-                ") " &
-                "SELECT id_kelas, nama_dosen, nama_prodi, nama_matkul, nama_kelas, nama_semester, " &
-                "       skor_pedagogik, skor_profesional, skor_kepribadian, skor_sosial, " &
-                "       nilai_edom_rata_rata, jumlah_responden, predikat, COUNT(*) OVER() AS total_rows " &
-                "FROM base " &
-                "WHERE (@pred = '' " &
-                "       OR (@pred = 'PERLU_PEMBINAAN' AND predikat IN ('Cukup', 'Kurang', 'Sangat Kurang')) " &
-                "       OR LOWER(predikat) = LOWER(@pred)) " &
-                "ORDER BY COALESCE(nilai_edom_rata_rata, 0) DESC, nama_dosen ASC " &
-                "LIMIT @limit OFFSET @offset;"
+                "SELECT v.id_kelas, d.nama_lengkap AS nama_dosen, ps.nama_prodi, mk.nama_matkul, " &
+                "       COALESCE(ki.nama_kelas, v.nama_kelas) AS nama_kelas, s.nama_semester, " &
+                "       v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial, " &
+                "       v.nilai_edom_rata_rata, COALESCE(v.jumlah_responden, 0) " &
+                "FROM vw_rekap_kompetensi_kelas v " &
+                "INNER JOIN kelas_kuliah kk ON kk.id_kelas = v.id_kelas " &
+                "LEFT JOIN kelas_induk ki ON ki.id_kelas_induk = kk.id_kelas_induk " &
+                "INNER JOIN dosen d ON d.id_dosen = v.id_dosen " &
+                "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
+                "INNER JOIN program_studi ps ON ps.id_prodi = mk.id_prodi " &
+                "INNER JOIN semester s ON s.id_semester = v.id_semester " &
+                "WHERE mk.is_wajib_edom = TRUE " &
+                "  AND (@semId = 0 OR v.id_semester = @semId) " &
+                "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId) " &
+                "  AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR mk.nama_matkul ILIKE '%' || @q || '%' OR COALESCE(ki.nama_kelas, v.nama_kelas) ILIKE '%' || @q || '%');"
+
+            Dim allRows As New List(Of RekapKelasEdomRow)()
+            Dim fuzzyBatch As New List(Of FuzzyPillarInput)()
 
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
@@ -329,33 +428,80 @@ Namespace Services
                     cmd.Parameters.AddWithValue("@semId", semId)
                     cmd.Parameters.AddWithValue("@prodiId", prodiId)
                     cmd.Parameters.AddWithValue("@q", q)
-                    cmd.Parameters.AddWithValue("@pred", predFilter)
-                    cmd.Parameters.AddWithValue("@limit", result.PageSize)
-                    cmd.Parameters.AddWithValue("@offset", offset)
 
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()
-                            result.TotalCount = Convert.ToInt32(reader.GetInt64(13))
-                            result.Items.Add(New RekapKelasEdomRow With {
+                            Dim skorPed As Decimal? = If(reader.IsDBNull(6), CType(Nothing, Decimal?), reader.GetDecimal(6))
+                            Dim skorPro As Decimal? = If(reader.IsDBNull(7), CType(Nothing, Decimal?), reader.GetDecimal(7))
+                            Dim skorKep As Decimal? = If(reader.IsDBNull(8), CType(Nothing, Decimal?), reader.GetDecimal(8))
+                            Dim skorSos As Decimal? = If(reader.IsDBNull(9), CType(Nothing, Decimal?), reader.GetDecimal(9))
+                            Dim fallbackNilai As Decimal? = If(reader.IsDBNull(10), CType(Nothing, Decimal?), reader.GetDecimal(10))
+
+                            Dim row As New RekapKelasEdomRow With {
                                 .IdKelas = reader.GetInt32(0),
                                 .NamaDosen = reader.GetString(1),
                                 .NamaProdi = reader.GetString(2),
                                 .NamaMatkul = reader.GetString(3),
                                 .NamaKelas = reader.GetString(4),
                                 .NamaSemester = reader.GetString(5),
-                                .SkorPedagogik = If(reader.IsDBNull(6), CType(Nothing, Decimal?), reader.GetDecimal(6)),
-                                .SkorProfesional = If(reader.IsDBNull(7), CType(Nothing, Decimal?), reader.GetDecimal(7)),
-                                .SkorKepribadian = If(reader.IsDBNull(8), CType(Nothing, Decimal?), reader.GetDecimal(8)),
-                                .SkorSosial = If(reader.IsDBNull(9), CType(Nothing, Decimal?), reader.GetDecimal(9)),
-                                .NilaiEdom = If(reader.IsDBNull(10), CType(Nothing, Decimal?), reader.GetDecimal(10)),
+                                .SkorPedagogik = skorPed,
+                                .SkorProfesional = skorPro,
+                                .SkorKepribadian = skorKep,
+                                .SkorSosial = skorSos,
+                                .NilaiEdom = fallbackNilai,
                                 .JumlahResponden = Convert.ToInt32(reader.GetInt64(11)),
-                                .Predikat = reader.GetString(12)
-                            })
+                                .Predikat = AdminExportHelper.ResolvePredicate(fallbackNilai)
+                            }
+
+                            If skorPed.HasValue AndAlso skorPro.HasValue AndAlso skorKep.HasValue AndAlso skorSos.HasValue Then
+                                fuzzyBatch.Add(New FuzzyPillarInput With {
+                                    .Id = row.IdKelas,
+                                    .Pedagogik = skorPed.Value,
+                                    .Profesional = skorPro.Value,
+                                    .Kepribadian = skorKep.Value,
+                                    .Sosial = skorSos.Value,
+                                    .Scale = 100
+                                })
+                            End If
+
+                            allRows.Add(row)
                         End While
                     End Using
                 End Using
             End Using
 
+            If fuzzyBatch.Count > 0 Then
+                Dim fuzzyResults = Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatch)
+                For Each row In allRows
+                    Dim fuzzyRes As FuzzyEdomEvaluationResult = Nothing
+                    If fuzzyResults.TryGetValue(row.IdKelas, fuzzyRes) Then
+                        row.NilaiEdom = fuzzyRes.CrispScore
+                        row.Predikat = fuzzyRes.Predikat
+                    End If
+                Next
+            End If
+
+            Dim filtered As IEnumerable(Of RekapKelasEdomRow) = allRows
+            If Not String.IsNullOrEmpty(predFilter) Then
+                If String.Equals(predFilter, "PERLU_PEMBINAAN", StringComparison.OrdinalIgnoreCase) Then
+                    filtered = filtered.Where(Function(r)
+                                                  Return String.Equals(r.Predikat, "Cukup", StringComparison.OrdinalIgnoreCase) OrElse
+                                                         String.Equals(r.Predikat, "Kurang", StringComparison.OrdinalIgnoreCase) OrElse
+                                                         String.Equals(r.Predikat, "Sangat Kurang", StringComparison.OrdinalIgnoreCase)
+                                              End Function)
+                Else
+                    filtered = filtered.Where(Function(r) String.Equals(r.Predikat, predFilter, StringComparison.OrdinalIgnoreCase))
+                End If
+            End If
+
+            Dim ordered As List(Of RekapKelasEdomRow) = filtered _
+                .OrderByDescending(Function(r) If(r.NilaiEdom.HasValue, r.NilaiEdom.Value, -1D)) _
+                .ThenBy(Function(r) r.NamaDosen, StringComparer.OrdinalIgnoreCase) _
+                .ThenBy(Function(r) r.NamaMatkul, StringComparer.OrdinalIgnoreCase) _
+                .ToList()
+
+            result.TotalCount = ordered.Count
+            result.Items = ordered.Skip(offset).Take(result.PageSize).ToList()
             Return result
         End Function
 

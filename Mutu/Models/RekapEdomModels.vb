@@ -84,4 +84,29 @@ Namespace Models
         Public Property Indicators As New List(Of IndikatorKelasDetailItem)()
     End Class
 
+    ''' <summary>
+    ''' Masukan 4 pilar kompetensi untuk evaluasi inferensi Fuzzy Mamdani (Python engine).
+    ''' Mendukung skala Likert (1–5) maupun skala indeks (20–100).
+    ''' </summary>
+    Public Class FuzzyPillarInput
+        Public Property Id As Integer
+        Public Property Pedagogik As Decimal
+        Public Property Profesional As Decimal
+        Public Property Kepribadian As Decimal
+        Public Property Sosial As Decimal
+        Public Property Scale As Integer = 100
+    End Class
+
+    ''' <summary>
+    ''' Hasil keluaran crisp &amp; kategori mutu dari mesin inferensi Fuzzy Mamdani (Centroid 20–100).
+    ''' </summary>
+    Public Class FuzzyEdomEvaluationResult
+        Public Property Id As Integer
+        Public Property CrispScore As Decimal
+        Public Property FuzzyTerm As String = String.Empty
+        Public Property Predikat As String = "Belum Ada Data"
+        Public Property HurufMutu As String = "-"
+        Public Property ActiveRulesCount As Integer
+    End Class
+
 End Namespace

@@ -16,10 +16,10 @@ Namespace Services
         Public Shared Function ResolveGradeLetter(score As Decimal?) As String
             If Not score.HasValue Then Return "-"
             Dim v As Decimal = score.Value
-            If v >= 89.50D Then Return "A"
-            If v >= 80.00D Then Return "B"
-            If v >= 65.00D Then Return "C"
-            If v >= 50.00D Then Return "D"
+            If v >= 90.00D Then Return "A"
+            If v >= 70.00D Then Return "B"
+            If v >= 50.00D Then Return "C"
+            If v >= 30.00D Then Return "D"
             Return "E"
         End Function
 
@@ -93,16 +93,77 @@ Namespace Services
 
             data.TotalResponden = data.Courses.Sum(Function(c) c.JumlahResponden)
             data.TotalPeserta = data.Courses.Sum(Function(c) c.JumlahPeserta)
+            data.PillarScores = BuildPillarSummariesFromClasses(data.Courses)
 
-            Dim ratedClasses = data.Courses.Where(Function(c) c.NilaiEdom.HasValue).ToList()
-            If ratedClasses.Count > 0 Then
-                Dim overall As Decimal = Decimal.Round(ratedClasses.Average(Function(c) c.NilaiEdom.Value), 2, MidpointRounding.AwayFromZero)
-                data.IndeksMutuEdom = overall
-                data.Predikat = AdminExportHelper.ResolvePredicate(overall)
-                data.HurufMutu = ResolveGradeLetter(overall)
+            ' Evaluasi skor akhir EDOM setiap kelas & indeks keseluruhan dosen via mesin Python Fuzzy Mamdani
+            Dim fuzzyBatch As New List(Of FuzzyPillarInput)()
+            For Each c In data.Courses
+                If c.SkorPedagogik.HasValue AndAlso c.SkorProfesional.HasValue AndAlso
+                   c.SkorKepribadian.HasValue AndAlso c.SkorSosial.HasValue Then
+                    fuzzyBatch.Add(New FuzzyPillarInput With {
+                        .Id = c.IdKelas,
+                        .Pedagogik = c.SkorPedagogik.Value,
+                        .Profesional = c.SkorProfesional.Value,
+                        .Kepribadian = c.SkorKepribadian.Value,
+                        .Sosial = c.SkorSosial.Value,
+                        .Scale = 100
+                    })
+                End If
+            Next
+
+            Dim aggPed As Decimal = If(data.PillarScores.Count > 0, data.PillarScores(0).IndeksSkor, 0D)
+            Dim aggPro As Decimal = If(data.PillarScores.Count > 1, data.PillarScores(1).IndeksSkor, 0D)
+            Dim aggKep As Decimal = If(data.PillarScores.Count > 2, data.PillarScores(2).IndeksSkor, 0D)
+            Dim aggSos As Decimal = If(data.PillarScores.Count > 3, data.PillarScores(3).IndeksSkor, 0D)
+            Dim hasAllAggPillars As Boolean = (aggPed > 0D AndAlso aggPro > 0D AndAlso aggKep > 0D AndAlso aggSos > 0D)
+
+            If hasAllAggPillars Then
+                fuzzyBatch.Add(New FuzzyPillarInput With {
+                    .Id = -1,
+                    .Pedagogik = aggPed,
+                    .Profesional = aggPro,
+                    .Kepribadian = aggKep,
+                    .Sosial = aggSos,
+                    .Scale = 100
+                })
             End If
 
-            data.PillarScores = BuildPillarSummariesFromClasses(data.Courses)
+            If fuzzyBatch.Count > 0 Then
+                Dim fuzzyResults = Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatch)
+
+                For Each c In data.Courses
+                    Dim res As FuzzyEdomEvaluationResult = Nothing
+                    If fuzzyResults.TryGetValue(c.IdKelas, res) Then
+                        c.NilaiEdom = res.CrispScore
+                        c.Predikat = res.Predikat
+                        c.HurufMutu = res.HurufMutu
+                    End If
+                Next
+
+                data.Courses = data.Courses _
+                    .OrderByDescending(Function(c) If(c.NilaiEdom.HasValue, c.NilaiEdom.Value, -1D)) _
+                    .ThenBy(Function(c) c.NamaMatkul, StringComparer.OrdinalIgnoreCase) _
+                    .ThenBy(Function(c) c.NamaKelas, StringComparer.OrdinalIgnoreCase) _
+                    .ToList()
+
+                Dim overallRes As FuzzyEdomEvaluationResult = Nothing
+                If hasAllAggPillars AndAlso fuzzyResults.TryGetValue(-1, overallRes) Then
+                    data.IndeksMutuEdom = overallRes.CrispScore
+                    data.Predikat = overallRes.Predikat
+                    data.HurufMutu = overallRes.HurufMutu
+                End If
+            End If
+
+            If Not data.IndeksMutuEdom.HasValue Then
+                Dim ratedClasses = data.Courses.Where(Function(c) c.NilaiEdom.HasValue).ToList()
+                If ratedClasses.Count > 0 Then
+                    Dim overall As Decimal = Decimal.Round(ratedClasses.Average(Function(c) c.NilaiEdom.Value), 2, MidpointRounding.AwayFromZero)
+                    data.IndeksMutuEdom = overall
+                    data.Predikat = AdminExportHelper.ResolvePredicate(overall)
+                    data.HurufMutu = ResolveGradeLetter(overall)
+                End If
+            End If
+
             Return data
         End Function
 
@@ -170,6 +231,21 @@ Namespace Services
 
             detail.Indicators = Await AdminDashboardService.GetClassIndicatorDetailsAsync(idKelas)
             detail.PillarScores = BuildPillarSummariesFromIndicators(detail.Indicators)
+
+            Dim cs = detail.ClassSummary
+            If cs.SkorPedagogik.HasValue AndAlso cs.SkorProfesional.HasValue AndAlso
+               cs.SkorKepribadian.HasValue AndAlso cs.SkorSosial.HasValue Then
+                Dim fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(
+                    cs.SkorPedagogik.Value,
+                    cs.SkorProfesional.Value,
+                    cs.SkorKepribadian.Value,
+                    cs.SkorSosial.Value,
+                    scale:=100)
+                cs.NilaiEdom = fuzzyRes.CrispScore
+                cs.Predikat = fuzzyRes.Predikat
+                cs.HurufMutu = fuzzyRes.HurufMutu
+            End If
+
             Return detail
         End Function
 

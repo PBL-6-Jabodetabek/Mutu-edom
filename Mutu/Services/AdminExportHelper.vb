@@ -6,26 +6,28 @@ Imports Mutu.Controls
 Namespace Services
 
     ''' <summary>
-    ''' Utilitas bersama Portal Admin untuk penentuan predikat mutu sementara (sebelum Fuzzy Mamdani penuh Tahap 5)
-    ''' serta ekspor data tabel ke berkas CSV/XLS ramah Excel.
+    ''' Utilitas bersama Portal Admin &amp; Dosen untuk penentuan predikat mutu selaras himpunan output
+    ''' Fuzzy Mamdani (skala 20–100) serta ekspor data tabel ke berkas CSV/XLS ramah Excel.
     ''' </summary>
     Public NotInheritable Class AdminExportHelper
 
         Private Sub New()
         End Sub
 
-        Public Const StandarMinimumMutu As Decimal = 80.00D
+        Public Const StandarMinimumMutu As Decimal = 70.00D
 
         ''' <summary>
-        ''' Mengklasifikasikan skor skala 0–100 ke predikat mutu resmi kampus sesuai ambang desain UPM.
+        ''' Mengklasifikasikan skor skala 20–100 ke predikat mutu sesuai titik potong himpunan output Fuzzy Mamdani:
+        ''' Sangat Baik [80,100,100] (&gt;=90), Baik [60,80,100] (70–89.99), Cukup [40,60,80] (50–69.99),
+        ''' Kurang [20,40,60] (30–49.99), Sangat Kurang [20,20,40] (&lt;30).
         ''' </summary>
         Public Shared Function ResolvePredicate(score As Decimal?) As String
             If Not score.HasValue Then Return "Belum Ada Data"
             Dim value As Decimal = score.Value
-            If value >= 89.50D Then Return "Sangat Baik"
+            If value >= 90.00D Then Return "Sangat Baik"
             If value >= StandarMinimumMutu Then Return "Baik"
-            If value >= 65.00D Then Return "Cukup"
-            If value >= 50.00D Then Return "Kurang"
+            If value >= 50.00D Then Return "Cukup"
+            If value >= 30.00D Then Return "Kurang"
             Return "Sangat Kurang"
         End Function
 
