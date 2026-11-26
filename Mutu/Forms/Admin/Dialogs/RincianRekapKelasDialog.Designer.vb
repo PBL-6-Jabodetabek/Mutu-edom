@@ -32,6 +32,7 @@ Namespace Forms.Admin.Dialogs
             dgvIndikator = New Mutu.Controls.StyledDataGridView()
             pnlFooter = New Panel()
             lblStatusFooter = New Label()
+            btnFuzzyChart = New Mutu.Controls.RoundedButton()
             btnExportCsv = New Mutu.Controls.RoundedButton()
             btnClose = New Mutu.Controls.RoundedButton()
             pnlHeader.SuspendLayout()
@@ -169,6 +170,7 @@ Namespace Forms.Admin.Dialogs
             ' pnlFooter
             '
             pnlFooter.BackColor = Color.White
+            pnlFooter.Controls.Add(btnFuzzyChart)
             pnlFooter.Controls.Add(btnExportCsv)
             pnlFooter.Controls.Add(btnClose)
             pnlFooter.Controls.Add(lblStatusFooter)
@@ -189,6 +191,23 @@ Namespace Forms.Admin.Dialogs
             lblStatusFooter.Size = New Size(250, 15)
             lblStatusFooter.TabIndex = 0
             lblStatusFooter.Text = "Sumber: vw_rekap_indikator_kelas (anonim)"
+            '
+            ' btnFuzzyChart
+            '
+            btnFuzzyChart.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnFuzzyChart.BorderColor = Color.FromArgb(199, 210, 254)
+            btnFuzzyChart.BorderWidth = 1.0F
+            btnFuzzyChart.CornerRadius = 8
+            btnFuzzyChart.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
+            btnFuzzyChart.ForeColor = Color.FromArgb(79, 70, 229)
+            btnFuzzyChart.HoverColor = Color.FromArgb(238, 242, 255)
+            btnFuzzyChart.Location = New Point(560, 13)
+            btnFuzzyChart.Name = "btnFuzzyChart"
+            btnFuzzyChart.NormalColor = Color.FromArgb(248, 250, 252)
+            btnFuzzyChart.PressedColor = Color.FromArgb(224, 231, 255)
+            btnFuzzyChart.Size = New Size(134, 36)
+            btnFuzzyChart.TabIndex = 1
+            btnFuzzyChart.Text = "Grafik Fuzzy"
             '
             ' btnExportCsv
             '
@@ -261,6 +280,7 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents dgvIndikator As Mutu.Controls.StyledDataGridView
         Friend WithEvents pnlFooter As Panel
         Friend WithEvents lblStatusFooter As Label
+        Friend WithEvents btnFuzzyChart As Mutu.Controls.RoundedButton
         Friend WithEvents btnExportCsv As Mutu.Controls.RoundedButton
         Friend WithEvents btnClose As Mutu.Controls.RoundedButton
 

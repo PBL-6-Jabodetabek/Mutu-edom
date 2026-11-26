@@ -25,6 +25,7 @@ Namespace Forms.Dosen
             btnBack = New Mutu.Controls.RoundedButton()
             lblBreadcrumb = New Label()
             lblKodeMkHeader = New Label()
+            btnFuzzyChart = New Mutu.Controls.RoundedButton()
             btnPrintPdf = New Mutu.Controls.RoundedButton()
             pnlScrollHost = New Panel()
             pnlMainContainer = New Panel()
@@ -99,6 +100,7 @@ Namespace Forms.Dosen
             '
             pnlSubInner.BackColor = Color.White
             pnlSubInner.Controls.Add(btnPrintPdf)
+            pnlSubInner.Controls.Add(btnFuzzyChart)
             pnlSubInner.Controls.Add(lblKodeMkHeader)
             pnlSubInner.Controls.Add(lblBreadcrumb)
             pnlSubInner.Controls.Add(btnBack)
@@ -140,10 +142,27 @@ Namespace Forms.Dosen
             lblKodeMkHeader.AutoSize = True
             lblKodeMkHeader.Font = New Font("Consolas", 8.5!, FontStyle.Bold)
             lblKodeMkHeader.ForeColor = Color.FromArgb(71, 85, 105)
-            lblKodeMkHeader.Location = New Point(792, 16)
+            lblKodeMkHeader.Location = New Point(650, 16)
             lblKodeMkHeader.Name = "lblKodeMkHeader"
             lblKodeMkHeader.Text = "Kode MK: - (0 SKS)"
             lblKodeMkHeader.UseMnemonic = False
+            '
+            ' btnFuzzyChart
+            '
+            btnFuzzyChart.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnFuzzyChart.BorderColor = Color.FromArgb(199, 210, 254)
+            btnFuzzyChart.BorderWidth = 1.0F
+            btnFuzzyChart.CornerRadius = 7
+            btnFuzzyChart.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnFuzzyChart.ForeColor = Color.FromArgb(79, 70, 229)
+            btnFuzzyChart.HoverColor = Color.FromArgb(238, 242, 255)
+            btnFuzzyChart.Location = New Point(844, 9)
+            btnFuzzyChart.Name = "btnFuzzyChart"
+            btnFuzzyChart.NormalColor = Color.FromArgb(248, 250, 252)
+            btnFuzzyChart.PressedColor = Color.FromArgb(224, 231, 255)
+            btnFuzzyChart.Size = New Size(132, 32)
+            btnFuzzyChart.TabIndex = 1
+            btnFuzzyChart.Text = "Grafik Fuzzy"
             '
             ' btnPrintPdf
             '
@@ -534,6 +553,7 @@ Namespace Forms.Dosen
         Friend WithEvents btnBack As Mutu.Controls.RoundedButton
         Friend WithEvents lblBreadcrumb As Label
         Friend WithEvents lblKodeMkHeader As Label
+        Friend WithEvents btnFuzzyChart As Mutu.Controls.RoundedButton
         Friend WithEvents btnPrintPdf As Mutu.Controls.RoundedButton
         Friend WithEvents pnlScrollHost As Panel
         Friend WithEvents pnlMainContainer As Panel

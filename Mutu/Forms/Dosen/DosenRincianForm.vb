@@ -1,6 +1,7 @@
 Imports System.Globalization
 Imports Mutu.Common
 Imports Mutu.Controls
+Imports Mutu.Forms.Common
 Imports Mutu.Models
 Imports Mutu.Services
 
@@ -219,7 +220,7 @@ Namespace Forms.Dosen
 
             lblBreadcrumb.Text = $"Rincian Evaluasi Perkuliahan   /   {c.NamaMatkul} (Kelas {c.NamaKelas})"
             lblKodeMkHeader.Text = $"Kode MK: {c.KodeMk} ({c.Sks} SKS)"
-            lblKodeMkHeader.Left = btnPrintPdf.Left - lblKodeMkHeader.Width - 18
+            lblKodeMkHeader.Left = btnFuzzyChart.Left - lblKodeMkHeader.Width - 16
 
             badgeKodeSks.Text = $"{c.KodeMk} • {c.Sks} SKS"
             badgeKelas.Text = $"Kelas {c.NamaKelas}"
@@ -354,6 +355,20 @@ Namespace Forms.Dosen
             Close()
         End Sub
 
+        Private Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
+            If _detail Is Nothing Then Return
+            Dim c = _detail.ClassSummary
+            Dim pedLikert As Decimal? = If(c.SkorPedagogik.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorPedagogik.Value), CType(Nothing, Decimal?))
+            Dim proLikert As Decimal? = If(c.SkorProfesional.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorProfesional.Value), CType(Nothing, Decimal?))
+            Dim kepLikert As Decimal? = If(c.SkorKepribadian.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorKepribadian.Value), CType(Nothing, Decimal?))
+            Dim sosLikert As Decimal? = If(c.SkorSosial.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorSosial.Value), CType(Nothing, Decimal?))
+
+            Dim subtitle As String = $"{c.NamaMatkul} (Kelas {c.NamaKelas}, {_detail.Profile.NamaLengkap})"
+            Using dlg As New FuzzyVisualizationDialog(subtitle, pedLikert, proLikert, kepLikert, sosLikert)
+                dlg.ShowDialog(Me)
+            End Using
+        End Sub
+
         Private Sub btnPrintPdf_Click(sender As Object, e As EventArgs) Handles btnPrintPdf.Click
             If _detail Is Nothing Then Return
             ExportReportService.ShowClassDetailPrintPreview(Me, _detail)
@@ -414,7 +429,8 @@ Namespace Forms.Dosen
             Dim subTargetW As Integer = Math.Min(1120, subAvailableW)
             pnlSubInner.Width = subTargetW
             pnlSubInner.Left = Math.Max(24, (pnlSubHeader.ClientSize.Width - subTargetW) \ 2)
-            lblKodeMkHeader.Left = btnPrintPdf.Left - lblKodeMkHeader.Width - 18
+            lblKodeMkHeader.Left = btnFuzzyChart.Left - lblKodeMkHeader.Width - 16
+            lblBreadcrumb.Width = Math.Max(140, lblKodeMkHeader.Left - lblBreadcrumb.Left - 14)
 
             lblScaleLegend.Left = pnlTableHeader.ClientSize.Width - lblScaleLegend.Width - 20
             lblFootRight.Left = pnlTableFooter.ClientSize.Width - lblFootRight.Width - 20

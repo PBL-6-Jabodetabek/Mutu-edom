@@ -1,5 +1,6 @@
 Imports System.Globalization
 Imports Mutu.Common
+Imports Mutu.Forms.Common
 Imports Mutu.Models
 Imports Mutu.Services
 
@@ -115,6 +116,24 @@ Namespace Forms.Admin.Dialogs
             card.Score = avgScore
             card.PredicateText = AdminExportHelper.ResolvePredicate(avgScore)
         End Sub
+
+        Private Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
+            Dim pedLikert As Decimal? = ResolvePillarLikert("Pedagogik")
+            Dim proLikert As Decimal? = ResolvePillarLikert("Profesional")
+            Dim kepLikert As Decimal? = ResolvePillarLikert("Kepribadian")
+            Dim sosLikert As Decimal? = ResolvePillarLikert("Sosial")
+
+            Dim contextText As String = $"{_titleText} ({_subtitleText})"
+            Using dlg As New FuzzyVisualizationDialog(contextText, pedLikert, proLikert, kepLikert, sosLikert)
+                dlg.ShowDialog(Me)
+            End Using
+        End Sub
+
+        Private Function ResolvePillarLikert(categoryKey As String) As Decimal?
+            Dim rows = _items.Where(Function(i) String.Equals(i.KategoriKompetensi, categoryKey, StringComparison.OrdinalIgnoreCase) AndAlso i.TotalResponden > 0).ToList()
+            If rows.Count = 0 Then Return Nothing
+            Return Decimal.Round(rows.Average(Function(r) r.RataRataLikert), 2, MidpointRounding.AwayFromZero)
+        End Function
 
         Private Sub btnExportCsv_Click(sender As Object, e As EventArgs) Handles btnExportCsv.Click
             If _items.Count = 0 Then Return
