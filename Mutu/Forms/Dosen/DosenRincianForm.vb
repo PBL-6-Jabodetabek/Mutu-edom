@@ -237,14 +237,14 @@ Namespace Forms.Dosen
                 lblScoreValue.Text = c.NilaiEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)
                 lblScoreCategory.Text = $"Kategori: {c.Predikat}"
                 lblScoreCategory.ForeColor = ResolvePredicateColor(c.Predikat)
-                lblGradeTile.BackColor = If(c.NilaiEdom.Value >= 80D, ThemeColors.PrimarySidebarIndigo, ThemeColors.AmberDark)
-                lblFootRight.Text = $"Nilai Terkonversi: {c.NilaiEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({c.Predikat})"
+                lblGradeTile.BackColor = If(c.NilaiEdom.Value >= 70D, ThemeColors.PrimarySidebarIndigo, ThemeColors.AmberDark)
+                lblFootRight.Text = $"Nilai Fuzzy Mamdani: {c.NilaiEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({c.Predikat})"
             Else
                 lblScoreValue.Text = "0.00"
                 lblScoreCategory.Text = "Kategori: Belum Ada Data"
                 lblScoreCategory.ForeColor = ThemeColors.TextMuted
                 lblGradeTile.BackColor = ThemeColors.DisabledSurface
-                lblFootRight.Text = "Nilai Terkonversi: 0.00 / 100"
+                lblFootRight.Text = "Nilai Fuzzy Mamdani: 0.00 / 100"
             End If
             lblScoreUnit.Left = lblScoreValue.Right + 4
         End Sub

@@ -264,11 +264,11 @@ Namespace Forms.Dosen
             End If
 
             Dim totalResp As Integer = If(_dashboard IsNot Nothing, _dashboard.TotalResponden, 0)
-            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   •   Agregat 4 Pilar (Skala 0–100)"
+            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   •   Metode: Inferensi Fuzzy Mamdani (Skala 20–100)"
             If _dashboard IsNot Nothing AndAlso _dashboard.IndeksMutuEdom.HasValue Then
-                lblTableFootRight.Text = $"Rata-rata Semester: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
+                lblTableFootRight.Text = $"Indeks Fuzzy Mamdani: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
             Else
-                lblTableFootRight.Text = "Rata-rata Semester: 0.00 / 100 (-)"
+                lblTableFootRight.Text = "Indeks Fuzzy Mamdani: 0.00 / 100 (-)"
             End If
         End Sub
 
@@ -279,8 +279,8 @@ Namespace Forms.Dosen
 
         Private Shared Function ResolveScoreColor(val As Decimal?) As Color
             If Not val.HasValue Then Return ThemeColors.TextMuted
-            If val.Value >= 89.50D Then Return ThemeColors.EmeraldText
-            If val.Value >= 80.00D Then Return ThemeColors.PrimarySidebarIndigo
+            If val.Value >= 90.00D Then Return ThemeColors.EmeraldText
+            If val.Value >= 70.00D Then Return ThemeColors.PrimarySidebarIndigo
             Return ThemeColors.AmberText
         End Function
 

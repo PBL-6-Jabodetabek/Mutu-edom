@@ -145,9 +145,9 @@ Namespace Forms.Admin.Views
 
                 Dim predOptions As New List(Of FilterTextItem) From {
                     New FilterTextItem With {.Code = String.Empty, .Label = "Semua Predikat"},
-                    New FilterTextItem With {.Code = "Sangat Baik", .Label = "Sangat Baik (>=89.50)"},
-                    New FilterTextItem With {.Code = "Baik", .Label = "Baik (80.00–89.49)"},
-                    New FilterTextItem With {.Code = "PERLU_PEMBINAAN", .Label = "Perlu Pembinaan (<80.00)"},
+                    New FilterTextItem With {.Code = "Sangat Baik", .Label = "Sangat Baik (>=90.00)"},
+                    New FilterTextItem With {.Code = "Baik", .Label = "Baik (70.00–89.99)"},
+                    New FilterTextItem With {.Code = "PERLU_PEMBINAAN", .Label = "Perlu Pembinaan (<70.00)"},
                     New FilterTextItem With {.Code = "Belum Ada Data", .Label = "Belum Ada Data"}
                 }
                 cboPredikat.DisplayMember = NameOf(FilterTextItem.Label)
@@ -220,7 +220,7 @@ Namespace Forms.Admin.Views
             kpiIndeksMutu.ValueText = $"{kpi.IndeksMutuJurusan.ToString("0.00", CultureInfo.InvariantCulture)} / 100"
             kpiIndeksMutu.BadgeText = indeksPred
             kpiIndeksMutu.BadgeVariant = AdminExportHelper.ResolvePredicateBadge(indeksPred)
-            kpiIndeksMutu.SubtitleText = "Inferensi Fuzzy Mamdani (Skala 0–100)"
+            kpiIndeksMutu.SubtitleText = "Inferensi Fuzzy Mamdani (Skala 20–100)"
 
             kpiSebaranPredikat.ValueText = $"{kpi.JumlahSangatBaik.ToString("N0", IdCulture)} Sangat Baik"
             kpiSebaranPredikat.BadgeText = $"{kpi.TotalKelasWajib.ToString("N0", IdCulture)} Kelas"
@@ -309,7 +309,7 @@ Namespace Forms.Admin.Views
                 paged.PageSize,
                 paged.TotalCount,
                 "Rekapitulasi Kelas",
-                "Metode: Inferensi Fuzzy Mamdani (Skala 0–100)")
+                "Metode: Inferensi Fuzzy Mamdani (Skala 20–100)")
         End Sub
 
         Private Shared Function FormatScore(val As Decimal?) As String
