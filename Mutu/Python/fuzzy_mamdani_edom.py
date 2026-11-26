@@ -137,14 +137,14 @@ def find_default_rules_path() -> Path:
     )
 
 
-def load_rules(rules_path: Optional[Path] = None) -> Dict[RuleKey, str]:
+def load_rules(rules_path: Optional[Path] = None) -> Dict[RuleKey, Tuple[int, str]]:
     """Parses and validates all 625 Mamdani rules from fuzzy_edom_rules.md."""
     path = rules_path if rules_path is not None else find_default_rules_path()
     if not path.is_file():
         raise FileNotFoundError(f"Berkas aturan tidak ditemukan: {path}")
 
     valid_terms = set(TERMS)
-    rules: Dict[RuleKey, str] = {}
+    rules: Dict[RuleKey, Tuple[int, str]] = {}
 
     with path.open("r", encoding="utf-8") as fh:
         for line_no, raw_line in enumerate(fh, start=1):
@@ -153,7 +153,7 @@ def load_rules(rules_path: Optional[Path] = None) -> Dict[RuleKey, str]:
             if not match:
                 continue
 
-            _, ped, pro, kep, sos, out_term = match.groups()
+            rule_no_str, ped, pro, kep, sos, out_term = match.groups()
             for token in (ped, pro, kep, sos, out_term):
                 if token not in valid_terms:
                     raise ValueError(
@@ -165,7 +165,7 @@ def load_rules(rules_path: Optional[Path] = None) -> Dict[RuleKey, str]:
                 raise ValueError(
                     f"Aturan duplikat ditemukan untuk kombinasi {key} pada {path}:{line_no}"
                 )
-            rules[key] = out_term
+            rules[key] = (int(rule_no_str), out_term)
 
     expected = len(TERMS) ** 4  # 625
     if len(rules) != expected:
@@ -208,7 +208,7 @@ class MamdaniEdomEngine:
         integration_step: float = DEFAULT_INTEGRATION_STEP,
     ) -> None:
         self.rules_path: Path = rules_path if rules_path is not None else find_default_rules_path()
-        self.rules: Dict[RuleKey, str] = load_rules(self.rules_path)
+        self.rules: Dict[RuleKey, Tuple[int, str]] = load_rules(self.rules_path)
         self.step: float = float(integration_step)
 
         # Precompute output domain grid and output membership curves once for fast batch runs
@@ -230,6 +230,7 @@ class MamdaniEdomEngine:
         kepribadian: float,
         sosial: float,
         scale: int = 5,
+        include_trace: bool = False,
     ) -> Dict[str, object]:
         ped = normalize_input_to_likert(pedagogik, scale)
         pro = normalize_input_to_likert(profesional, scale)
@@ -250,6 +251,7 @@ class MamdaniEdomEngine:
         # 2. Inference (Mamdani MIN implication) + Aggregation (MAX composition)
         output_agg: Dict[str, float] = {term: 0.0 for term in TERMS}
         active_rules_count = 0
+        fired_rules: List[Dict[str, object]] = []
 
         for t_ped, v_ped in active_ped:
             for t_pro, v_pro in active_pro:
@@ -261,9 +263,19 @@ class MamdaniEdomEngine:
                         if alpha <= 0.0:
                             continue
                         active_rules_count += 1
-                        out_term = self.rules[(t_ped, t_pro, t_kep, t_sos)]
+                        rule_no, out_term = self.rules[(t_ped, t_pro, t_kep, t_sos)]
                         if alpha > output_agg[out_term]:
                             output_agg[out_term] = alpha
+                        if include_trace:
+                            fired_rules.append({
+                                "rule_number": rule_no,
+                                "pedagogik": TERM_LABELS[t_ped],
+                                "profesional": TERM_LABELS[t_pro],
+                                "kepribadian": TERM_LABELS[t_kep],
+                                "sosial": TERM_LABELS[t_sos],
+                                "output": TERM_LABELS[out_term],
+                                "alpha": round_half_up(alpha, 4),
+                            })
 
         # 3. Defuzzification (Centroid / Center of Area via trapezoidal integration)
         active_outputs = [
@@ -272,20 +284,21 @@ class MamdaniEdomEngine:
             if alpha > 0.0
         ]
 
+        z_grid = self._z_grid
+        n = len(z_grid)
+        mu_agg = [0.0] * n
+        numerator = 0.0
+        denominator = 0.0
+
         if not active_outputs:
             crisp_raw = OUTPUT_DOMAIN_MIN
         else:
-            z_grid = self._z_grid
-            n = len(z_grid)
-            mu_agg = [0.0] * n
             for alpha, curve in active_outputs:
                 for i in range(n):
                     clipped = alpha if alpha < curve[i] else curve[i]
                     if clipped > mu_agg[i]:
                         mu_agg[i] = clipped
 
-            numerator = 0.0
-            denominator = 0.0
             for i in range(n - 1):
                 z0 = z_grid[i]
                 z1 = z_grid[i + 1]
@@ -300,7 +313,7 @@ class MamdaniEdomEngine:
         crisp_score = round_half_up(crisp_raw, 2)
         dominant_term = resolve_dominant_output_term(crisp_score)
 
-        return {
+        payload: Dict[str, object] = {
             "crisp_score": crisp_score,
             "fuzzy_term": dominant_term,
             "predikat": TERM_LABELS[dominant_term],
@@ -316,6 +329,33 @@ class MamdaniEdomEngine:
                 term: round_half_up(val, 4) for term, val in output_agg.items()
             },
         }
+
+        if include_trace:
+            fired_rules.sort(key=lambda r: (-float(r["alpha"]), int(r["rule_number"])))
+            # Downsample aggregated output curve every 0.5 units (161 points) for crisp plotting
+            stride = max(1, int(round(0.5 / self.step)))
+            curve_points = [
+                [round_half_up(z_grid[i], 2), round_half_up(mu_agg[i], 4)]
+                for i in range(0, n, stride)
+            ]
+            if curve_points[-1][0] != OUTPUT_DOMAIN_MAX:
+                curve_points.append([OUTPUT_DOMAIN_MAX, round_half_up(mu_agg[-1], 4)])
+
+            payload["input_memberships"] = {
+                "pedagogik": {t: round_half_up(v, 4) for t, v in mu_ped.items()},
+                "profesional": {t: round_half_up(v, 4) for t, v in mu_pro.items()},
+                "kepribadian": {t: round_half_up(v, 4) for t, v in mu_kep.items()},
+                "sosial": {t: round_half_up(v, 4) for t, v in mu_sos.items()},
+            }
+            payload["active_rules"] = fired_rules
+            payload["defuzzification"] = {
+                "method": "Centroid (Center of Area)",
+                "numerator": round_half_up(numerator, 4),
+                "denominator": round_half_up(denominator, 4),
+                "curve_points": curve_points,
+            }
+
+        return payload
 
     def evaluate_batch(self, items: Iterable[Dict[str, object]]) -> List[Dict[str, object]]:
         results: List[Dict[str, object]] = []
@@ -345,6 +385,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--kep", type=float, help="Nilai Kompetensi Kepribadian")
     parser.add_argument("--sos", type=float, help="Nilai Kompetensi Sosial")
     parser.add_argument("--scale", type=int, choices=(5, 100), default=5, help="Skala input: 5 (Likert 1-5) atau 100 (Indeks 20-100)")
+    parser.add_argument("--trace", action="store_true", help="Sertakan derajat keanggotaan input, aturan aktif, dan kurva agregasi untuk visualisasi")
     parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 625 aturan & titik uji Mamdani")
     return parser
 
@@ -419,6 +460,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         kepribadian=args.kep,
         sosial=args.sos,
         scale=args.scale,
+        include_trace=args.trace,
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

@@ -109,4 +109,46 @@ Namespace Models
         Public Property ActiveRulesCount As Integer
     End Class
 
+    ''' <summary>
+    ''' Satu aturan Mamdani aktif yang terpicu (alpha &gt; 0) pada proses inferensi.
+    ''' </summary>
+    Public Class FuzzyFiredRule
+        Public Property RuleNumber As Integer
+        Public Property Pedagogik As String = String.Empty
+        Public Property Profesional As String = String.Empty
+        Public Property Kepribadian As String = String.Empty
+        Public Property Sosial As String = String.Empty
+        Public Property OutputTerm As String = String.Empty
+        Public Property Alpha As Decimal
+    End Class
+
+    ''' <summary>
+    ''' Titik sampel kurva agregasi output (z, mu_agg(z)) untuk visualisasi area defuzzifikasi Centroid.
+    ''' </summary>
+    Public Class FuzzyCurvePoint
+        Public Property Z As Decimal
+        Public Property Mu As Decimal
+    End Class
+
+    ''' <summary>
+    ''' Jejak lengkap satu kali proses Fuzzy Mamdani (fuzzifikasi, aturan aktif, kurva agregasi, dan centroid).
+    ''' </summary>
+    Public Class FuzzyMamdaniTraceResult
+        Public Property CrispScore As Decimal
+        Public Property FuzzyTerm As String = String.Empty
+        Public Property Predikat As String = "Belum Ada Data"
+        Public Property HurufMutu As String = "-"
+        Public Property ActiveRulesCount As Integer
+        Public Property InputPedagogikLikert As Decimal
+        Public Property InputProfesionalLikert As Decimal
+        Public Property InputKepribadianLikert As Decimal
+        Public Property InputSosialLikert As Decimal
+        Public Property InputMemberships As New Dictionary(Of String, Dictionary(Of String, Decimal))(StringComparer.OrdinalIgnoreCase)
+        Public Property OutputAggregation As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
+        Public Property ActiveRules As New List(Of FuzzyFiredRule)()
+        Public Property CurvePoints As New List(Of FuzzyCurvePoint)()
+        Public Property CentroidNumerator As Decimal
+        Public Property CentroidDenominator As Decimal
+    End Class
+
 End Namespace

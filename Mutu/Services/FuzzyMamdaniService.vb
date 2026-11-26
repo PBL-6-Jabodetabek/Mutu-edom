@@ -63,6 +63,139 @@ Namespace Services
         End Function
 
         ''' <summary>
+        ''' Menjalankan inferensi Fuzzy Mamdani Python dengan --trace lengkap untuk visualisasi grafik
+        ''' fuzzifikasi 4 pilar, tabel aturan aktif, dan kurva agregasi defuzzifikasi Centroid.
+        ''' </summary>
+        Public Shared Async Function EvaluateWithTraceAsync(pedagogik As Decimal,
+                                                            profesional As Decimal,
+                                                            kepribadian As Decimal,
+                                                            sosial As Decimal,
+                                                            Optional scale As Integer = 5) As Task(Of FuzzyMamdaniTraceResult)
+            Dim scriptPath As String = FindRequiredFilePath("fuzzy_mamdani_edom.py")
+            Dim rulesPath As String = FindRequiredFilePath("fuzzy_edom_rules.md")
+            Dim pyCommand As Tuple(Of String, String) = ResolvePythonExecutable()
+
+            Dim normalizedScale As Integer = If(scale = 100, 100, 5)
+            Dim pedStr As String = pedagogik.ToString("0.####", CultureInfo.InvariantCulture)
+            Dim proStr As String = profesional.ToString("0.####", CultureInfo.InvariantCulture)
+            Dim kepStr As String = kepribadian.ToString("0.####", CultureInfo.InvariantCulture)
+            Dim sosStr As String = sosial.ToString("0.####", CultureInfo.InvariantCulture)
+
+            Dim argPrefix As String = If(String.IsNullOrEmpty(pyCommand.Item2), String.Empty, pyCommand.Item2 & " ")
+            Dim arguments As String = $"{argPrefix}""{scriptPath}"" --rules ""{rulesPath}"" --ped {pedStr} --pro {proStr} --kep {kepStr} --sos {sosStr} --scale {normalizedScale} --trace"
+
+            Dim psi As New ProcessStartInfo With {
+                .FileName = pyCommand.Item1,
+                .Arguments = arguments,
+                .UseShellExecute = False,
+                .CreateNoWindow = True,
+                .RedirectStandardOutput = True,
+                .RedirectStandardError = True,
+                .StandardOutputEncoding = Encoding.UTF8,
+                .StandardErrorEncoding = Encoding.UTF8,
+                .WorkingDirectory = Path.GetDirectoryName(scriptPath)
+            }
+
+            Using proc As New Process With {.StartInfo = psi}
+                If Not proc.Start() Then
+                    Throw New InvalidOperationException("Gagal memulai proses Python untuk visualisasi Fuzzy Mamdani.")
+                End If
+
+                Dim stdoutTask As Task(Of String) = proc.StandardOutput.ReadToEndAsync()
+                Dim stderrTask As Task(Of String) = proc.StandardError.ReadToEndAsync()
+                Dim waitTask As Task = proc.WaitForExitAsync()
+
+                Dim finished As Task = Await Task.WhenAny(waitTask, Task.Delay(ProcessTimeoutMs))
+                If finished IsNot waitTask Then
+                    Try
+                        proc.Kill(entireProcessTree:=True)
+                    Catch
+                    End Try
+                    Throw New TimeoutException($"Eksekusi visualisasi Fuzzy Mamdani melebihi batas waktu ({ProcessTimeoutMs} ms).")
+                End If
+
+                Dim stdoutText As String = (Await stdoutTask).Trim()
+                Dim stderrText As String = (Await stderrTask).Trim()
+
+                If proc.ExitCode <> 0 Then
+                    Throw New InvalidOperationException(
+                        $"Mesin Fuzzy Mamdani Python gagal (exit code {proc.ExitCode}): {If(String.IsNullOrWhiteSpace(stderrText), stdoutText, stderrText)}")
+                End If
+
+                Return ParseTraceJson(stdoutText)
+            End Using
+        End Function
+
+        Private Shared Function ParseTraceJson(jsonText As String) As FuzzyMamdaniTraceResult
+            Using doc As JsonDocument = JsonDocument.Parse(jsonText)
+                Dim root = doc.RootElement
+                Dim likert = root.GetProperty("input_likert")
+
+                Dim trace As New FuzzyMamdaniTraceResult With {
+                    .CrispScore = Decimal.Round(root.GetProperty("crisp_score").GetDecimal(), 2, MidpointRounding.AwayFromZero),
+                    .FuzzyTerm = root.GetProperty("fuzzy_term").GetString(),
+                    .Predikat = root.GetProperty("predikat").GetString(),
+                    .HurufMutu = root.GetProperty("huruf_mutu").GetString(),
+                    .ActiveRulesCount = root.GetProperty("active_rules_count").GetInt32(),
+                    .InputPedagogikLikert = likert.GetProperty("pedagogik").GetDecimal(),
+                    .InputProfesionalLikert = likert.GetProperty("profesional").GetDecimal(),
+                    .InputKepribadianLikert = likert.GetProperty("kepribadian").GetDecimal(),
+                    .InputSosialLikert = likert.GetProperty("sosial").GetDecimal()
+                }
+
+                Dim inMemElem As JsonElement
+                If root.TryGetProperty("input_memberships", inMemElem) Then
+                    For Each varProp In inMemElem.EnumerateObject()
+                        Dim termMap As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
+                        For Each tProp In varProp.Value.EnumerateObject()
+                            termMap(tProp.Name) = tProp.Value.GetDecimal()
+                        Next
+                        trace.InputMemberships(varProp.Name) = termMap
+                    Next
+                End If
+
+                Dim outAggElem As JsonElement
+                If root.TryGetProperty("output_aggregation", outAggElem) Then
+                    For Each tProp In outAggElem.EnumerateObject()
+                        trace.OutputAggregation(tProp.Name) = tProp.Value.GetDecimal()
+                    Next
+                End If
+
+                Dim rulesElem As JsonElement
+                If root.TryGetProperty("active_rules", rulesElem) Then
+                    For Each r In rulesElem.EnumerateArray()
+                        trace.ActiveRules.Add(New FuzzyFiredRule With {
+                            .RuleNumber = r.GetProperty("rule_number").GetInt32(),
+                            .Pedagogik = r.GetProperty("pedagogik").GetString(),
+                            .Profesional = r.GetProperty("profesional").GetString(),
+                            .Kepribadian = r.GetProperty("kepribadian").GetString(),
+                            .Sosial = r.GetProperty("sosial").GetString(),
+                            .OutputTerm = r.GetProperty("output").GetString(),
+                            .Alpha = r.GetProperty("alpha").GetDecimal()
+                        })
+                    Next
+                End If
+
+                Dim defuzzElem As JsonElement
+                If root.TryGetProperty("defuzzification", defuzzElem) Then
+                    trace.CentroidNumerator = defuzzElem.GetProperty("numerator").GetDecimal()
+                    trace.CentroidDenominator = defuzzElem.GetProperty("denominator").GetDecimal()
+                    For Each pt In defuzzElem.GetProperty("curve_points").EnumerateArray()
+                        Dim arr = pt.EnumerateArray().ToArray()
+                        If arr.Length >= 2 Then
+                            trace.CurvePoints.Add(New FuzzyCurvePoint With {
+                                .Z = arr(0).GetDecimal(),
+                                .Mu = arr(1).GetDecimal()
+                            })
+                        End If
+                    Next
+                End If
+
+                Return trace
+            End Using
+        End Function
+
+        ''' <summary>
         ''' Mengevaluasi daftar masukan 4 pilar dalam satu pemanggilan proses Python (--batch) dengan cache memori.
         ''' </summary>
         Public Shared Async Function EvaluateBatchAsync(inputs As IEnumerable(Of FuzzyPillarInput)) As Task(Of Dictionary(Of Integer, FuzzyEdomEvaluationResult))
