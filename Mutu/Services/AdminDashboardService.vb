@@ -543,6 +543,34 @@ Namespace Services
             Return items
         End Function
 
+        ''' <summary>
+        ''' Mengambil 4 skor pilar resmi (skala 20–100) dari vw_rekap_kompetensi_kelas untuk satu kelas
+        ''' agar perhitungan Fuzzy Mamdani pada tabel dan dialog visualisasi identik persis.
+        ''' </summary>
+        Public Shared Async Function GetClassPillarScoresAsync(idKelas As Integer) As Task(Of Tuple(Of Decimal?, Decimal?, Decimal?, Decimal?))
+            Const sql As String =
+                "SELECT skor_pedagogik, skor_profesional, skor_kepribadian, skor_sosial " &
+                "FROM vw_rekap_kompetensi_kelas WHERE id_kelas = @kelasId LIMIT 1;"
+
+            Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
+                Await conn.OpenAsync()
+                Using cmd As New NpgsqlCommand(sql, conn)
+                    cmd.Parameters.AddWithValue("@kelasId", idKelas)
+                    Using reader = Await cmd.ExecuteReaderAsync()
+                        If Await reader.ReadAsync() Then
+                            Dim p1 As Decimal? = If(reader.IsDBNull(0), CType(Nothing, Decimal?), reader.GetDecimal(0))
+                            Dim p2 As Decimal? = If(reader.IsDBNull(1), CType(Nothing, Decimal?), reader.GetDecimal(1))
+                            Dim p3 As Decimal? = If(reader.IsDBNull(2), CType(Nothing, Decimal?), reader.GetDecimal(2))
+                            Dim p4 As Decimal? = If(reader.IsDBNull(3), CType(Nothing, Decimal?), reader.GetDecimal(3))
+                            Return Tuple.Create(p1, p2, p3, p4)
+                        End If
+                    End Using
+                End Using
+            End Using
+
+            Return Tuple.Create(Of Decimal?, Decimal?, Decimal?, Decimal?)(Nothing, Nothing, Nothing, Nothing)
+        End Function
+
         Private Shared Async Function QueryPillarScoresAsync(conn As NpgsqlConnection,
                                                              semId As Integer,
                                                              prodiId As Integer?) As Task(Of List(Of PillarScoreInfo))

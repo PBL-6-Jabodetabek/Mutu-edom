@@ -18,11 +18,14 @@ Namespace Forms.Common
     Public Class FuzzyVisualizationDialog
 
         Private ReadOnly _contextSubtitle As String
-        Private ReadOnly _initialPed As Decimal
-        Private ReadOnly _initialPro As Decimal
-        Private ReadOnly _initialKep As Decimal
-        Private ReadOnly _initialSos As Decimal
+        Private ReadOnly _initialPedRaw As Decimal
+        Private ReadOnly _initialProRaw As Decimal
+        Private ReadOnly _initialKepRaw As Decimal
+        Private ReadOnly _initialSosRaw As Decimal
+        Private ReadOnly _initialScale As Integer
         Private ReadOnly _hasRealData As Boolean
+        Private ReadOnly _allowSimulation As Boolean
+        Private _useExactInitialInputs As Boolean
 
         Private ReadOnly _scrollContent As New Panel With {
             .Dock = DockStyle.Top,
@@ -41,25 +44,70 @@ Namespace Forms.Common
         Private _lblRulesTitle As Label
         Private _dgvRules As StyledDataGridView
         Private _lblErrorBanner As Label
+        Private _lblReadOnlySummary As Label
         Private _isEvaluating As Boolean = False
 
         Public Sub New(contextSubtitle As String,
-                       pedLikert As Decimal?,
-                       proLikert As Decimal?,
-                       kepLikert As Decimal?,
-                       sosLikert As Decimal?)
+                       pedScore As Decimal?,
+                       proScore As Decimal?,
+                       kepScore As Decimal?,
+                       sosScore As Decimal?,
+                       Optional inputScale As Integer = 100,
+                       Optional allowSimulation As Boolean = False)
             InitializeComponent()
 
             _contextSubtitle = If(String.IsNullOrWhiteSpace(contextSubtitle), "Evaluasi Dosen Oleh Mahasiswa", contextSubtitle.Trim())
-            _hasRealData = pedLikert.HasValue AndAlso proLikert.HasValue AndAlso kepLikert.HasValue AndAlso sosLikert.HasValue AndAlso
-                           pedLikert.Value > 0D AndAlso proLikert.Value > 0D AndAlso kepLikert.Value > 0D AndAlso sosLikert.Value > 0D
+            _initialScale = If(inputScale = 5, 5, 100)
+            _allowSimulation = allowSimulation
+            _hasRealData = pedScore.HasValue AndAlso proScore.HasValue AndAlso kepScore.HasValue AndAlso sosScore.HasValue AndAlso
+                           pedScore.Value > 0D AndAlso proScore.Value > 0D AndAlso kepScore.Value > 0D AndAlso sosScore.Value > 0D
 
-            _initialPed = ClampLikert(If(_hasRealData, pedLikert.Value, 3.00D))
-            _initialPro = ClampLikert(If(_hasRealData, proLikert.Value, 3.00D))
-            _initialKep = ClampLikert(If(_hasRealData, kepLikert.Value, 3.00D))
-            _initialSos = ClampLikert(If(_hasRealData, sosLikert.Value, 3.00D))
+            If _hasRealData Then
+                _initialPedRaw = pedScore.Value
+                _initialProRaw = proScore.Value
+                _initialKepRaw = kepScore.Value
+                _initialSosRaw = sosScore.Value
+            Else
+                _initialPedRaw = If(_initialScale = 100, 60.00D, 3.00D)
+                _initialProRaw = If(_initialScale = 100, 60.00D, 3.00D)
+                _initialKepRaw = If(_initialScale = 100, 60.00D, 3.00D)
+                _initialSosRaw = If(_initialScale = 100, 60.00D, 3.00D)
+            End If
 
+            _useExactInitialInputs = True
+            ConfigureModeControls()
             BuildVisualizationLayout()
+        End Sub
+
+        Private Sub ConfigureModeControls()
+            If _allowSimulation Then
+                lblInputPrompt.Text = "Simulasi What-If Admin UPM (Likert 1.00 - 5.00, tidak mengubah data di database):"
+                btnRecalculate.Text = "Hitung Simulasi"
+                Return
+            End If
+
+            ' Mode baca-saja (Portal Dosen): sembunyikan input & tombol simulasi agar tidak dapat diubah
+            lblPed.Visible = False
+            numPed.Visible = False
+            lblPro.Visible = False
+            numPro.Visible = False
+            lblKep.Visible = False
+            numKep.Visible = False
+            lblSos.Visible = False
+            numSos.Visible = False
+            btnRecalculate.Visible = False
+            btnResetClass.Visible = False
+
+            lblInputPrompt.Text = "Input Resmi 4 Pilar Kelas (Skala Likert 1.00 - 5.00, Hanya Baca):"
+            _lblReadOnlySummary = New Label With {
+                .AutoSize = True,
+                .Font = New Font("Consolas", 9.25!, FontStyle.Bold),
+                .ForeColor = ThemeColors.TextHeading,
+                .Location = New Point(24, 31),
+                .Text = "Memuat nilai 4 pilar kompetensi...",
+                .UseMnemonic = False
+            }
+            pnlInputBar.Controls.Add(_lblReadOnlySummary)
         End Sub
 
         Private Async Sub FuzzyVisualizationDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -68,13 +116,22 @@ Namespace Forms.Common
             If _hasRealData Then
                 lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (625 Aturan, Centroid 20-100)"
             Else
-                lblSubtitle.Text = $"{_contextSubtitle} | Belum ada responden; menampilkan mode simulasi awal (3.00)."
+                lblSubtitle.Text = $"{_contextSubtitle} | Kelas belum memiliki responden."
             End If
 
-            ApplyInputValues(_initialPed, _initialPro, _initialKep, _initialSos)
+            ApplyInputValues(
+                ToLikert(_initialPedRaw, _initialScale),
+                ToLikert(_initialProRaw, _initialScale),
+                ToLikert(_initialKepRaw, _initialScale),
+                ToLikert(_initialSosRaw, _initialScale))
+
             btnResetClass.Enabled = _hasRealData
             Await EvaluateAndRenderAsync()
         End Sub
+
+        Private Shared Function ToLikert(rawValue As Decimal, scale As Integer) As Decimal
+            Return If(scale = 100, FuzzyMamdaniService.Index100ToLikert(rawValue), ClampLikert(rawValue))
+        End Function
 
         Private Sub BuildVisualizationLayout()
             ' Border halus untuk header, input bar, dan footer
@@ -287,12 +344,22 @@ Namespace Forms.Common
             badgeResult.Left = pnlHeader.ClientSize.Width - badgeResult.Width - 24
 
             Try
-                Dim trace As FuzzyMamdaniTraceResult = Await FuzzyMamdaniService.EvaluateWithTraceAsync(
-                    numPed.Value,
-                    numPro.Value,
-                    numKep.Value,
-                    numSos.Value,
-                    scale:=5)
+                Dim trace As FuzzyMamdaniTraceResult
+                If _useExactInitialInputs Then
+                    trace = Await FuzzyMamdaniService.EvaluateWithTraceAsync(
+                        _initialPedRaw,
+                        _initialProRaw,
+                        _initialKepRaw,
+                        _initialSosRaw,
+                        scale:=_initialScale)
+                Else
+                    trace = Await FuzzyMamdaniService.EvaluateWithTraceAsync(
+                        numPed.Value,
+                        numPro.Value,
+                        numKep.Value,
+                        numSos.Value,
+                        scale:=5)
+                End If
 
                 RenderTrace(trace)
             Catch ex As Exception
@@ -312,6 +379,14 @@ Namespace Forms.Common
             badgeResult.BadgeStyle = AdminExportHelper.ResolvePredicateBadge(trace.Predikat)
             badgeResult.Text = $"Skor EDOM: {trace.CrispScore.ToString("0.00", CultureInfo.InvariantCulture)} ({trace.HurufMutu}, {trace.Predikat})"
             badgeResult.Left = pnlHeader.ClientSize.Width - badgeResult.Width - 24
+
+            If _lblReadOnlySummary IsNot Nothing Then
+                _lblReadOnlySummary.Text =
+                    $"Pedagogik: {trace.InputPedagogikLikert.ToString("0.00", CultureInfo.InvariantCulture)}   |   " &
+                    $"Profesional: {trace.InputProfesionalLikert.ToString("0.00", CultureInfo.InvariantCulture)}   |   " &
+                    $"Kepribadian: {trace.InputKepribadianLikert.ToString("0.00", CultureInfo.InvariantCulture)}   |   " &
+                    $"Sosial: {trace.InputSosialLikert.ToString("0.00", CultureInfo.InvariantCulture)}"
+            End If
 
             _chartPed.UpdateData(trace.InputPedagogikLikert, GetMembershipMap(trace, "pedagogik"))
             _chartPro.UpdateData(trace.InputProfesionalLikert, GetMembershipMap(trace, "profesional"))
@@ -352,11 +427,19 @@ Namespace Forms.Common
         End Function
 
         Private Async Sub btnRecalculate_Click(sender As Object, e As EventArgs) Handles btnRecalculate.Click
+            If Not _allowSimulation Then Return
+            _useExactInitialInputs = False
             Await EvaluateAndRenderAsync()
         End Sub
 
         Private Async Sub btnResetClass_Click(sender As Object, e As EventArgs) Handles btnResetClass.Click
-            ApplyInputValues(_initialPed, _initialPro, _initialKep, _initialSos)
+            If Not _allowSimulation Then Return
+            _useExactInitialInputs = True
+            ApplyInputValues(
+                ToLikert(_initialPedRaw, _initialScale),
+                ToLikert(_initialProRaw, _initialScale),
+                ToLikert(_initialKepRaw, _initialScale),
+                ToLikert(_initialSosRaw, _initialScale))
             Await EvaluateAndRenderAsync()
         End Sub
 

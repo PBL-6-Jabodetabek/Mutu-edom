@@ -374,13 +374,24 @@ Namespace Forms.Dosen
         Private Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
             If _detail Is Nothing Then Return
             Dim c = _detail.ClassSummary
-            Dim pedLikert As Decimal? = If(c.SkorPedagogik.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorPedagogik.Value), CType(Nothing, Decimal?))
-            Dim proLikert As Decimal? = If(c.SkorProfesional.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorProfesional.Value), CType(Nothing, Decimal?))
-            Dim kepLikert As Decimal? = If(c.SkorKepribadian.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorKepribadian.Value), CType(Nothing, Decimal?))
-            Dim sosLikert As Decimal? = If(c.SkorSosial.HasValue, FuzzyMamdaniService.Index100ToLikert(c.SkorSosial.Value), CType(Nothing, Decimal?))
+            If Not (c.SkorPedagogik.HasValue AndAlso c.SkorProfesional.HasValue AndAlso
+                    c.SkorKepribadian.HasValue AndAlso c.SkorSosial.HasValue) Then
+                MessageBox.Show("Kelas ini belum memiliki respons mahasiswa untuk divisualisasikan pada grafik Fuzzy Mamdani.",
+                                "Mutu EDOM",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information)
+                Return
+            End If
 
             Dim subtitle As String = $"{c.NamaMatkul} (Kelas {c.NamaKelas}, {_detail.Profile.NamaLengkap})"
-            Using dlg As New FuzzyVisualizationDialog(subtitle, pedLikert, proLikert, kepLikert, sosLikert)
+            Using dlg As New FuzzyVisualizationDialog(
+                subtitle,
+                c.SkorPedagogik,
+                c.SkorProfesional,
+                c.SkorKepribadian,
+                c.SkorSosial,
+                inputScale:=100,
+                allowSimulation:=False)
                 dlg.ShowDialog(Me)
             End Using
         End Sub
