@@ -98,7 +98,7 @@ Namespace Forms.Mahasiswa
                 lblDeadlineBadge.ForeColor = ThemeColors.EmeraldText
                 lblBannerTitle.Text = "Seluruh Kuesioner Evaluasi Semester Ini Selesai — Akses KHS Terbuka"
                 lblBannerBody.Text =
-                    $"Terima kasih, {p.NamaLengkap}. Anda telah menyelesaikan seluruh {p.TotalWajibEdom} kuesioner EDOM pada semester ini secara anonim. Status prasyarat pencetakan Kartu Hasil Studi (KHS) Anda telah terbuka."
+                    $"Terima kasih, {p.NamaLengkap}. Anda telah menyelesaikan seluruh {p.TotalWajibEdom} kuesioner EDOM pada semester ini. Status prasyarat pencetakan Kartu Hasil Studi (KHS) Anda telah terbuka."
             Else
                 pnlBanner.FillColor = Color.FromArgb(238, 242, 255)
                 pnlBanner.BorderColor = Color.FromArgb(199, 210, 254)
@@ -109,7 +109,7 @@ Namespace Forms.Mahasiswa
                 lblDeadlineBadge.ForeColor = ThemeColors.BrandHeroBorder
                 lblBannerTitle.Text = "Kewajiban Pengisian Kuesioner Evaluasi Dosen"
                 lblBannerBody.Text =
-                    "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS). Identitas Anda dijamin 100% anonim dan tidak dapat ditelusuri oleh dosen pengampu."
+                    "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS)."
             End If
         End Sub
 
@@ -143,7 +143,7 @@ Namespace Forms.Mahasiswa
                 badgeKhsStatus.BadgeStyle = BadgeVariant.Success
                 badgeKhsStatus.Text = "KHS Terbuka"
                 lblPendingValue.ForeColor = ThemeColors.EmeraldText
-                lblPendingSub.Text = "Seluruh kuesioner wajib telah selesai diisi secara anonim."
+                lblPendingSub.Text = "Seluruh kuesioner wajib telah selesai diisi."
             End If
             badgeKhsStatus.Left = pnlCardPending.ClientSize.Width - badgeKhsStatus.Width - 20
         End Sub
@@ -183,7 +183,7 @@ Namespace Forms.Mahasiswa
                     If courses.Count = 0 Then
                         lblEmptyState.Text = "Belum ada kelas perkuliahan wajib EDOM yang terdaftar pada semester aktif ini."
                     ElseIf _activeFilter = CourseStatusFilter.Pending Then
-                        lblEmptyState.Text = "Semua kuesioner mata kuliah pada semester ini telah selesai diisi secara anonim."
+                        lblEmptyState.Text = "Semua kuesioner mata kuliah pada semester ini telah selesai diisi."
                     ElseIf _activeFilter = CourseStatusFilter.Completed Then
                         lblEmptyState.Text = "Belum ada kuesioner mata kuliah yang diselesaikan pada semester ini."
                     Else
@@ -280,6 +280,30 @@ Namespace Forms.Mahasiswa
             badgeKhsStatus.Left = pnlCardPending.ClientSize.Width - badgeKhsStatus.Width - 20
             badgeAnonStatus.Left = pnlCardAnon.ClientSize.Width - badgeAnonStatus.Width - 20
         End Sub
+
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            Await RefreshDataAsync()
+        End Sub
+
+        Private Async Function RefreshDataAsync() As Task
+            If Not btnRefresh.Enabled Then Return
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadDashboardAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
+        End Function
+
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            If keyData = Keys.F5 Then
+                Dim ignore = RefreshDataAsync()
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
 
         Private Sub topNavbar_LogoutClicked(sender As Object, e As EventArgs) Handles topNavbar.LogoutClicked
             Dim confirm = MessageBox.Show(

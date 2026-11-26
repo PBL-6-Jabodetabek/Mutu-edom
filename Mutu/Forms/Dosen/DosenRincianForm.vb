@@ -220,7 +220,7 @@ Namespace Forms.Dosen
 
             lblBreadcrumb.Text = $"Rincian Evaluasi Perkuliahan   /   {c.NamaMatkul} (Kelas {c.NamaKelas})"
             lblKodeMkHeader.Text = $"Kode MK: {c.KodeMk} ({c.Sks} SKS)"
-            lblKodeMkHeader.Left = btnFuzzyChart.Left - lblKodeMkHeader.Width - 16
+            lblKodeMkHeader.Left = btnRefresh.Left - lblKodeMkHeader.Width - 14
 
             badgeKodeSks.Text = $"{c.KodeMk} • {c.Sks} SKS"
             badgeKelas.Text = $"Kelas {c.NamaKelas}"
@@ -355,6 +355,22 @@ Namespace Forms.Dosen
             Close()
         End Sub
 
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            Await RefreshDetailAsync()
+        End Sub
+
+        Private Async Function RefreshDetailAsync() As Task
+            If Not btnRefresh.Enabled Then Return
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadDetailAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
+        End Function
+
         Private Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
             If _detail Is Nothing Then Return
             Dim c = _detail.ClassSummary
@@ -404,6 +420,10 @@ Namespace Forms.Dosen
                 Close()
                 Return True
             End If
+            If keyData = Keys.F5 Then
+                Dim ignore = RefreshDetailAsync()
+                Return True
+            End If
             Return MyBase.ProcessCmdKey(msg, keyData)
         End Function
 
@@ -429,7 +449,7 @@ Namespace Forms.Dosen
             Dim subTargetW As Integer = Math.Min(1120, subAvailableW)
             pnlSubInner.Width = subTargetW
             pnlSubInner.Left = Math.Max(24, (pnlSubHeader.ClientSize.Width - subTargetW) \ 2)
-            lblKodeMkHeader.Left = btnFuzzyChart.Left - lblKodeMkHeader.Width - 16
+            lblKodeMkHeader.Left = btnRefresh.Left - lblKodeMkHeader.Width - 14
             lblBreadcrumb.Width = Math.Max(140, lblKodeMkHeader.Left - lblBreadcrumb.Left - 14)
 
             lblScaleLegend.Left = pnlTableHeader.ClientSize.Width - lblScaleLegend.Width - 20

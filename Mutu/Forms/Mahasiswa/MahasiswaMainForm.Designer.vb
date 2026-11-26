@@ -49,6 +49,7 @@ Namespace Forms.Mahasiswa
             pnlCourseHeader = New Panel()
             lblCourseListTitle = New Label()
             lblCourseListSub = New Label()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             pnlFilterHost = New Panel()
             btnFilterAll = New Mutu.Controls.RoundedButton()
             btnFilterPending = New Mutu.Controls.RoundedButton()
@@ -147,7 +148,7 @@ Namespace Forms.Mahasiswa
             lblBannerBody.Location = New Point(22, 41)
             lblBannerBody.Name = "lblBannerBody"
             lblBannerBody.Size = New Size(820, 38)
-            lblBannerBody.Text = "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS). Identitas Anda dijamin 100% anonim dan tidak dapat ditelusuri oleh dosen pengampu."
+            lblBannerBody.Text = "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS)."
             lblBannerBody.UseMnemonic = False
             '
             ' lblDeadlineCaption
@@ -348,7 +349,7 @@ Namespace Forms.Mahasiswa
             lblAnonTitle.ForeColor = Color.FromArgb(71, 85, 105)
             lblAnonTitle.Location = New Point(20, 16)
             lblAnonTitle.Name = "lblAnonTitle"
-            lblAnonTitle.Text = "Perlindungan Anonimitas"
+            lblAnonTitle.Text = "Perlindungan Kerahasiaan Pengisian"
             lblAnonTitle.UseMnemonic = False
             '
             ' badgeAnonStatus
@@ -402,6 +403,7 @@ Namespace Forms.Mahasiswa
             ' pnlCourseHeader
             '
             pnlCourseHeader.BackColor = Color.White
+            pnlCourseHeader.Controls.Add(btnRefresh)
             pnlCourseHeader.Controls.Add(pnlFilterHost)
             pnlCourseHeader.Controls.Add(lblCourseListSub)
             pnlCourseHeader.Controls.Add(lblCourseListTitle)
@@ -430,6 +432,22 @@ Namespace Forms.Mahasiswa
             lblCourseListSub.Text = "Pilih mata kuliah yang belum dievaluasi untuk mengisi kuesioner dosen pengampu."
             lblCourseListSub.UseMnemonic = False
             '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 8
+            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(996, 19)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(102, 36)
+            btnRefresh.Text = "Muat Ulang"
+            '
             ' pnlFilterHost
             '
             pnlFilterHost.Anchor = AnchorStyles.Top Or AnchorStyles.Right
@@ -437,7 +455,7 @@ Namespace Forms.Mahasiswa
             pnlFilterHost.Controls.Add(btnFilterDone)
             pnlFilterHost.Controls.Add(btnFilterPending)
             pnlFilterHost.Controls.Add(btnFilterAll)
-            pnlFilterHost.Location = New Point(756, 17)
+            pnlFilterHost.Location = New Point(644, 17)
             pnlFilterHost.Name = "pnlFilterHost"
             pnlFilterHost.Padding = New Padding(4)
             pnlFilterHost.Size = New Size(342, 40)
@@ -536,7 +554,7 @@ Namespace Forms.Mahasiswa
             lblFooterRight.ForeColor = Color.FromArgb(100, 116, 139)
             lblFooterRight.Location = New Point(964, 16)
             lblFooterRight.Name = "lblFooterRight"
-            lblFooterRight.Text = "Mutu EDOM • Anonim 100%"
+            lblFooterRight.Text = "Mutu EDOM"
             lblFooterRight.UseMnemonic = False
             '
             ' MahasiswaMainForm
@@ -605,6 +623,7 @@ Namespace Forms.Mahasiswa
         Friend WithEvents pnlCourseHeader As Panel
         Friend WithEvents lblCourseListTitle As Label
         Friend WithEvents lblCourseListSub As Label
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents pnlFilterHost As Panel
         Friend WithEvents btnFilterAll As Mutu.Controls.RoundedButton
         Friend WithEvents btnFilterPending As Mutu.Controls.RoundedButton

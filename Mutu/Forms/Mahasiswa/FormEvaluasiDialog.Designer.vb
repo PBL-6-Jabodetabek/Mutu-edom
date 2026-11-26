@@ -509,7 +509,7 @@ Namespace Forms.Mahasiswa
             btnSubmit.PressedColor = Color.FromArgb(49, 46, 129)
             btnSubmit.Size = New Size(260, 38)
             btnSubmit.TabIndex = 3
-            btnSubmit.Text = "Kirim Evaluasi Secara Anonim"
+            btnSubmit.Text = "Kirim Edom"
             '
             ' FormEvaluasiDialog
             '

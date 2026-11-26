@@ -95,7 +95,7 @@ Namespace Forms.Admin.Dialogs
             lblAnonNote.Font = New Font("Segoe UI", 8.75!)
             lblAnonNote.ForeColor = Color.FromArgb(55, 48, 163)
             lblAnonNote.Name = "lblAnonNote"
-            lblAnonNote.Text = "Anonimitas Terjamin: Sistem hanya menampilkan status penyelesaian per mata kuliah (tabel pelacak kepatuhan) untuk pembukaan akses KHS/Marksheet dan tidak menyimpan atau menampilkan isi penilaian mahasiswa."
+            lblAnonNote.Text = "Kerahasian Terjamin: Sistem hanya menampilkan status penyelesaian per mata kuliah (tabel pelacak kepatuhan) untuk pembukaan akses KHS/Marksheet dan tidak menyimpan atau menampilkan isi penilaian mahasiswa."
             lblAnonNote.TextAlign = ContentAlignment.MiddleLeft
             '
             ' pnlGridCard

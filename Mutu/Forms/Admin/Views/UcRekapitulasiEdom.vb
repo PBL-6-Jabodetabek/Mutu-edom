@@ -231,7 +231,7 @@ Namespace Forms.Admin.Views
             kpiResponden.ValueText = $"{kpi.TotalRespondenTervalidasi.ToString("N0", IdCulture)} Mhs"
             kpiResponden.BadgeText = $"{respPct.ToString("0.0", CultureInfo.InvariantCulture)}%"
             kpiResponden.BadgeVariant = If(respPct >= 80D, BadgeVariant.Success, If(respPct > 0D, BadgeVariant.Info, BadgeVariant.Neutral))
-            kpiResponden.SubtitleText = $"Dari {kpi.TotalMahasiswaAktif.ToString("N0", IdCulture)} Mhs Aktif • Anonim 100%"
+            kpiResponden.SubtitleText = $"Dari {kpi.TotalMahasiswaAktif.ToString("N0", IdCulture)} Mhs Aktif"
 
             kpiTertinggi.ValueText = kpi.CapaianTertinggi.ToString("0.00", CultureInfo.InvariantCulture)
             If kpi.CapaianTertinggi > 0D AndAlso Not String.IsNullOrWhiteSpace(kpi.CapaianTertinggiMatkul) Then
@@ -383,6 +383,17 @@ Namespace Forms.Admin.Views
                 selected.NilaiEdom)
                 dlg.ShowDialog(FindForm())
             End Using
+        End Sub
+
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadAllDataAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
         End Sub
 
         Private Async Sub btnExport_Click(sender As Object, e As EventArgs) Handles btnExport.Click

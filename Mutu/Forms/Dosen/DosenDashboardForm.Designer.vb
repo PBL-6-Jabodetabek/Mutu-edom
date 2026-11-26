@@ -62,6 +62,7 @@ Namespace Forms.Dosen
             lblTableTitle = New Label()
             lblTableSub = New Label()
             txtSearch = New Mutu.Controls.RoundedTextBox()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             pnlTableBody = New Panel()
             dgvCourses = New Mutu.Controls.StyledDataGridView()
             lblEmptyTable = New Label()
@@ -533,6 +534,7 @@ Namespace Forms.Dosen
             ' pnlTableHeader
             '
             pnlTableHeader.BackColor = Color.White
+            pnlTableHeader.Controls.Add(btnRefresh)
             pnlTableHeader.Controls.Add(txtSearch)
             pnlTableHeader.Controls.Add(lblTableSub)
             pnlTableHeader.Controls.Add(lblTableTitle)
@@ -564,10 +566,26 @@ Namespace Forms.Dosen
             ' txtSearch
             '
             txtSearch.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            txtSearch.Location = New Point(836, 16)
+            txtSearch.Location = New Point(726, 16)
             txtSearch.Name = "txtSearch"
             txtSearch.PlaceholderText = "Cari mata kuliah atau kelas..."
-            txtSearch.Size = New Size(262, 36)
+            txtSearch.Size = New Size(260, 36)
+            '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 8
+            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(996, 16)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(102, 36)
+            btnRefresh.Text = "Muat Ulang"
             '
             ' pnlTableBody
             '
@@ -710,6 +728,7 @@ Namespace Forms.Dosen
         Friend WithEvents lblTableTitle As Label
         Friend WithEvents lblTableSub As Label
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableBody As Panel
         Friend WithEvents dgvCourses As Mutu.Controls.StyledDataGridView
         Friend WithEvents lblEmptyTable As Label

@@ -25,6 +25,7 @@ Namespace Forms.Dosen
             btnBack = New Mutu.Controls.RoundedButton()
             lblBreadcrumb = New Label()
             lblKodeMkHeader = New Label()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             btnFuzzyChart = New Mutu.Controls.RoundedButton()
             btnPrintPdf = New Mutu.Controls.RoundedButton()
             pnlScrollHost = New Panel()
@@ -101,6 +102,7 @@ Namespace Forms.Dosen
             pnlSubInner.BackColor = Color.White
             pnlSubInner.Controls.Add(btnPrintPdf)
             pnlSubInner.Controls.Add(btnFuzzyChart)
+            pnlSubInner.Controls.Add(btnRefresh)
             pnlSubInner.Controls.Add(lblKodeMkHeader)
             pnlSubInner.Controls.Add(lblBreadcrumb)
             pnlSubInner.Controls.Add(btnBack)
@@ -146,6 +148,23 @@ Namespace Forms.Dosen
             lblKodeMkHeader.Name = "lblKodeMkHeader"
             lblKodeMkHeader.Text = "Kode MK: - (0 SKS)"
             lblKodeMkHeader.UseMnemonic = False
+            '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 7
+            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(734, 9)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(102, 32)
+            btnRefresh.TabIndex = 1
+            btnRefresh.Text = "Muat Ulang"
             '
             ' btnFuzzyChart
             '
@@ -553,6 +572,7 @@ Namespace Forms.Dosen
         Friend WithEvents btnBack As Mutu.Controls.RoundedButton
         Friend WithEvents lblBreadcrumb As Label
         Friend WithEvents lblKodeMkHeader As Label
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnFuzzyChart As Mutu.Controls.RoundedButton
         Friend WithEvents btnPrintPdf As Mutu.Controls.RoundedButton
         Friend WithEvents pnlScrollHost As Panel

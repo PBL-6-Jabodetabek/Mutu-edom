@@ -289,6 +289,30 @@ Namespace Forms.Dosen
             LayoutMainContainer()
         End Sub
 
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            Await RefreshDataAsync()
+        End Sub
+
+        Private Async Function RefreshDataAsync() As Task
+            If Not btnRefresh.Enabled Then Return
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadDashboardAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
+        End Function
+
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            If keyData = Keys.F5 Then
+                Dim ignore = RefreshDataAsync()
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
+
         Private Sub dgvCourses_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvCourses.CellContentClick
             If e.RowIndex < 0 OrElse e.RowIndex >= _visibleCourses.Count Then Return
             If e.ColumnIndex <> dgvCourses.Columns("colAksi").Index Then Return

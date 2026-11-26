@@ -30,6 +30,7 @@ Namespace Forms.Admin.Views
             cboProdi = New ComboBox()
             cboSemester = New ComboBox()
             cboStatusEdom = New ComboBox()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             btnExport = New Mutu.Controls.RoundedButton()
             pnlTableCard = New Mutu.Controls.RoundedPanel()
             pnlTableHeader = New Panel()
@@ -122,6 +123,7 @@ Namespace Forms.Admin.Views
             pnlToolbarCard.BorderColor = Color.FromArgb(226, 232, 240)
             pnlToolbarCard.BorderWidth = 1.0F
             pnlToolbarCard.Controls.Add(btnExport)
+            pnlToolbarCard.Controls.Add(btnRefresh)
             pnlToolbarCard.Controls.Add(cboStatusEdom)
             pnlToolbarCard.Controls.Add(cboSemester)
             pnlToolbarCard.Controls.Add(cboProdi)
@@ -139,7 +141,7 @@ Namespace Forms.Admin.Views
             txtSearch.Location = New Point(16, 15)
             txtSearch.Name = "txtSearch"
             txtSearch.PlaceholderText = "Cari nama kelas, mata kuliah, atau dosen pengampu..."
-            txtSearch.Size = New Size(382, 36)
+            txtSearch.Size = New Size(302, 36)
             '
             ' cboProdi
             '
@@ -148,9 +150,9 @@ Namespace Forms.Admin.Views
             cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
             cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(410, 18)
+            cboProdi.Location = New Point(330, 18)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(196, 28)
+            cboProdi.Size = New Size(184, 28)
             '
             ' cboSemester
             '
@@ -159,9 +161,9 @@ Namespace Forms.Admin.Views
             cboSemester.DropDownStyle = ComboBoxStyle.DropDownList
             cboSemester.Font = New Font("Segoe UI", 9.0!)
             cboSemester.ForeColor = Color.FromArgb(51, 65, 85)
-            cboSemester.Location = New Point(616, 18)
+            cboSemester.Location = New Point(524, 18)
             cboSemester.Name = "cboSemester"
-            cboSemester.Size = New Size(134, 28)
+            cboSemester.Size = New Size(128, 28)
             '
             ' cboStatusEdom
             '
@@ -170,9 +172,25 @@ Namespace Forms.Admin.Views
             cboStatusEdom.DropDownStyle = ComboBoxStyle.DropDownList
             cboStatusEdom.Font = New Font("Segoe UI", 9.0!)
             cboStatusEdom.ForeColor = Color.FromArgb(51, 65, 85)
-            cboStatusEdom.Location = New Point(760, 18)
+            cboStatusEdom.Location = New Point(662, 18)
             cboStatusEdom.Name = "cboStatusEdom"
-            cboStatusEdom.Size = New Size(154, 28)
+            cboStatusEdom.Size = New Size(144, 28)
+            '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 8
+            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(816, 15)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(98, 36)
+            btnRefresh.Text = "Muat Ulang"
             '
             ' btnExport
             '
@@ -326,6 +344,7 @@ Namespace Forms.Admin.Views
         Friend WithEvents cboProdi As ComboBox
         Friend WithEvents cboSemester As ComboBox
         Friend WithEvents cboStatusEdom As ComboBox
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnExport As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableCard As Mutu.Controls.RoundedPanel
         Friend WithEvents pnlTableHeader As Panel

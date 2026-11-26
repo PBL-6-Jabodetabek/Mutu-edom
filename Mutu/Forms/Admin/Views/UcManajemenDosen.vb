@@ -342,6 +342,17 @@ Namespace Forms.Admin.Views
             End Try
         End Sub
 
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadAllDataAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
+        End Sub
+
     End Class
 
 End Namespace

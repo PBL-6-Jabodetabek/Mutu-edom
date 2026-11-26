@@ -120,7 +120,7 @@ Namespace Controls
             _lblMeta.Text = $"{_course.KodeMk}  •  {_course.Sks} SKS  •  Kelas {_course.NamaKelas}"
             If isDone Then
                 _badgeStatus.BadgeStyle = BadgeVariant.Success
-                _badgeStatus.Text = "Selesai • Terkirim Anonim"
+                _badgeStatus.Text = "Selesai & Terkirim"
                 _lblDosen.Text = $"Dosen: {_course.NamaDosen}  •  Diselesaikan {DateTimeHelper.FormatWib(_course.WaktuSelesaiUtc, includeWibSuffix:=True)}"
             Else
                 _badgeStatus.BadgeStyle = BadgeVariant.Warning

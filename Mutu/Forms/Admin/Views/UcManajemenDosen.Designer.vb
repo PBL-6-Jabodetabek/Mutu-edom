@@ -29,6 +29,7 @@ Namespace Forms.Admin.Views
             txtSearch = New Mutu.Controls.RoundedTextBox()
             cboProdi = New ComboBox()
             cboStatus = New ComboBox()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             btnExport = New Mutu.Controls.RoundedButton()
             pnlTableCard = New Mutu.Controls.RoundedPanel()
             pnlTableHeader = New Panel()
@@ -119,6 +120,7 @@ Namespace Forms.Admin.Views
             pnlToolbarCard.BorderColor = Color.FromArgb(226, 232, 240)
             pnlToolbarCard.BorderWidth = 1.0F
             pnlToolbarCard.Controls.Add(btnExport)
+            pnlToolbarCard.Controls.Add(btnRefresh)
             pnlToolbarCard.Controls.Add(cboStatus)
             pnlToolbarCard.Controls.Add(cboProdi)
             pnlToolbarCard.Controls.Add(txtSearch)
@@ -136,7 +138,7 @@ Namespace Forms.Admin.Views
             txtSearch.Location = New Point(16, 15)
             txtSearch.Name = "txtSearch"
             txtSearch.PlaceholderText = "Cari nama dosen, NIP, atau NIDN..."
-            txtSearch.Size = New Size(504, 36)
+            txtSearch.Size = New Size(418, 36)
             '
             ' cboProdi
             '
@@ -145,9 +147,9 @@ Namespace Forms.Admin.Views
             cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
             cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(536, 18)
+            cboProdi.Location = New Point(446, 18)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(216, 28)
+            cboProdi.Size = New Size(204, 28)
             '
             ' cboStatus
             '
@@ -156,9 +158,25 @@ Namespace Forms.Admin.Views
             cboStatus.DropDownStyle = ComboBoxStyle.DropDownList
             cboStatus.Font = New Font("Segoe UI", 9.0!)
             cboStatus.ForeColor = Color.FromArgb(51, 65, 85)
-            cboStatus.Location = New Point(764, 18)
+            cboStatus.Location = New Point(660, 18)
             cboStatus.Name = "cboStatus"
-            cboStatus.Size = New Size(148, 28)
+            cboStatus.Size = New Size(146, 28)
+            '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 8
+            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(816, 15)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(98, 36)
+            btnRefresh.Text = "Muat Ulang"
             '
             ' btnExport
             '
@@ -283,6 +301,7 @@ Namespace Forms.Admin.Views
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
         Friend WithEvents cboProdi As ComboBox
         Friend WithEvents cboStatus As ComboBox
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnExport As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableCard As Mutu.Controls.RoundedPanel
         Friend WithEvents pnlTableHeader As Panel

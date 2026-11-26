@@ -32,6 +32,7 @@ Namespace Forms.Admin.Dialogs
             dgvIndikator = New Mutu.Controls.StyledDataGridView()
             pnlFooter = New Panel()
             lblStatusFooter = New Label()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             btnFuzzyChart = New Mutu.Controls.RoundedButton()
             btnExportCsv = New Mutu.Controls.RoundedButton()
             btnClose = New Mutu.Controls.RoundedButton()
@@ -170,6 +171,7 @@ Namespace Forms.Admin.Dialogs
             ' pnlFooter
             '
             pnlFooter.BackColor = Color.White
+            pnlFooter.Controls.Add(btnRefresh)
             pnlFooter.Controls.Add(btnFuzzyChart)
             pnlFooter.Controls.Add(btnExportCsv)
             pnlFooter.Controls.Add(btnClose)
@@ -190,7 +192,24 @@ Namespace Forms.Admin.Dialogs
             lblStatusFooter.Name = "lblStatusFooter"
             lblStatusFooter.Size = New Size(250, 15)
             lblStatusFooter.TabIndex = 0
-            lblStatusFooter.Text = "Sumber: vw_rekap_indikator_kelas (anonim)"
+            lblStatusFooter.Text = "Sumber: vw_rekap_indikator_kelas"
+            '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 8
+            btnRefresh.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(450, 13)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(100, 36)
+            btnRefresh.TabIndex = 1
+            btnRefresh.Text = "Muat Ulang"
             '
             ' btnFuzzyChart
             '
@@ -280,6 +299,7 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents dgvIndikator As Mutu.Controls.StyledDataGridView
         Friend WithEvents pnlFooter As Panel
         Friend WithEvents lblStatusFooter As Label
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnFuzzyChart As Mutu.Controls.RoundedButton
         Friend WithEvents btnExportCsv As Mutu.Controls.RoundedButton
         Friend WithEvents btnClose As Mutu.Controls.RoundedButton

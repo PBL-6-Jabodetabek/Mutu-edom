@@ -117,6 +117,34 @@ Namespace Forms.Admin.Dialogs
             card.PredicateText = AdminExportHelper.ResolvePredicate(avgScore)
         End Sub
 
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            Await RefreshDetailsAsync()
+        End Sub
+
+        Private Async Function RefreshDetailsAsync() As Task
+            If Not btnRefresh.Enabled Then Return
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadDetailsAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
+        End Function
+
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            If keyData = Keys.Escape Then
+                Close()
+                Return True
+            End If
+            If keyData = Keys.F5 Then
+                Dim ignore = RefreshDetailsAsync()
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
+
         Private Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
             Dim pedLikert As Decimal? = ResolvePillarLikert("Pedagogik")
             Dim proLikert As Decimal? = ResolvePillarLikert("Profesional")

@@ -52,6 +52,7 @@ Namespace Forms.Admin.Views
             lblMonitoringSub = New Label()
             txtSearch = New Mutu.Controls.RoundedTextBox()
             cboProdi = New ComboBox()
+            btnRefresh = New Mutu.Controls.RoundedButton()
             pnlMonitoringBody = New Panel()
             dgvMonitoring = New Mutu.Controls.StyledDataGridView()
             lblEmptyState = New Label()
@@ -398,6 +399,7 @@ Namespace Forms.Admin.Views
             ' pnlMonitoringHeader
             '
             pnlMonitoringHeader.BackColor = Color.FromArgb(248, 250, 252)
+            pnlMonitoringHeader.Controls.Add(btnRefresh)
             pnlMonitoringHeader.Controls.Add(cboProdi)
             pnlMonitoringHeader.Controls.Add(txtSearch)
             pnlMonitoringHeader.Controls.Add(lblMonitoringSub)
@@ -429,10 +431,10 @@ Namespace Forms.Admin.Views
             '
             txtSearch.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             txtSearch.BackColor = Color.Transparent
-            txtSearch.Location = New Point(562, 20)
+            txtSearch.Location = New Point(516, 20)
             txtSearch.Name = "txtSearch"
             txtSearch.PlaceholderText = "Cari dosen atau mata kuliah..."
-            txtSearch.Size = New Size(256, 34)
+            txtSearch.Size = New Size(220, 34)
             '
             ' cboProdi
             '
@@ -442,9 +444,25 @@ Namespace Forms.Admin.Views
             cboProdi.FlatStyle = FlatStyle.Standard
             cboProdi.Font = New Font("Segoe UI", 9.0!, FontStyle.Regular)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(830, 23)
+            cboProdi.Location = New Point(746, 23)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(200, 28)
+            cboProdi.Size = New Size(180, 28)
+            '
+            ' btnRefresh
+            '
+            btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
+            btnRefresh.BorderWidth = 1.0F
+            btnRefresh.CornerRadius = 8
+            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
+            btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
+            btnRefresh.Location = New Point(934, 20)
+            btnRefresh.Name = "btnRefresh"
+            btnRefresh.NormalColor = Color.White
+            btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
+            btnRefresh.Size = New Size(96, 34)
+            btnRefresh.Text = "Muat Ulang"
             '
             ' pnlMonitoringBody
             '
@@ -563,6 +581,7 @@ Namespace Forms.Admin.Views
         Friend WithEvents lblMonitoringSub As Label
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
         Friend WithEvents cboProdi As ComboBox
+        Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents pnlMonitoringBody As Panel
         Friend WithEvents dgvMonitoring As Mutu.Controls.StyledDataGridView
         Friend WithEvents lblEmptyState As Label

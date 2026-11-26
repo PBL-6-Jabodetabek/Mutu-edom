@@ -312,6 +312,17 @@ Namespace Forms.Admin.Views
             Await LoadDashboardDataAsync()
         End Sub
 
+        Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            btnRefresh.Enabled = False
+            btnRefresh.Text = "Memuat..."
+            Try
+                Await LoadDashboardDataAsync()
+            Finally
+                btnRefresh.Text = "Muat Ulang"
+                btnRefresh.Enabled = True
+            End Try
+        End Sub
+
         Private Sub dgvMonitoring_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvMonitoring.CellContentClick
             If e.RowIndex < 0 OrElse e.RowIndex >= _currentRows.Count Then Return
             If e.ColumnIndex <> dgvMonitoring.Columns("colAksi").Index Then Return

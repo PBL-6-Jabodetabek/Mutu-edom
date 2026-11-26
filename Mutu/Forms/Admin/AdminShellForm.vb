@@ -67,6 +67,14 @@ Namespace Forms.Admin
             End If
         End Sub
 
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            If keyData = Keys.F5 AndAlso _activeView IsNot Nothing Then
+                Dim ignore = _activeView.RefreshViewAsync()
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
+
         ''' <summary>
         ''' Berpindah ke modul sidebar tertentu dan menyinkronkan header serta data modul.
         ''' </summary>

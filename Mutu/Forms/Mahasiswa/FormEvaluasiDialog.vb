@@ -372,9 +372,9 @@ Namespace Forms.Mahasiswa
             End If
 
             Dim confirm = MessageBox.Show(
-                $"Kirim evaluasi untuk mata kuliah ""{_course.NamaMatkul}"" ({_course.NamaKelas}) secara anonim?{Environment.NewLine}{Environment.NewLine}" &
+                $"Kirim evaluasi untuk mata kuliah ""{_course.NamaMatkul}"" ({_course.NamaKelas})" &
                 "Setelah dikirim, jawaban tidak dapat diubah kembali.",
-                "Konfirmasi Pengiriman Anonim — Mutu EDOM",
+                "Konfirmasi Pengiriman — Mutu EDOM",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question)
 
@@ -397,7 +397,7 @@ Namespace Forms.Mahasiswa
                 _hasUnsavedChanges = False
 
                 MessageBox.Show(
-                    "Evaluasi berhasil dikirim secara anonim.",
+                    "Evaluasi berhasil dikirim.",
                     "Pengiriman Berhasil — Mutu EDOM",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information)
@@ -423,7 +423,7 @@ Namespace Forms.Mahasiswa
             btnCancel.Enabled = Not submitting
             btnBack.Enabled = Not submitting
             chkIntegrity.Enabled = Not submitting
-            btnSubmit.Text = If(submitting, "Mengirim Secara Anonim...", "Kirim Evaluasi Secara Anonim")
+            btnSubmit.Text = If(submitting, "Mengirim Edom...", "Kirim Edom")
         End Sub
 
         Private Sub btnBack_Click(sender As Object, e As EventArgs) Handles btnBack.Click
