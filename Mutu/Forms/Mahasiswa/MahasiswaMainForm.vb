@@ -81,11 +81,12 @@ Namespace Forms.Mahasiswa
             Dim p = _dashboard.Profile
 
             topNavbar.UserDisplayName = p.NamaLengkap
-            topNavbar.UserMetaText = $"{p.Nim} | {p.NamaKelasInduk}"
+            topNavbar.UserMetaText = $"{p.Nim} / {p.NamaKelasInduk}"
 
             If _dashboard.ActiveSemester IsNot Nothing Then
-                topNavbar.PeriodText = _dashboard.ActiveSemester.NamaSemester
-                lblDeadlineBadge.Text = $"{_dashboard.ActiveSemester.TanggalSelesai.ToString("dd MMM yyyy", IdCulture)} | 23:59 WIB"
+                Dim rawSem As String = _dashboard.ActiveSemester.NamaSemester.Trim()
+                topNavbar.PeriodText = If(rawSem.StartsWith("Semester", StringComparison.OrdinalIgnoreCase), rawSem, $"Semester {rawSem}")
+                lblDeadlineBadge.Text = $"23:59 WIB / {_dashboard.ActiveSemester.TanggalSelesai.ToString("dd MMM yyyy", IdCulture)}"
             Else
                 topNavbar.PeriodText = "Belum Ada Periode Aktif"
                 lblDeadlineBadge.Text = "Belum Ditetapkan"
@@ -97,23 +98,30 @@ Namespace Forms.Mahasiswa
                 lblBannerTitle.ForeColor = ThemeColors.EmeraldText
                 lblBannerBody.ForeColor = ThemeColors.EmeraldText
                 lblDeadlineCaption.ForeColor = ThemeColors.EmeraldText
-                lblDeadlineBadge.BackColor = Color.FromArgb(209, 250, 229)
+                lblDeadlineBadge.BackColor = Color.Transparent
                 lblDeadlineBadge.ForeColor = ThemeColors.EmeraldText
-                lblBannerTitle.Text = "Seluruh Kuesioner Evaluasi Semester Ini Selesai — Akses KHS Terbuka"
+                lblBannerTitle.Text = "Seluruh Kuesioner Evaluasi Semester Ini Selesai"
                 lblBannerBody.Text =
                     $"Terima kasih, {p.NamaLengkap}. Anda telah menyelesaikan seluruh {p.TotalWajibEdom} kuesioner EDOM pada semester ini. Status prasyarat pencetakan Kartu Hasil Studi (KHS) Anda telah terbuka."
             Else
-                pnlBanner.FillColor = Color.FromArgb(238, 242, 255)
-                pnlBanner.BorderColor = Color.FromArgb(199, 210, 254)
-                lblBannerTitle.ForeColor = Color.FromArgb(30, 27, 75)
-                lblBannerBody.ForeColor = ThemeColors.BrandHeroBorder
-                lblDeadlineCaption.ForeColor = ThemeColors.PrimaryIndigoHover
-                lblDeadlineBadge.BackColor = Color.FromArgb(224, 231, 255)
-                lblDeadlineBadge.ForeColor = ThemeColors.BrandHeroBorder
+                pnlBanner.FillColor = Color.FromArgb(245, 247, 255)
+                pnlBanner.BorderColor = Color.FromArgb(224, 231, 255)
+                lblBannerTitle.ForeColor = ThemeColors.TextHeading
+                lblBannerBody.ForeColor = ThemeColors.TextSecondary
+                lblDeadlineCaption.ForeColor = ThemeColors.TextMuted
+                lblDeadlineBadge.BackColor = Color.Transparent
+                lblDeadlineBadge.ForeColor = ThemeColors.TextHeading
                 lblBannerTitle.Text = "Kewajiban Pengisian Kuesioner Evaluasi Dosen"
                 lblBannerBody.Text =
-                    "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS)."
+                    "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Marksheet. Identitas Anda 100% anonim dan tidak dapat dilacak oleh dosen pengampu."
             End If
+            AlignBannerDeadline()
+        End Sub
+
+        Private Sub AlignBannerDeadline()
+            lblDeadlineCaption.Left = pnlBanner.ClientSize.Width - lblDeadlineCaption.Width - 22
+            lblDeadlineBadge.Left = pnlBanner.ClientSize.Width - lblDeadlineBadge.Width - 22
+            lblBannerBody.Width = Math.Max(260, Math.Min(lblDeadlineCaption.Left, lblDeadlineBadge.Left) - lblBannerBody.Left - 24)
         End Sub
 
         Private Sub BindSummaryCards()
@@ -133,22 +141,23 @@ Namespace Forms.Mahasiswa
             lblPendingUnit.Left = lblPendingValue.Right + 8
 
             If p.TotalWajibEdom = 0 Then
-                badgeKhsStatus.BadgeStyle = BadgeVariant.Neutral
-                badgeKhsStatus.Text = "Belum Ada Kelas"
+                lblKhsStatusText.Text = "Belum Ada Kelas"
+                lblKhsStatusText.ForeColor = ThemeColors.TextMuted
                 lblPendingValue.ForeColor = ThemeColors.TextSecondary
                 lblPendingSub.Text = "Belum ada mata kuliah wajib EDOM terdaftar untuk akun Anda."
             ElseIf p.TotalBelumDiisi > 0 Then
-                badgeKhsStatus.BadgeStyle = BadgeVariant.Warning
-                badgeKhsStatus.Text = "Perlu Tindakan"
+                lblKhsStatusText.Text = "Perlu Tindakan"
+                lblKhsStatusText.ForeColor = ThemeColors.AmberDark
                 lblPendingValue.ForeColor = ThemeColors.AmberDark
                 lblPendingSub.Text = "Selesaikan kuesioner untuk membuka pratinjau nilai KHS."
             Else
-                badgeKhsStatus.BadgeStyle = BadgeVariant.Success
-                badgeKhsStatus.Text = "KHS Terbuka"
+                lblKhsStatusText.Text = "KHS Terbuka"
+                lblKhsStatusText.ForeColor = ThemeColors.EmeraldText
                 lblPendingValue.ForeColor = ThemeColors.EmeraldText
                 lblPendingSub.Text = "Seluruh kuesioner wajib telah selesai diisi."
             End If
-            badgeKhsStatus.Left = pnlCardPending.ClientSize.Width - badgeKhsStatus.Width - 20
+            lblProgPercent.Left = pnlCardProgress.ClientSize.Width - lblProgPercent.Width - 20
+            lblKhsStatusText.Left = pnlCardPending.ClientSize.Width - lblKhsStatusText.Width - 20
         End Sub
 
         Private Sub BindFilterCounts()
@@ -223,11 +232,15 @@ Namespace Forms.Mahasiswa
                 btn.NormalColor = ThemeColors.SurfaceWhite
                 btn.HoverColor = ThemeColors.SurfaceWhite
                 btn.PressedColor = ThemeColors.SurfaceWhite
+                btn.BorderColor = ThemeColors.BorderLight
+                btn.BorderWidth = 1.0F
                 btn.ForeColor = ThemeColors.TextHeading
             Else
-                btn.NormalColor = ThemeColors.SubtleBackground
-                btn.HoverColor = ThemeColors.BorderLight
+                btn.NormalColor = Color.FromArgb(248, 250, 252)
+                btn.HoverColor = Color.FromArgb(241, 245, 249)
                 btn.PressedColor = ThemeColors.SurfaceWhite
+                btn.BorderColor = Color.Transparent
+                btn.BorderWidth = 0.0F
                 btn.ForeColor = ThemeColors.TextSecondary
             End If
         End Sub
@@ -296,8 +309,23 @@ Namespace Forms.Mahasiswa
             Next
 
             lblProgPercent.Left = pnlCardProgress.ClientSize.Width - lblProgPercent.Width - 20
-            badgeKhsStatus.Left = pnlCardPending.ClientSize.Width - badgeKhsStatus.Width - 20
-            badgeAnonStatus.Left = pnlCardAnon.ClientSize.Width - badgeAnonStatus.Width - 20
+            lblKhsStatusText.Left = pnlCardPending.ClientSize.Width - lblKhsStatusText.Width - 20
+            AlignBannerDeadline()
+
+            btnRefresh.Left = pnlCourseHeader.ClientSize.Width - btnRefresh.Width - 20
+            pnlFilterHost.Left = btnRefresh.Left - pnlFilterHost.Width - 10
+        End Sub
+
+        Private Sub pnlCourseHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlCourseHeader.Paint
+            Using p As New Pen(Color.FromArgb(241, 245, 249), 1.0F)
+                e.Graphics.DrawLine(p, 0, pnlCourseHeader.Height - 1, pnlCourseHeader.Width, pnlCourseHeader.Height - 1)
+            End Using
+        End Sub
+
+        Private Sub pnlFilterHost_Paint(sender As Object, e As PaintEventArgs) Handles pnlFilterHost.Paint
+            Using p As New Pen(ThemeColors.BorderLight, 1.0F)
+                e.Graphics.DrawRectangle(p, 0, 0, pnlFilterHost.Width - 1, pnlFilterHost.Height - 1)
+            End Using
         End Sub
 
         Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click

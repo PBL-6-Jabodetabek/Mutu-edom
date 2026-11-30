@@ -93,17 +93,17 @@ Namespace Forms.Mahasiswa
             '
             ' btnBack
             '
-            btnBack.BorderColor = Color.FromArgb(203, 213, 225)
-            btnBack.BorderWidth = 1.0F
-            btnBack.CornerRadius = 8
+            btnBack.BorderColor = Color.Transparent
+            btnBack.BorderWidth = 0.0F
+            btnBack.CornerRadius = 6
             btnBack.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
-            btnBack.ForeColor = Color.FromArgb(51, 65, 85)
+            btnBack.ForeColor = Color.FromArgb(54, 60, 177)
             btnBack.HoverColor = Color.FromArgb(241, 245, 249)
-            btnBack.Location = New Point(24, 14)
+            btnBack.Location = New Point(24, 15)
             btnBack.Name = "btnBack"
             btnBack.NormalColor = Color.White
             btnBack.PressedColor = Color.FromArgb(226, 232, 240)
-            btnBack.Size = New Size(96, 34)
+            btnBack.Size = New Size(94, 32)
             btnBack.TabIndex = 0
             btnBack.Text = "← Kembali"
             '
@@ -111,12 +111,12 @@ Namespace Forms.Mahasiswa
             '
             lblCourseBadge.AutoSize = False
             lblCourseBadge.BackColor = Color.FromArgb(238, 242, 255)
-            lblCourseBadge.BorderStyle = BorderStyle.FixedSingle
+            lblCourseBadge.BorderStyle = BorderStyle.None
             lblCourseBadge.Font = New Font("Consolas", 8.5!, FontStyle.Bold)
             lblCourseBadge.ForeColor = Color.FromArgb(54, 60, 177)
-            lblCourseBadge.Location = New Point(134, 12)
+            lblCourseBadge.Location = New Point(130, 12)
             lblCourseBadge.Name = "lblCourseBadge"
-            lblCourseBadge.Size = New Size(66, 22)
+            lblCourseBadge.Size = New Size(64, 22)
             lblCourseBadge.Text = "MK"
             lblCourseBadge.TextAlign = ContentAlignment.MiddleCenter
             lblCourseBadge.UseMnemonic = False
@@ -290,28 +290,28 @@ Namespace Forms.Mahasiswa
             '
             ' pnlAnonBanner
             '
-            pnlAnonBanner.BorderColor = Color.FromArgb(199, 210, 254)
+            pnlAnonBanner.BorderColor = Color.FromArgb(224, 231, 255)
             pnlAnonBanner.BorderWidth = 1.0F
             pnlAnonBanner.Controls.Add(lblScaleNote)
             pnlAnonBanner.Controls.Add(lblAnonDesc)
             pnlAnonBanner.Controls.Add(badgeAnon)
             pnlAnonBanner.Controls.Add(lblAnonTitle)
-            pnlAnonBanner.CornerRadius = 12
+            pnlAnonBanner.CornerRadius = 10
             pnlAnonBanner.Dock = DockStyle.Top
-            pnlAnonBanner.FillColor = Color.FromArgb(238, 242, 255)
+            pnlAnonBanner.FillColor = Color.FromArgb(245, 247, 255)
             pnlAnonBanner.Location = New Point(0, 0)
             pnlAnonBanner.Name = "pnlAnonBanner"
-            pnlAnonBanner.Size = New Size(960, 96)
+            pnlAnonBanner.Size = New Size(960, 84)
             '
             ' lblAnonTitle
             '
             lblAnonTitle.AutoSize = True
             lblAnonTitle.BackColor = Color.Transparent
-            lblAnonTitle.Font = New Font("Segoe UI", 10.0!, FontStyle.Bold)
-            lblAnonTitle.ForeColor = Color.FromArgb(30, 27, 75)
-            lblAnonTitle.Location = New Point(20, 15)
+            lblAnonTitle.Font = New Font("Segoe UI", 9.75!, FontStyle.Bold)
+            lblAnonTitle.ForeColor = Color.FromArgb(15, 23, 42)
+            lblAnonTitle.Location = New Point(20, 14)
             lblAnonTitle.Name = "lblAnonTitle"
-            lblAnonTitle.Text = "Jaminan Kerahasiaan 100% (Decoupled Anonymity)"
+            lblAnonTitle.Text = "Jaminan Kerahasiaan 100% Anonim"
             lblAnonTitle.UseMnemonic = False
             '
             ' badgeAnon
@@ -322,31 +322,32 @@ Namespace Forms.Mahasiswa
             badgeAnon.Name = "badgeAnon"
             badgeAnon.Padding = New Padding(8, 3, 8, 3)
             badgeAnon.Text = "Tanpa Identitas NIM"
+            badgeAnon.Visible = False
             '
             ' lblAnonDesc
             '
             lblAnonDesc.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
             lblAnonDesc.BackColor = Color.Transparent
-            lblAnonDesc.Font = New Font("Segoe UI", 8.75!)
-            lblAnonDesc.ForeColor = Color.FromArgb(49, 46, 129)
-            lblAnonDesc.Location = New Point(20, 40)
+            lblAnonDesc.Font = New Font("Segoe UI", 8.5!)
+            lblAnonDesc.ForeColor = Color.FromArgb(71, 85, 105)
+            lblAnonDesc.Location = New Point(20, 38)
             lblAnonDesc.Name = "lblAnonDesc"
-            lblAnonDesc.Size = New Size(730, 40)
-            lblAnonDesc.Text = "Berikan evaluasi Anda secara jujur, independen, dan objektif. Data kuesioner tidak menyimpan relasi ke NIM atau nama mahasiswa pada tabel jawaban database."
+            lblAnonDesc.Size = New Size(730, 36)
+            lblAnonDesc.Text = "Berikan evaluasi Anda secara jujur, independen, dan objektif. Identitas mahasiswa tidak pernah dicatat atau dihubungkan dengan jawaban evaluasi dosen."
             lblAnonDesc.UseMnemonic = False
             '
             ' lblScaleNote
             '
             lblScaleNote.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            lblScaleNote.BackColor = Color.White
-            lblScaleNote.BorderStyle = BorderStyle.FixedSingle
+            lblScaleNote.BackColor = Color.Transparent
+            lblScaleNote.BorderStyle = BorderStyle.None
             lblScaleNote.Font = New Font("Consolas", 8.5!, FontStyle.Bold)
             lblScaleNote.ForeColor = Color.FromArgb(54, 60, 177)
-            lblScaleNote.Location = New Point(768, 22)
+            lblScaleNote.Location = New Point(768, 18)
             lblScaleNote.Name = "lblScaleNote"
-            lblScaleNote.Size = New Size(172, 48)
+            lblScaleNote.Size = New Size(172, 46)
             lblScaleNote.Text = "Skala Penilaian:" & vbCrLf & "1 (SK) s.d. 5 (SB)"
-            lblScaleNote.TextAlign = ContentAlignment.MiddleCenter
+            lblScaleNote.TextAlign = ContentAlignment.MiddleRight
             lblScaleNote.UseMnemonic = False
             '
             ' pnlScaleLegend
@@ -416,24 +417,24 @@ Namespace Forms.Mahasiswa
             pnlSubmitCard.Controls.Add(pnlSubmitActions)
             pnlSubmitCard.Controls.Add(lblValidationAlert)
             pnlSubmitCard.Controls.Add(chkIntegrity)
-            pnlSubmitCard.CornerRadius = 12
+            pnlSubmitCard.CornerRadius = 10
             pnlSubmitCard.Dock = DockStyle.Top
             pnlSubmitCard.FillColor = Color.White
             pnlSubmitCard.Location = New Point(0, 292)
             pnlSubmitCard.Name = "pnlSubmitCard"
-            pnlSubmitCard.Padding = New Padding(20, 18, 20, 18)
-            pnlSubmitCard.Size = New Size(960, 176)
+            pnlSubmitCard.Padding = New Padding(20, 16, 20, 16)
+            pnlSubmitCard.Size = New Size(960, 152)
             '
             ' chkIntegrity
             '
             chkIntegrity.Dock = DockStyle.Top
-            chkIntegrity.Font = New Font("Segoe UI", 9.0!, FontStyle.Regular)
+            chkIntegrity.Font = New Font("Segoe UI", 8.75!, FontStyle.Regular)
             chkIntegrity.ForeColor = Color.FromArgb(51, 65, 85)
-            chkIntegrity.Location = New Point(20, 18)
+            chkIntegrity.Location = New Point(20, 16)
             chkIntegrity.Name = "chkIntegrity"
-            chkIntegrity.Size = New Size(920, 44)
+            chkIntegrity.Size = New Size(920, 40)
             chkIntegrity.TabIndex = 0
-            chkIntegrity.Text = "Saya menyatakan telah mengisi instrumen evaluasi dosen ini dengan jujur, objektif, dan penuh tanggung jawab demi peningkatan mutu perkuliahan."
+            chkIntegrity.Text = "Saya menyatakan telah mengisi instrumen evaluasi dosen ini dengan jujur, objektif, dan penuh tanggung jawab demi peningkatan mutu perkuliahan Politeknik Negeri Jakarta."
             chkIntegrity.UseVisualStyleBackColor = True
             '
             ' lblValidationAlert
@@ -441,12 +442,12 @@ Namespace Forms.Mahasiswa
             lblValidationAlert.BackColor = Color.FromArgb(254, 242, 242)
             lblValidationAlert.BorderStyle = BorderStyle.FixedSingle
             lblValidationAlert.Dock = DockStyle.Top
-            lblValidationAlert.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
+            lblValidationAlert.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
             lblValidationAlert.ForeColor = Color.FromArgb(190, 18, 60)
-            lblValidationAlert.Location = New Point(20, 62)
+            lblValidationAlert.Location = New Point(20, 56)
             lblValidationAlert.Name = "lblValidationAlert"
             lblValidationAlert.Padding = New Padding(12, 0, 12, 0)
-            lblValidationAlert.Size = New Size(920, 34)
+            lblValidationAlert.Size = New Size(920, 32)
             lblValidationAlert.Text = "Lengkapi seluruh butir pertanyaan terlebih dahulu."
             lblValidationAlert.TextAlign = ContentAlignment.MiddleLeft
             lblValidationAlert.UseMnemonic = False
@@ -459,57 +460,57 @@ Namespace Forms.Mahasiswa
             pnlSubmitActions.Controls.Add(btnCancel)
             pnlSubmitActions.Controls.Add(btnSaveDraft)
             pnlSubmitActions.Dock = DockStyle.Bottom
-            pnlSubmitActions.Location = New Point(20, 108)
+            pnlSubmitActions.Location = New Point(20, 90)
             pnlSubmitActions.Name = "pnlSubmitActions"
-            pnlSubmitActions.Size = New Size(920, 50)
+            pnlSubmitActions.Size = New Size(920, 46)
             '
             ' btnSaveDraft
             '
             btnSaveDraft.BorderColor = Color.FromArgb(203, 213, 225)
             btnSaveDraft.BorderWidth = 1.0F
-            btnSaveDraft.CornerRadius = 8
-            btnSaveDraft.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            btnSaveDraft.ForeColor = Color.FromArgb(51, 65, 85)
+            btnSaveDraft.CornerRadius = 6
+            btnSaveDraft.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnSaveDraft.ForeColor = Color.FromArgb(71, 85, 105)
             btnSaveDraft.HoverColor = Color.FromArgb(241, 245, 249)
-            btnSaveDraft.Location = New Point(0, 8)
+            btnSaveDraft.Location = New Point(0, 6)
             btnSaveDraft.Name = "btnSaveDraft"
             btnSaveDraft.NormalColor = Color.White
             btnSaveDraft.PressedColor = Color.FromArgb(226, 232, 240)
-            btnSaveDraft.Size = New Size(192, 38)
+            btnSaveDraft.Size = New Size(134, 36)
             btnSaveDraft.TabIndex = 1
-            btnSaveDraft.Text = "Simpan Draf Sementara"
+            btnSaveDraft.Text = "Simpan Draf"
             '
             ' btnCancel
             '
             btnCancel.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            btnCancel.BorderColor = Color.FromArgb(203, 213, 225)
-            btnCancel.BorderWidth = 1.0F
-            btnCancel.CornerRadius = 8
-            btnCancel.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
+            btnCancel.BorderColor = Color.Transparent
+            btnCancel.BorderWidth = 0.0F
+            btnCancel.CornerRadius = 6
+            btnCancel.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
             btnCancel.ForeColor = Color.FromArgb(71, 85, 105)
             btnCancel.HoverColor = Color.FromArgb(241, 245, 249)
-            btnCancel.Location = New Point(552, 8)
+            btnCancel.Location = New Point(642, 6)
             btnCancel.Name = "btnCancel"
             btnCancel.NormalColor = Color.White
             btnCancel.PressedColor = Color.FromArgb(226, 232, 240)
-            btnCancel.Size = New Size(96, 38)
+            btnCancel.Size = New Size(78, 36)
             btnCancel.TabIndex = 2
             btnCancel.Text = "Batal"
             '
             ' btnSubmit
             '
             btnSubmit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            btnSubmit.CornerRadius = 8
-            btnSubmit.Font = New Font("Segoe UI", 9.25!, FontStyle.Bold)
+            btnSubmit.CornerRadius = 6
+            btnSubmit.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
             btnSubmit.ForeColor = Color.White
             btnSubmit.HoverColor = Color.FromArgb(67, 56, 202)
-            btnSubmit.Location = New Point(660, 8)
+            btnSubmit.Location = New Point(730, 6)
             btnSubmit.Name = "btnSubmit"
             btnSubmit.NormalColor = Color.FromArgb(54, 60, 177)
             btnSubmit.PressedColor = Color.FromArgb(49, 46, 129)
-            btnSubmit.Size = New Size(260, 38)
+            btnSubmit.Size = New Size(190, 36)
             btnSubmit.TabIndex = 3
-            btnSubmit.Text = "Kirim Edom"
+            btnSubmit.Text = "Kirim Penilaian Edom"
             '
             ' FormEvaluasiDialog
             '
@@ -522,7 +523,7 @@ Namespace Forms.Mahasiswa
             MinimumSize = New Size(860, 620)
             Name = "FormEvaluasiDialog"
             StartPosition = FormStartPosition.CenterParent
-            Text = "Formulir Evaluasi Dosen (27 Butir) — Mutu EDOM"
+            Text = "Formulir Evaluasi Dosen (27 Butir) - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeaderTop.ResumeLayout(False)
             pnlHeaderTop.PerformLayout()

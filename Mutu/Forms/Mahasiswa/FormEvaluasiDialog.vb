@@ -28,7 +28,7 @@ Namespace Forms.Mahasiswa
         Private _questions As New List(Of EvaluationQuestion)()
         Private ReadOnly _questionRows As New List(Of LikertQuestionRow)()
         Private ReadOnly _sectionPanels As New Dictionary(Of String, RoundedPanel)(StringComparer.OrdinalIgnoreCase)
-        Private ReadOnly _sectionBadges As New Dictionary(Of String, BadgeLabel)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _sectionProgressLabels As New Dictionary(Of String, Label)(StringComparer.OrdinalIgnoreCase)
         Private ReadOnly _categorySpecs As New List(Of CategorySpec)()
         Private ReadOnly _outerScrollWrapper As New Panel With {
             .Dock = DockStyle.Top,
@@ -120,7 +120,7 @@ Namespace Forms.Mahasiswa
                 pnlSectionsHost.Controls.Clear()
                 _questionRows.Clear()
                 _sectionPanels.Clear()
-                _sectionBadges.Clear()
+                _sectionProgressLabels.Clear()
 
                 Dim containerW As Integer = Math.Max(640, pnlFormContainer.Width)
 
@@ -129,7 +129,7 @@ Namespace Forms.Mahasiswa
                     If items.Count = 0 Then Continue For
 
                     Dim sectionCard As New RoundedPanel With {
-                        .CornerRadius = 12,
+                        .CornerRadius = 10,
                         .BorderColor = ThemeColors.BorderLight,
                         .BorderWidth = 1.0F,
                         .FillColor = ThemeColors.SurfaceWhite,
@@ -138,46 +138,53 @@ Namespace Forms.Mahasiswa
                         .Width = containerW,
                         .MinimumSize = New Size(containerW, 0),
                         .MaximumSize = New Size(containerW, 0),
-                        .Margin = New Padding(0, 0, 0, 16),
+                        .Margin = New Padding(0, 0, 0, 14),
                         .Padding = New Padding(1)
                     }
 
                     Dim headerPanel As New Panel With {
                         .Dock = DockStyle.Top,
-                        .Height = 62,
-                        .BackColor = ThemeColors.PageBackground,
-                        .Padding = New Padding(20, 12, 20, 10)
+                        .Height = 64,
+                        .BackColor = ThemeColors.SurfaceWhite,
+                        .Padding = New Padding(20, 14, 20, 10)
                     }
+                    AddHandler headerPanel.Paint,
+                        Sub(s, ev)
+                            Using pen As New Pen(Color.FromArgb(241, 245, 249), 1.0F)
+                                ev.Graphics.DrawLine(pen, 20, headerPanel.Height - 1, headerPanel.Width - 20, headerPanel.Height - 1)
+                            End Using
+                        End Sub
 
                     Dim lblSecTitle As New Label With {
                         .AutoSize = True,
-                        .Font = New Font("Segoe UI", 10.5!, FontStyle.Bold),
+                        .Font = New Font("Segoe UI", 10.25!, FontStyle.Bold),
                         .ForeColor = ThemeColors.TextHeading,
-                        .Location = New Point(20, 11),
+                        .Location = New Point(20, 14),
                         .Text = spec.Title,
                         .UseMnemonic = False
                     }
                     Dim lblSecSub As New Label With {
                         .AutoSize = True,
                         .Font = New Font("Segoe UI", 8.25!),
-                        .ForeColor = ThemeColors.TextSecondary,
-                        .Location = New Point(20, 35),
+                        .ForeColor = ThemeColors.TextMuted,
+                        .Location = New Point(20, 36),
                         .Text = spec.Description,
                         .UseMnemonic = False
                     }
-                    Dim secBadge As New BadgeLabel With {
-                        .BadgeStyle = BadgeVariant.Neutral,
-                        .Font = New Font("Segoe UI", 8.0!, FontStyle.Bold),
-                        .Padding = New Padding(8, 3, 8, 3),
-                        .Text = $"0/{items.Count} Terisi"
+                    Dim lblSecProgress As New Label With {
+                        .AutoSize = True,
+                        .Font = New Font("Consolas", 8.5!, FontStyle.Bold),
+                        .ForeColor = ThemeColors.TextMuted,
+                        .Text = $"0/{items.Count}",
+                        .UseMnemonic = False
                     }
-                    secBadge.Location = New Point(sectionCard.Width - secBadge.Width - 22, 18)
+                    lblSecProgress.Location = New Point(sectionCard.Width - lblSecProgress.Width - 22, 22)
 
                     AddHandler headerPanel.Resize, Sub(s, ev)
-                                                       secBadge.Left = headerPanel.ClientSize.Width - secBadge.Width - 20
+                                                       lblSecProgress.Left = headerPanel.ClientSize.Width - lblSecProgress.Width - 20
                                                    End Sub
 
-                    headerPanel.Controls.AddRange({lblSecTitle, lblSecSub, secBadge})
+                    headerPanel.Controls.AddRange({lblSecTitle, lblSecSub, lblSecProgress})
 
                     Dim itemsHost As New FlowLayoutPanel With {
                         .Dock = DockStyle.Top,
@@ -186,19 +193,21 @@ Namespace Forms.Mahasiswa
                         .AutoSize = True,
                         .AutoSizeMode = AutoSizeMode.GrowAndShrink,
                         .BackColor = ThemeColors.SurfaceWhite,
-                        .Padding = New Padding(16, 14, 16, 14),
+                        .Padding = New Padding(0, 2, 0, 6),
                         .Tag = "ItemsHost"
                     }
 
-                    Dim rowWidth As Integer = Math.Max(580, containerW - 34)
-                    For Each q In items
+                    Dim rowWidth As Integer = Math.Max(580, containerW - 2)
+                    For idx As Integer = 0 To items.Count - 1
+                        Dim q = items(idx)
                         Dim row As New LikertQuestionRow With {
                             .QuestionId = q.IdPertanyaan,
                             .QuestionNumber = q.NomorButir,
                             .PillarName = q.KategoriKompetensi,
                             .QuestionText = q.TeksPertanyaan,
+                            .ShowBottomDivider = (idx < items.Count - 1),
                             .Width = rowWidth,
-                            .Margin = New Padding(0, 0, 0, 10)
+                            .Margin = New Padding(0)
                         }
 
                         If draft IsNot Nothing AndAlso draft.Answers IsNot Nothing AndAlso draft.Answers.ContainsKey(q.IdPertanyaan) Then
@@ -217,7 +226,7 @@ Namespace Forms.Mahasiswa
                     sectionCard.Controls.Add(headerPanel)
 
                     _sectionPanels(spec.Key) = sectionCard
-                    _sectionBadges(spec.Key) = secBadge
+                    _sectionProgressLabels(spec.Key) = lblSecProgress
                     pnlSectionsHost.Controls.Add(sectionCard)
                 Next
             Finally
@@ -272,20 +281,20 @@ Namespace Forms.Mahasiswa
                     spec.JumpButton.ForeColor = ThemeColors.TextBody
                 End If
 
-                Dim secBadge As BadgeLabel = Nothing
-                If _sectionBadges.TryGetValue(spec.Key, secBadge) Then
+                Dim lblProg As Label = Nothing
+                If _sectionProgressLabels.TryGetValue(spec.Key, lblProg) Then
                     If catTotal > 0 AndAlso catDone = catTotal Then
-                        secBadge.BadgeStyle = BadgeVariant.Success
-                        secBadge.Text = $"{catTotal} Butir Lengkap"
+                        lblProg.ForeColor = ThemeColors.EmeraldText
+                        lblProg.Text = $"✓ {catDone}/{catTotal} Lengkap"
                     ElseIf catDone > 0 Then
-                        secBadge.BadgeStyle = BadgeVariant.Warning
-                        secBadge.Text = $"{catDone}/{catTotal} Terisi"
+                        lblProg.ForeColor = ThemeColors.PrimarySidebarIndigo
+                        lblProg.Text = $"{catDone}/{catTotal} Terisi"
                     Else
-                        secBadge.BadgeStyle = BadgeVariant.Neutral
-                        secBadge.Text = $"0/{catTotal} Terisi"
+                        lblProg.ForeColor = ThemeColors.TextMuted
+                        lblProg.Text = $"0/{catTotal}"
                     End If
-                    If secBadge.Parent IsNot Nothing Then
-                        secBadge.Left = secBadge.Parent.ClientSize.Width - secBadge.Width - 20
+                    If lblProg.Parent IsNot Nothing Then
+                        lblProg.Left = lblProg.Parent.ClientSize.Width - lblProg.Width - 20
                     End If
                 End If
             Next
@@ -423,7 +432,7 @@ Namespace Forms.Mahasiswa
             btnCancel.Enabled = Not submitting
             btnBack.Enabled = Not submitting
             chkIntegrity.Enabled = Not submitting
-            btnSubmit.Text = If(submitting, "Mengirim Edom...", "Kirim Edom")
+            btnSubmit.Text = If(submitting, "Mengirim Penilaian...", "Kirim Penilaian Edom")
         End Sub
 
         Private Sub btnBack_Click(sender As Object, e As EventArgs) Handles btnBack.Click
@@ -484,10 +493,19 @@ Namespace Forms.Mahasiswa
                 secPanel.Width = targetW
             Next
 
-            Dim rowW As Integer = Math.Max(580, targetW - 34)
+            Dim rowW As Integer = Math.Max(580, targetW - 2)
             For Each r In _questionRows
                 r.Width = rowW
             Next
+
+            btnSubmit.Left = pnlSubmitActions.ClientSize.Width - btnSubmit.Width
+            btnCancel.Left = btnSubmit.Left - btnCancel.Width - 10
+        End Sub
+
+        Private Sub pnlHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlHeader.Paint
+            Using p As New Pen(ThemeColors.BorderLight, 1.0F)
+                e.Graphics.DrawLine(p, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1)
+            End Using
         End Sub
 
     End Class

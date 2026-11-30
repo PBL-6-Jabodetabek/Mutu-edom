@@ -37,6 +37,7 @@ Namespace Forms.Mahasiswa
             pnlCardPending = New Mutu.Controls.RoundedPanel()
             lblPendingTitle = New Label()
             badgeKhsStatus = New Mutu.Controls.BadgeLabel()
+            lblKhsStatusText = New Label()
             lblPendingValue = New Label()
             lblPendingUnit = New Label()
             lblPendingSub = New Label()
@@ -84,6 +85,7 @@ Namespace Forms.Mahasiswa
             topNavbar.PortalSubtitle = "Sistem Evaluasi Dosen Oleh Mahasiswa"
             topNavbar.Size = New Size(1240, 64)
             topNavbar.TabIndex = 0
+            topNavbar.UseIndigoTheme = True
             topNavbar.UserDisplayName = "Mahasiswa"
             topNavbar.UserMetaText = "-"
             '
@@ -114,26 +116,26 @@ Namespace Forms.Mahasiswa
             '
             ' pnlBanner
             '
-            pnlBanner.BorderColor = Color.FromArgb(199, 210, 254)
+            pnlBanner.BorderColor = Color.FromArgb(224, 231, 255)
             pnlBanner.BorderWidth = 1.0F
             pnlBanner.Controls.Add(lblDeadlineBadge)
             pnlBanner.Controls.Add(lblDeadlineCaption)
             pnlBanner.Controls.Add(lblBannerBody)
             pnlBanner.Controls.Add(lblBannerTitle)
-            pnlBanner.CornerRadius = 12
+            pnlBanner.CornerRadius = 10
             pnlBanner.Dock = DockStyle.Top
-            pnlBanner.FillColor = Color.FromArgb(238, 242, 255)
+            pnlBanner.FillColor = Color.FromArgb(245, 247, 255)
             pnlBanner.Location = New Point(0, 0)
             pnlBanner.Name = "pnlBanner"
-            pnlBanner.Padding = New Padding(22, 18, 22, 18)
-            pnlBanner.Size = New Size(1120, 96)
+            pnlBanner.Padding = New Padding(22, 16, 22, 16)
+            pnlBanner.Size = New Size(1120, 88)
             '
             ' lblBannerTitle
             '
             lblBannerTitle.AutoSize = True
             lblBannerTitle.BackColor = Color.Transparent
-            lblBannerTitle.Font = New Font("Segoe UI", 10.5!, FontStyle.Bold)
-            lblBannerTitle.ForeColor = Color.FromArgb(30, 27, 75)
+            lblBannerTitle.Font = New Font("Segoe UI", 10.0!, FontStyle.Bold)
+            lblBannerTitle.ForeColor = Color.FromArgb(15, 23, 42)
             lblBannerTitle.Location = New Point(22, 16)
             lblBannerTitle.Name = "lblBannerTitle"
             lblBannerTitle.Text = "Kewajiban Pengisian Kuesioner Evaluasi Dosen"
@@ -143,12 +145,12 @@ Namespace Forms.Mahasiswa
             '
             lblBannerBody.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
             lblBannerBody.BackColor = Color.Transparent
-            lblBannerBody.Font = New Font("Segoe UI", 8.75!)
-            lblBannerBody.ForeColor = Color.FromArgb(49, 46, 129)
-            lblBannerBody.Location = New Point(22, 41)
+            lblBannerBody.Font = New Font("Segoe UI", 8.5!)
+            lblBannerBody.ForeColor = Color.FromArgb(71, 85, 105)
+            lblBannerBody.Location = New Point(22, 39)
             lblBannerBody.Name = "lblBannerBody"
-            lblBannerBody.Size = New Size(820, 38)
-            lblBannerBody.Text = "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Kartu Hasil Studi (KHS)."
+            lblBannerBody.Size = New Size(820, 36)
+            lblBannerBody.Text = "Pengisian kuesioner EDOM bersifat wajib bagi seluruh mahasiswa aktif sebagai syarat pencetakan Marksheet. Identitas Anda 100% anonim dan tidak dapat dilacak oleh dosen pengampu."
             lblBannerBody.UseMnemonic = False
             '
             ' lblDeadlineCaption
@@ -156,9 +158,9 @@ Namespace Forms.Mahasiswa
             lblDeadlineCaption.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             lblDeadlineCaption.AutoSize = True
             lblDeadlineCaption.BackColor = Color.Transparent
-            lblDeadlineCaption.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
-            lblDeadlineCaption.ForeColor = Color.FromArgb(67, 56, 202)
-            lblDeadlineCaption.Location = New Point(956, 20)
+            lblDeadlineCaption.Font = New Font("Segoe UI", 8.0!, FontStyle.Regular)
+            lblDeadlineCaption.ForeColor = Color.FromArgb(100, 116, 139)
+            lblDeadlineCaption.Location = New Point(966, 23)
             lblDeadlineCaption.Name = "lblDeadlineCaption"
             lblDeadlineCaption.Text = "Batas Waktu Pengisian:"
             lblDeadlineCaption.UseMnemonic = False
@@ -166,34 +168,31 @@ Namespace Forms.Mahasiswa
             ' lblDeadlineBadge
             '
             lblDeadlineBadge.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            lblDeadlineBadge.AutoSize = False
-            lblDeadlineBadge.BackColor = Color.FromArgb(224, 231, 255)
-            lblDeadlineBadge.BorderStyle = BorderStyle.FixedSingle
+            lblDeadlineBadge.AutoSize = True
+            lblDeadlineBadge.BackColor = Color.Transparent
+            lblDeadlineBadge.BorderStyle = BorderStyle.None
             lblDeadlineBadge.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
-            lblDeadlineBadge.ForeColor = Color.FromArgb(49, 46, 129)
-            lblDeadlineBadge.Location = New Point(912, 42)
+            lblDeadlineBadge.ForeColor = Color.FromArgb(15, 23, 42)
+            lblDeadlineBadge.Location = New Point(918, 42)
             lblDeadlineBadge.Name = "lblDeadlineBadge"
-            lblDeadlineBadge.Size = New Size(186, 30)
-            lblDeadlineBadge.Text = "- | 23:59 WIB"
-            lblDeadlineBadge.TextAlign = ContentAlignment.MiddleCenter
+            lblDeadlineBadge.Text = "23:59 WIB / -"
+            lblDeadlineBadge.TextAlign = ContentAlignment.MiddleRight
             lblDeadlineBadge.UseMnemonic = False
             '
             ' tblSummaryRow
             '
-            tblSummaryRow.ColumnCount = 3
-            tblSummaryRow.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333!))
-            tblSummaryRow.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333!))
-            tblSummaryRow.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33334!))
+            tblSummaryRow.ColumnCount = 2
+            tblSummaryRow.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0!))
+            tblSummaryRow.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0!))
             tblSummaryRow.Controls.Add(pnlCardProgress, 0, 0)
             tblSummaryRow.Controls.Add(pnlCardPending, 1, 0)
-            tblSummaryRow.Controls.Add(pnlCardAnon, 2, 0)
             tblSummaryRow.Dock = DockStyle.Top
-            tblSummaryRow.Location = New Point(0, 96)
+            tblSummaryRow.Location = New Point(0, 88)
             tblSummaryRow.Name = "tblSummaryRow"
-            tblSummaryRow.Padding = New Padding(0, 16, 0, 16)
+            tblSummaryRow.Padding = New Padding(0, 14, 0, 14)
             tblSummaryRow.RowCount = 1
             tblSummaryRow.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0!))
-            tblSummaryRow.Size = New Size(1120, 152)
+            tblSummaryRow.Size = New Size(1120, 138)
             '
             ' pnlCardProgress
             '
@@ -204,17 +203,17 @@ Namespace Forms.Mahasiswa
             pnlCardProgress.Controls.Add(lblProgValue)
             pnlCardProgress.Controls.Add(lblProgPercent)
             pnlCardProgress.Controls.Add(lblProgTitle)
-            pnlCardProgress.CornerRadius = 12
+            pnlCardProgress.CornerRadius = 10
             pnlCardProgress.Dock = DockStyle.Fill
             pnlCardProgress.FillColor = Color.White
-            pnlCardProgress.Margin = New Padding(0, 0, 10, 0)
+            pnlCardProgress.Margin = New Padding(0, 0, 8, 0)
             pnlCardProgress.Name = "pnlCardProgress"
             '
             ' lblProgTitle
             '
             lblProgTitle.AutoSize = True
-            lblProgTitle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            lblProgTitle.ForeColor = Color.FromArgb(71, 85, 105)
+            lblProgTitle.Font = New Font("Segoe UI", 8.75!)
+            lblProgTitle.ForeColor = Color.FromArgb(100, 116, 139)
             lblProgTitle.Location = New Point(20, 16)
             lblProgTitle.Name = "lblProgTitle"
             lblProgTitle.Text = "Progress Evaluasi"
@@ -224,9 +223,9 @@ Namespace Forms.Mahasiswa
             '
             lblProgPercent.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             lblProgPercent.AutoSize = True
-            lblProgPercent.Font = New Font("Consolas", 9.5!, FontStyle.Bold)
+            lblProgPercent.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
             lblProgPercent.ForeColor = Color.FromArgb(15, 23, 42)
-            lblProgPercent.Location = New Point(308, 16)
+            lblProgPercent.Location = New Point(496, 16)
             lblProgPercent.Name = "lblProgPercent"
             lblProgPercent.Text = "0%"
             lblProgPercent.UseMnemonic = False
@@ -234,18 +233,18 @@ Namespace Forms.Mahasiswa
             ' lblProgValue
             '
             lblProgValue.AutoSize = True
-            lblProgValue.Font = New Font("Consolas", 21.0!, FontStyle.Bold)
+            lblProgValue.Font = New Font("Consolas", 20.0!, FontStyle.Bold)
             lblProgValue.ForeColor = Color.FromArgb(15, 23, 42)
-            lblProgValue.Location = New Point(18, 42)
+            lblProgValue.Location = New Point(18, 40)
             lblProgValue.Name = "lblProgValue"
             lblProgValue.Text = "0"
             '
             ' lblProgUnit
             '
             lblProgUnit.AutoSize = True
-            lblProgUnit.Font = New Font("Segoe UI", 9.5!, FontStyle.Regular)
-            lblProgUnit.ForeColor = Color.FromArgb(71, 85, 105)
-            lblProgUnit.Location = New Point(60, 54)
+            lblProgUnit.Font = New Font("Segoe UI", 9.0!, FontStyle.Regular)
+            lblProgUnit.ForeColor = Color.FromArgb(100, 116, 139)
+            lblProgUnit.Location = New Point(56, 52)
             lblProgUnit.Name = "lblProgUnit"
             lblProgUnit.Text = "dari 0 Mata Kuliah"
             lblProgUnit.UseMnemonic = False
@@ -253,14 +252,14 @@ Namespace Forms.Mahasiswa
             ' pbProgress
             '
             pbProgress.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-            pbProgress.CornerRadius = 4
+            pbProgress.CornerRadius = 3
             pbProgress.FillColor = Color.FromArgb(54, 60, 177)
-            pbProgress.Location = New Point(20, 92)
+            pbProgress.Location = New Point(20, 84)
             pbProgress.Maximum = 100D
             pbProgress.Minimum = 0D
             pbProgress.Name = "pbProgress"
-            pbProgress.Size = New Size(320, 10)
-            pbProgress.TrackColor = Color.FromArgb(241, 245, 249)
+            pbProgress.Size = New Size(510, 7)
+            pbProgress.TrackColor = Color.FromArgb(226, 232, 240)
             pbProgress.Value = 0D
             '
             ' pnlCardPending
@@ -270,19 +269,20 @@ Namespace Forms.Mahasiswa
             pnlCardPending.Controls.Add(lblPendingSub)
             pnlCardPending.Controls.Add(lblPendingUnit)
             pnlCardPending.Controls.Add(lblPendingValue)
+            pnlCardPending.Controls.Add(lblKhsStatusText)
             pnlCardPending.Controls.Add(badgeKhsStatus)
             pnlCardPending.Controls.Add(lblPendingTitle)
-            pnlCardPending.CornerRadius = 12
+            pnlCardPending.CornerRadius = 10
             pnlCardPending.Dock = DockStyle.Fill
             pnlCardPending.FillColor = Color.White
-            pnlCardPending.Margin = New Padding(5, 0, 5, 0)
+            pnlCardPending.Margin = New Padding(8, 0, 0, 0)
             pnlCardPending.Name = "pnlCardPending"
             '
             ' lblPendingTitle
             '
             lblPendingTitle.AutoSize = True
-            lblPendingTitle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            lblPendingTitle.ForeColor = Color.FromArgb(71, 85, 105)
+            lblPendingTitle.Font = New Font("Segoe UI", 8.75!)
+            lblPendingTitle.ForeColor = Color.FromArgb(100, 116, 139)
             lblPendingTitle.Location = New Point(20, 16)
             lblPendingTitle.Name = "lblPendingTitle"
             lblPendingTitle.Text = "Menunggu Evaluasi"
@@ -293,26 +293,38 @@ Namespace Forms.Mahasiswa
             badgeKhsStatus.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             badgeKhsStatus.BadgeStyle = Mutu.Controls.BadgeVariant.Warning
             badgeKhsStatus.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
-            badgeKhsStatus.Location = New Point(234, 13)
+            badgeKhsStatus.Location = New Point(420, 13)
             badgeKhsStatus.Name = "badgeKhsStatus"
             badgeKhsStatus.Padding = New Padding(8, 3, 8, 3)
             badgeKhsStatus.Text = "Perlu Tindakan"
+            badgeKhsStatus.Visible = False
+            '
+            ' lblKhsStatusText
+            '
+            lblKhsStatusText.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            lblKhsStatusText.AutoSize = True
+            lblKhsStatusText.Font = New Font("Segoe UI", 8.25!, FontStyle.Bold)
+            lblKhsStatusText.ForeColor = Color.FromArgb(217, 119, 6)
+            lblKhsStatusText.Location = New Point(430, 16)
+            lblKhsStatusText.Name = "lblKhsStatusText"
+            lblKhsStatusText.Text = "Perlu Tindakan"
+            lblKhsStatusText.UseMnemonic = False
             '
             ' lblPendingValue
             '
             lblPendingValue.AutoSize = True
-            lblPendingValue.Font = New Font("Consolas", 21.0!, FontStyle.Bold)
+            lblPendingValue.Font = New Font("Consolas", 20.0!, FontStyle.Bold)
             lblPendingValue.ForeColor = Color.FromArgb(217, 119, 6)
-            lblPendingValue.Location = New Point(18, 42)
+            lblPendingValue.Location = New Point(18, 40)
             lblPendingValue.Name = "lblPendingValue"
             lblPendingValue.Text = "0"
             '
             ' lblPendingUnit
             '
             lblPendingUnit.AutoSize = True
-            lblPendingUnit.Font = New Font("Segoe UI", 9.5!)
-            lblPendingUnit.ForeColor = Color.FromArgb(71, 85, 105)
-            lblPendingUnit.Location = New Point(60, 54)
+            lblPendingUnit.Font = New Font("Segoe UI", 9.0!)
+            lblPendingUnit.ForeColor = Color.FromArgb(100, 116, 139)
+            lblPendingUnit.Location = New Point(56, 52)
             lblPendingUnit.Name = "lblPendingUnit"
             lblPendingUnit.Text = "Mata Kuliah Tersisa"
             lblPendingUnit.UseMnemonic = False
@@ -321,10 +333,10 @@ Namespace Forms.Mahasiswa
             '
             lblPendingSub.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
             lblPendingSub.Font = New Font("Segoe UI", 8.25!)
-            lblPendingSub.ForeColor = Color.FromArgb(71, 85, 105)
-            lblPendingSub.Location = New Point(20, 86)
+            lblPendingSub.ForeColor = Color.FromArgb(148, 163, 184)
+            lblPendingSub.Location = New Point(20, 80)
             lblPendingSub.Name = "lblPendingSub"
-            lblPendingSub.Size = New Size(320, 22)
+            lblPendingSub.Size = New Size(510, 20)
             lblPendingSub.Text = "Selesaikan kuesioner untuk membuka pratinjau nilai KHS."
             lblPendingSub.UseMnemonic = False
             '
@@ -437,28 +449,28 @@ Namespace Forms.Mahasiswa
             btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
             btnRefresh.BorderWidth = 1.0F
-            btnRefresh.CornerRadius = 8
-            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.CornerRadius = 6
+            btnRefresh.Font = New Font("Segoe UI", 8.25!, FontStyle.Bold)
             btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
             btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
-            btnRefresh.Location = New Point(996, 19)
+            btnRefresh.Location = New Point(998, 19)
             btnRefresh.Name = "btnRefresh"
             btnRefresh.NormalColor = Color.White
             btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
-            btnRefresh.Size = New Size(102, 36)
+            btnRefresh.Size = New Size(98, 36)
             btnRefresh.Text = "Muat Ulang"
             '
             ' pnlFilterHost
             '
             pnlFilterHost.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            pnlFilterHost.BackColor = Color.FromArgb(241, 245, 249)
+            pnlFilterHost.BackColor = Color.FromArgb(248, 250, 252)
             pnlFilterHost.Controls.Add(btnFilterDone)
             pnlFilterHost.Controls.Add(btnFilterPending)
             pnlFilterHost.Controls.Add(btnFilterAll)
-            pnlFilterHost.Location = New Point(644, 17)
+            pnlFilterHost.Location = New Point(648, 18)
             pnlFilterHost.Name = "pnlFilterHost"
-            pnlFilterHost.Padding = New Padding(4)
-            pnlFilterHost.Size = New Size(342, 40)
+            pnlFilterHost.Padding = New Padding(3)
+            pnlFilterHost.Size = New Size(340, 38)
             '
             ' btnFilterAll
             '
@@ -568,7 +580,7 @@ Namespace Forms.Mahasiswa
             MinimumSize = New Size(980, 660)
             Name = "MahasiswaMainForm"
             StartPosition = FormStartPosition.CenterScreen
-            Text = "Portal Mahasiswa — Mutu EDOM"
+            Text = "Portal Mahasiswa - Mutu EDOM"
             WindowState = FormWindowState.Maximized
             pnlScrollHost.ResumeLayout(False)
             pnlScrollHost.PerformLayout()
@@ -611,6 +623,7 @@ Namespace Forms.Mahasiswa
         Friend WithEvents pnlCardPending As Mutu.Controls.RoundedPanel
         Friend WithEvents lblPendingTitle As Label
         Friend WithEvents badgeKhsStatus As Mutu.Controls.BadgeLabel
+        Friend WithEvents lblKhsStatusText As Label
         Friend WithEvents lblPendingValue As Label
         Friend WithEvents lblPendingUnit As Label
         Friend WithEvents lblPendingSub As Label
