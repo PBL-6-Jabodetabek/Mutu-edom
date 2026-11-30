@@ -28,6 +28,7 @@ Namespace Forms.Admin.Dialogs
 
         Private Async Sub RincianRekapKelasDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
+            If Not TopLevel Then btnClose.Text = "Kembali"
             ConfigureGridColumns()
 
             lblTitle.Text = _titleText
@@ -148,7 +149,7 @@ Namespace Forms.Admin.Dialogs
         Private Async Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
             Dim pillars = Await AdminDashboardService.GetClassPillarScoresAsync(_idKelas)
             Dim contextText As String = $"{_titleText} ({_subtitleText})"
-            Using dlg As New FuzzyVisualizationDialog(
+            Dim fuzzyPage As New FuzzyVisualizationDialog(
                 contextText,
                 pillars.Item1,
                 pillars.Item2,
@@ -156,8 +157,7 @@ Namespace Forms.Admin.Dialogs
                 pillars.Item4,
                 inputScale:=100,
                 allowSimulation:=True)
-                dlg.ShowDialog(Me)
-            End Using
+            InWindowNavigation.OpenOrFallback(Me, fuzzyPage)
         End Sub
 
         Private Sub btnExportCsv_Click(sender As Object, e As EventArgs) Handles btnExportCsv.Click

@@ -280,9 +280,7 @@ Namespace Forms.Admin.Views
 
             Dim selected As MataKuliahRecord = _currentRows(e.RowIndex)
             If e.ColumnIndex = dgvMatkul.Columns("colDetail").Index Then
-                Using dlg As New MataKuliahDetailDialog(selected)
-                    dlg.ShowDialog(FindForm())
-                End Using
+                InWindowNavigation.OpenOrFallback(Me, New MataKuliahDetailDialog(selected))
             ElseIf e.ColumnIndex = dgvMatkul.Columns("colEdit").Index Then
                 Using dlg As New MataKuliahEditorDialog(_prodiList, selected)
                     If dlg.ShowDialog(FindForm()) = DialogResult.OK Then

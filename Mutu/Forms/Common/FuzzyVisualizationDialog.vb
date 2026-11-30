@@ -112,6 +112,7 @@ Namespace Forms.Common
 
         Private Async Sub FuzzyVisualizationDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
+            If Not TopLevel Then btnClose.Text = "Kembali"
 
             If _hasRealData Then
                 lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (625 Aturan, Centroid 20-100)"

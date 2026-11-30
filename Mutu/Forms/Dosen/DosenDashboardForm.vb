@@ -12,8 +12,10 @@ Namespace Forms.Dosen
     ''' tabel rekapitulasi evaluasi per mata kuliah diampu, serta ekspor rekap CSV/XLS.
     ''' </summary>
     Public Class DosenDashboardForm
+        Implements IInWindowNavigator
 
         Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+        Private ReadOnly _pageStack As InWindowPageStack
         Private ReadOnly _outerScrollWrapper As New Panel With {
             .Dock = DockStyle.Top,
             .AutoSize = True,
@@ -26,6 +28,7 @@ Namespace Forms.Dosen
 
         Public Sub New()
             InitializeComponent()
+            _pageStack = New InWindowPageStack(Me)
             ConfigureGridColumns()
 
             pnlMainContainer.Controls.Clear()
@@ -190,10 +193,10 @@ Namespace Forms.Dosen
                                        "Rata-rata: 0.00")
             lblPillarAvg.Text = avgText
 
-            BindSinglePillar(cardPilarA, "A. Pedagogik (9 Butir)", FindPillar("A"))
-            BindSinglePillar(cardPilarB, "B. Profesional (8 Butir)", FindPillar("B"))
-            BindSinglePillar(cardPilarC, "C. Kepribadian (6 Butir)", FindPillar("C"))
-            BindSinglePillar(cardPilarD, "D. Sosial (4 Butir)", FindPillar("D"))
+            BindSinglePillar(cardPilarA, "A. Pedagogik (9 Poin)", FindPillar("A"))
+            BindSinglePillar(cardPilarB, "B. Profesional (8 Poin)", FindPillar("B"))
+            BindSinglePillar(cardPilarC, "C. Kepribadian (6 Poin)", FindPillar("C"))
+            BindSinglePillar(cardPilarD, "D. Sosial (4 Poin)", FindPillar("D"))
         End Sub
 
         Private Function FindPillar(kode As String) As PillarScoreSummary
@@ -313,17 +316,33 @@ Namespace Forms.Dosen
             Return MyBase.ProcessCmdKey(msg, keyData)
         End Function
 
+        Public Sub PushEmbeddedForm(childForm As Form, Optional onClosed As Action(Of DialogResult) = Nothing) Implements IInWindowNavigator.PushEmbeddedForm
+            _pageStack.PushForm(childForm, onClosed)
+        End Sub
+
+        Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
+            If _pageStack IsNot Nothing AndAlso _pageStack.HasEmbeddedPages Then
+                If Not _pageStack.TryCloseAll(invokeCallbacks:=False) Then
+                    e.Cancel = True
+                    Return
+                End If
+            End If
+            MyBase.OnFormClosing(e)
+        End Sub
+
         Private Sub dgvCourses_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvCourses.CellContentClick
             If e.RowIndex < 0 OrElse e.RowIndex >= _visibleCourses.Count Then Return
             If e.ColumnIndex <> dgvCourses.Columns("colAksi").Index Then Return
             If _dashboard Is Nothing Then Return
 
             Dim selected As ClassSummaryItem = _visibleCourses(e.RowIndex)
-            Using dlg As New DosenRincianForm(_dashboard.Profile.IdDosen, selected.IdKelas)
-                If dlg.ShowDialog(Me) = DialogResult.Abort Then
-                    SessionContext.Logout(Me)
-                End If
-            End Using
+            Dim detailPage As New DosenRincianForm(_dashboard.Profile.IdDosen, selected.IdKelas)
+            InWindowNavigation.OpenOrFallback(Me, detailPage,
+                Sub(res As DialogResult)
+                    If res = DialogResult.Abort Then
+                        SessionContext.Logout(Me)
+                    End If
+                End Sub)
         End Sub
 
         Private Sub pnlScrollHost_Resize(sender As Object, e As EventArgs) Handles pnlScrollHost.Resize
@@ -364,7 +383,7 @@ Namespace Forms.Dosen
         Private Sub topNavbar_LogoutClicked(sender As Object, e As EventArgs) Handles topNavbar.LogoutClicked
             Dim confirm = MessageBox.Show(
                 "Keluar dari Portal Dosen dan kembali ke halaman masuk?",
-                "Konfirmasi Keluar — Mutu EDOM",
+                "Konfirmasi Keluar - Mutu EDOM",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question)
 

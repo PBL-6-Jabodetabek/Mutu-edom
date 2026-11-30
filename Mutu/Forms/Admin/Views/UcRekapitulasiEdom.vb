@@ -376,13 +376,12 @@ Namespace Forms.Admin.Views
             If e.ColumnIndex <> dgvRekap.Columns("colAksi").Index Then Return
 
             Dim selected As RekapKelasEdomRow = _currentRows(e.RowIndex)
-            Using dlg As New RincianRekapKelasDialog(
+            Dim detailPage As New RincianRekapKelasDialog(
                 selected.IdKelas,
                 $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
                 $"{selected.NamaDosen}  /  {selected.NamaProdi}  /  {selected.NamaSemester}",
                 selected.NilaiEdom)
-                dlg.ShowDialog(FindForm())
-            End Using
+            InWindowNavigation.OpenOrFallback(Me, detailPage)
         End Sub
 
         Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click

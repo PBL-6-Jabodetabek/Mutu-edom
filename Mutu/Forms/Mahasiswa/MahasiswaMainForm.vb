@@ -12,6 +12,7 @@ Namespace Forms.Mahasiswa
     ''' filter status (Semua / Belum Diisi / Selesai), serta daftar mata kuliah wajib EDOM.
     ''' </summary>
     Public Class MahasiswaMainForm
+        Implements IInWindowNavigator
 
         Private Enum CourseStatusFilter
             All
@@ -20,6 +21,7 @@ Namespace Forms.Mahasiswa
         End Enum
 
         Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+        Private ReadOnly _pageStack As InWindowPageStack
         Private ReadOnly _outerScrollWrapper As New Panel With {
             .Dock = DockStyle.Top,
             .AutoSize = True,
@@ -31,6 +33,7 @@ Namespace Forms.Mahasiswa
 
         Public Sub New()
             InitializeComponent()
+            _pageStack = New InWindowPageStack(Me)
             pnlScrollHost.Controls.Remove(pnlMainContainer)
             pnlMainContainer.Location = New Point(0, 0)
             _outerScrollWrapper.Controls.Add(pnlMainContainer)
@@ -247,14 +250,30 @@ Namespace Forms.Mahasiswa
             RenderCourseList()
         End Sub
 
-        Private Async Sub OnCourseStartEvaluationClicked(sender As Object, course As CourseEvaluationItem)
+        Public Sub PushEmbeddedForm(childForm As Form, Optional onClosed As Action(Of DialogResult) = Nothing) Implements IInWindowNavigator.PushEmbeddedForm
+            _pageStack.PushForm(childForm, onClosed)
+        End Sub
+
+        Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
+            If _pageStack IsNot Nothing AndAlso _pageStack.HasEmbeddedPages Then
+                If Not _pageStack.TryCloseAll(invokeCallbacks:=False) Then
+                    e.Cancel = True
+                    Return
+                End If
+            End If
+            MyBase.OnFormClosing(e)
+        End Sub
+
+        Private Sub OnCourseStartEvaluationClicked(sender As Object, course As CourseEvaluationItem)
             If course Is Nothing OrElse course.IsSelesai OrElse _dashboard Is Nothing Then Return
 
-            Using dlg As New FormEvaluasiDialog(_dashboard.Profile.IdMahasiswa, _dashboard.Profile.Nim, course)
-                If dlg.ShowDialog(Me) = DialogResult.OK Then
-                    Await LoadDashboardAsync()
-                End If
-            End Using
+            Dim evalPage As New FormEvaluasiDialog(_dashboard.Profile.IdMahasiswa, _dashboard.Profile.Nim, course)
+            InWindowNavigation.OpenOrFallback(Me, evalPage,
+                Async Sub(res As DialogResult)
+                    If res = DialogResult.OK Then
+                        Await LoadDashboardAsync()
+                    End If
+                End Sub)
         End Sub
 
         Private Sub pnlScrollHost_Resize(sender As Object, e As EventArgs) Handles pnlScrollHost.Resize
@@ -308,7 +327,7 @@ Namespace Forms.Mahasiswa
         Private Sub topNavbar_LogoutClicked(sender As Object, e As EventArgs) Handles topNavbar.LogoutClicked
             Dim confirm = MessageBox.Show(
                 "Keluar dari Portal Mahasiswa dan kembali ke halaman masuk?",
-                "Konfirmasi Keluar — Mutu EDOM",
+                "Konfirmasi Keluar - Mutu EDOM",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question)
 

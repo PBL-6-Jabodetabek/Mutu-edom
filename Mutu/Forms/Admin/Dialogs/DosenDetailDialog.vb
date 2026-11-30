@@ -20,6 +20,7 @@ Namespace Forms.Admin.Dialogs
 
         Private Async Sub DosenDetailDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
+            If Not TopLevel Then btnClose.Text = "Kembali"
             ConfigureGridColumns()
 
             If _dosen Is Nothing Then
@@ -106,18 +107,25 @@ Namespace Forms.Admin.Dialogs
             If e.ColumnIndex <> dgvKelas.Columns("colAksi").Index Then Return
 
             Dim selected = _classes(e.RowIndex)
-            Using dlg As New RincianRekapKelasDialog(
+            Dim detailPage As New RincianRekapKelasDialog(
                 selected.IdKelas,
                 $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
                 $"Dosen: {_dosen.NamaLengkap} ({selected.NamaProdi})",
                 selected.SkorEdom)
-                dlg.ShowDialog(Me)
-            End Using
+            InWindowNavigation.OpenOrFallback(Me, detailPage)
         End Sub
 
         Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
             Close()
         End Sub
+
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            If keyData = Keys.Escape Then
+                Close()
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
 
     End Class
 

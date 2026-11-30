@@ -10,9 +10,39 @@ Namespace Forms.Admin
     ''' dan header dinamis per modul.
     ''' </summary>
     Public Class AdminShellForm
+        Implements IInWindowNavigator
 
         Private ReadOnly _viewCache As New Dictionary(Of String, Control)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _pageStack As InWindowPageStack
         Private _activeView As IAdminModuleView
+
+        Public Sub New()
+            InitializeComponent()
+            _pageStack = New InWindowPageStack(pnlContentHost)
+            AddHandler _pageStack.StackDepthChanged, AddressOf OnEmbeddedStackChanged
+        End Sub
+
+        Public Sub PushEmbeddedForm(childForm As Form, Optional onClosed As Action(Of DialogResult) = Nothing) Implements IInWindowNavigator.PushEmbeddedForm
+            _pageStack.PushForm(childForm, onClosed)
+        End Sub
+
+        Private Sub OnEmbeddedStackChanged(sender As Object, e As EventArgs)
+            If _pageStack.HasEmbeddedPages Then
+                btnHeaderAction.Visible = False
+            ElseIf _activeView IsNot Nothing Then
+                UpdateHeaderActionButton(_activeView.HeaderActionText)
+            End If
+        End Sub
+
+        Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
+            If _pageStack IsNot Nothing AndAlso _pageStack.HasEmbeddedPages Then
+                If Not _pageStack.TryCloseAll(invokeCallbacks:=False) Then
+                    e.Cancel = True
+                    Return
+                End If
+            End If
+            MyBase.OnFormClosing(e)
+        End Sub
 
         Private Async Sub AdminShellForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
@@ -51,8 +81,8 @@ Namespace Forms.Admin
 
         Private Sub sidebarAdmin_LogoutClicked(sender As Object, e As EventArgs) Handles sidebarAdmin.LogoutClicked
             Dim confirm = MessageBox.Show(
-                "Keluar dari Portal Admin UPM dan kembali ke halaman masuk?",
-                "Konfirmasi Keluar — Mutu EDOM",
+                "Keluar dari Portal Admin dan kembali ke halaman masuk?",
+                "Konfirmasi Keluar - Mutu EDOM",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question)
 
@@ -79,6 +109,10 @@ Namespace Forms.Admin
         ''' Berpindah ke modul sidebar tertentu dan menyinkronkan header serta data modul.
         ''' </summary>
         Public Async Function NavigateToAsync(menuKey As String) As Task
+            If _pageStack IsNot Nothing AndAlso _pageStack.HasEmbeddedPages Then
+                If Not _pageStack.TryCloseAll(invokeCallbacks:=False) Then Return
+            End If
+
             Dim normalizedKey As String = If(menuKey, "beranda").Trim().ToLowerInvariant()
             sidebarAdmin.ActiveMenuKey = normalizedKey
 

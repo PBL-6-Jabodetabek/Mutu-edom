@@ -384,7 +384,7 @@ Namespace Forms.Dosen
             End If
 
             Dim subtitle As String = $"{c.NamaMatkul} (Kelas {c.NamaKelas}, {_detail.Profile.NamaLengkap})"
-            Using dlg As New FuzzyVisualizationDialog(
+            Dim fuzzyPage As New FuzzyVisualizationDialog(
                 subtitle,
                 c.SkorPedagogik,
                 c.SkorProfesional,
@@ -392,8 +392,7 @@ Namespace Forms.Dosen
                 c.SkorSosial,
                 inputScale:=100,
                 allowSimulation:=False)
-                dlg.ShowDialog(Me)
-            End Using
+            InWindowNavigation.OpenOrFallback(Me, fuzzyPage)
         End Sub
 
         Private Sub btnPrintPdf_Click(sender As Object, e As EventArgs) Handles btnPrintPdf.Click
@@ -415,7 +414,7 @@ Namespace Forms.Dosen
         Private Sub topNavbar_LogoutClicked(sender As Object, e As EventArgs) Handles topNavbar.LogoutClicked
             Dim confirm = MessageBox.Show(
                 "Keluar dari Portal Dosen dan kembali ke halaman masuk?",
-                "Konfirmasi Keluar — Mutu EDOM",
+                "Konfirmasi Keluar - Mutu EDOM",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question)
 

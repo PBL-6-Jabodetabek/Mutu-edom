@@ -354,9 +354,7 @@ Namespace Forms.Admin.Views
 
             Dim selected As MahasiswaRecord = _currentRows(e.RowIndex)
             If e.ColumnIndex = dgvMahasiswa.Columns("colDetail").Index Then
-                Using dlg As New MahasiswaEdomStatusDialog(selected)
-                    dlg.ShowDialog(FindForm())
-                End Using
+                InWindowNavigation.OpenOrFallback(Me, New MahasiswaEdomStatusDialog(selected))
             ElseIf e.ColumnIndex = dgvMahasiswa.Columns("colEdit").Index Then
                 Using dlg As New MahasiswaEditorDialog(_prodiList, selected)
                     If dlg.ShowDialog(FindForm()) = DialogResult.OK Then

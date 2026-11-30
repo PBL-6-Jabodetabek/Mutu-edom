@@ -18,6 +18,7 @@ Namespace Forms.Admin.Dialogs
 
         Private Async Sub MahasiswaEdomStatusDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AppBranding.ApplyFormIcon(Me)
+            If Not TopLevel Then btnClose.Text = "Kembali"
             ConfigureGridColumns()
 
             If _mahasiswa Is Nothing Then
@@ -100,6 +101,14 @@ Namespace Forms.Admin.Dialogs
         Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
             Close()
         End Sub
+
+        Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+            If keyData = Keys.Escape Then
+                Close()
+                Return True
+            End If
+            Return MyBase.ProcessCmdKey(msg, keyData)
+        End Function
 
     End Class
 

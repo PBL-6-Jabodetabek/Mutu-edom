@@ -328,13 +328,12 @@ Namespace Forms.Admin.Views
             If e.ColumnIndex <> dgvMonitoring.Columns("colAksi").Index Then Return
 
             Dim selected As KelasMonitoringRow = _currentRows(e.RowIndex)
-            Using dlg As New RincianRekapKelasDialog(
+            Dim detailPage As New RincianRekapKelasDialog(
                 selected.IdKelas,
                 $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
                 $"Dosen: {selected.NamaDosen} ({selected.NamaProdi}) | Partisipasi {selected.JumlahMengisi}/{selected.JumlahPeserta}",
                 selected.SkorEdom)
-                dlg.ShowDialog(FindForm())
-            End Using
+            InWindowNavigation.OpenOrFallback(Me, detailPage)
         End Sub
 
         Private Sub lnkBukaRekap_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lnkBukaRekap.LinkClicked

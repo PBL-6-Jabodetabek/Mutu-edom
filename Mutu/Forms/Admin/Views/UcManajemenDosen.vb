@@ -290,9 +290,7 @@ Namespace Forms.Admin.Views
 
             Dim selected As DosenRecord = _currentRows(e.RowIndex)
             If e.ColumnIndex = dgvDosen.Columns("colDetail").Index Then
-                Using dlg As New DosenDetailDialog(selected)
-                    dlg.ShowDialog(FindForm())
-                End Using
+                InWindowNavigation.OpenOrFallback(Me, New DosenDetailDialog(selected))
             ElseIf e.ColumnIndex = dgvDosen.Columns("colEdit").Index Then
                 Using dlg As New DosenEditorDialog(_prodiList, selected)
                     If dlg.ShowDialog(FindForm()) = DialogResult.OK Then
