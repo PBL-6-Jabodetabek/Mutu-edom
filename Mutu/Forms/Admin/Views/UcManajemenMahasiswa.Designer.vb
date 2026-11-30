@@ -27,9 +27,9 @@ Namespace Forms.Admin.Views
             kpiSebaranKelas = New Mutu.Controls.MetricStatCard()
             pnlToolbarCard = New Mutu.Controls.RoundedPanel()
             txtSearch = New Mutu.Controls.RoundedTextBox()
-            cboProdi = New ComboBox()
-            cboKelas = New ComboBox()
-            cboStatusEdom = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
+            cboKelas = New Mutu.Controls.RoundedComboBox()
+            cboStatusEdom = New Mutu.Controls.RoundedComboBox()
             btnRefresh = New Mutu.Controls.RoundedButton()
             btnExport = New Mutu.Controls.RoundedButton()
             pnlTableCard = New Mutu.Controls.RoundedPanel()
@@ -94,7 +94,6 @@ Namespace Forms.Admin.Views
             kpiTuntasEdom.Dock = DockStyle.Fill
             kpiTuntasEdom.Margin = New Padding(6, 0, 6, 0)
             kpiTuntasEdom.Name = "kpiTuntasEdom"
-            kpiTuntasEdom.SubtitleText = "Akses Marksheet / KHS terbuka"
             kpiTuntasEdom.TitleText = "TUNTAS KUESIONER EDOM"
             kpiTuntasEdom.ValueText = "0 Mhs"
             '
@@ -144,35 +143,32 @@ Namespace Forms.Admin.Views
             ' cboProdi
             '
             cboProdi.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboProdi.BackColor = Color.White
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
+            cboProdi.BackColor = Color.Transparent
             cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(344, 18)
+            cboProdi.Location = New Point(344, 15)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(180, 28)
+            cboProdi.Size = New Size(180, 36)
             '
             ' cboKelas
             '
             cboKelas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboKelas.BackColor = Color.White
-            cboKelas.DropDownStyle = ComboBoxStyle.DropDownList
+            cboKelas.BackColor = Color.Transparent
             cboKelas.Font = New Font("Segoe UI", 9.0!)
             cboKelas.ForeColor = Color.FromArgb(51, 65, 85)
-            cboKelas.Location = New Point(534, 18)
+            cboKelas.Location = New Point(534, 15)
             cboKelas.Name = "cboKelas"
-            cboKelas.Size = New Size(118, 28)
+            cboKelas.Size = New Size(118, 36)
             '
             ' cboStatusEdom
             '
             cboStatusEdom.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboStatusEdom.BackColor = Color.White
-            cboStatusEdom.DropDownStyle = ComboBoxStyle.DropDownList
+            cboStatusEdom.BackColor = Color.Transparent
             cboStatusEdom.Font = New Font("Segoe UI", 9.0!)
             cboStatusEdom.ForeColor = Color.FromArgb(51, 65, 85)
-            cboStatusEdom.Location = New Point(662, 18)
+            cboStatusEdom.Location = New Point(662, 15)
             cboStatusEdom.Name = "cboStatusEdom"
-            cboStatusEdom.Size = New Size(144, 28)
+            cboStatusEdom.Size = New Size(144, 36)
             '
             ' btnRefresh
             '
@@ -311,9 +307,9 @@ Namespace Forms.Admin.Views
         Friend WithEvents kpiSebaranKelas As Mutu.Controls.MetricStatCard
         Friend WithEvents pnlToolbarCard As Mutu.Controls.RoundedPanel
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
-        Friend WithEvents cboProdi As ComboBox
-        Friend WithEvents cboKelas As ComboBox
-        Friend WithEvents cboStatusEdom As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboKelas As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboStatusEdom As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnExport As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableCard As Mutu.Controls.RoundedPanel

@@ -51,7 +51,7 @@ Namespace Forms.Admin.Views
             lblMonitoringTitle = New Label()
             lblMonitoringSub = New Label()
             txtSearch = New Mutu.Controls.RoundedTextBox()
-            cboProdi = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
             btnRefresh = New Mutu.Controls.RoundedButton()
             pnlMonitoringBody = New Panel()
             dgvMonitoring = New Mutu.Controls.StyledDataGridView()
@@ -439,14 +439,12 @@ Namespace Forms.Admin.Views
             ' cboProdi
             '
             cboProdi.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboProdi.BackColor = Color.White
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
-            cboProdi.FlatStyle = FlatStyle.Standard
+            cboProdi.BackColor = Color.Transparent
             cboProdi.Font = New Font("Segoe UI", 9.0!, FontStyle.Regular)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(746, 23)
+            cboProdi.Location = New Point(746, 20)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(180, 28)
+            cboProdi.Size = New Size(180, 34)
             '
             ' btnRefresh
             '
@@ -580,7 +578,7 @@ Namespace Forms.Admin.Views
         Friend WithEvents lblMonitoringTitle As Label
         Friend WithEvents lblMonitoringSub As Label
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
-        Friend WithEvents cboProdi As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents pnlMonitoringBody As Panel
         Friend WithEvents dgvMonitoring As Mutu.Controls.StyledDataGridView

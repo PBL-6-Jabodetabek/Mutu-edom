@@ -82,13 +82,13 @@ Namespace Forms.Admin.Views
             dgvDosen.Columns.Clear()
             dgvDosen.AutoGenerateColumns = False
 
-            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 5, .MinimumWidth = 40})
-            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNama", .HeaderText = "Nama Lengkap & NIP", .FillWeight = 26, .MinimumWidth = 190})
+            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 4, .MinimumWidth = 38})
+            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNama", .HeaderText = "Nama Lengkap & NIP", .FillWeight = 30, .MinimumWidth = 230})
             dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colProdi", .HeaderText = "Program Studi", .FillWeight = 16, .MinimumWidth = 130})
             dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIkatan", .HeaderText = "Ikatan Kerja", .FillWeight = 15, .MinimumWidth = 120})
             dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKelas", .HeaderText = "Kelas Diampu", .FillWeight = 12, .MinimumWidth = 100})
-            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colSkor", .HeaderText = "Skor EDOM", .FillWeight = 9, .MinimumWidth = 76})
-            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colStatus", .HeaderText = "Status", .FillWeight = 9, .MinimumWidth = 78})
+            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colSkor", .HeaderText = "Skor EDOM", .FillWeight = 10, .MinimumWidth = 92})
+            dgvDosen.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colStatus", .HeaderText = "Status", .FillWeight = 10, .MinimumWidth = 86})
             dgvDosen.Columns.Add(New DataGridViewButtonColumn With {
                 .Name = "colDetail",
                 .HeaderText = "Detail",
@@ -109,7 +109,7 @@ Namespace Forms.Admin.Views
             })
 
             dgvDosen.DefaultCellStyle.WrapMode = DataGridViewTriState.True
-            dgvDosen.RowTemplate.Height = 54
+            dgvDosen.RowTemplate.Height = 60
             dgvDosen.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None
 
             dgvDosen.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -209,10 +209,12 @@ Namespace Forms.Admin.Views
                 Dim startNumber As Integer = ((paged.Page - 1) * paged.PageSize) + 1
                 For i As Integer = 0 To _currentRows.Count - 1
                     Dim d As DosenRecord = _currentRows(i)
-                    Dim nidnPart As String = If(String.IsNullOrWhiteSpace(d.Nidn), "-", d.Nidn)
+                    Dim idLine As String = If(String.IsNullOrWhiteSpace(d.Nidn),
+                                              $"NIP: {d.Nip}",
+                                              $"NIP: {d.Nip} / NIDN: {d.Nidn}")
                     Dim rowIdx As Integer = dgvDosen.Rows.Add(
                         (startNumber + i).ToString(),
-                        $"{d.NamaLengkap}{Environment.NewLine}NIP: {d.Nip} / NIDN: {nidnPart}",
+                        $"{d.NamaLengkap}{Environment.NewLine}{idLine}",
                         d.NamaProdi,
                         $"{d.IkatanKerja}{Environment.NewLine}{d.JabatanFungsional}",
                         $"{d.JumlahKelas} Kelas{Environment.NewLine}{d.JumlahMatkul} Mata Kuliah",

@@ -27,9 +27,9 @@ Namespace Forms.Admin.Views
             kpiTotalKelas = New Mutu.Controls.MetricStatCard()
             pnlToolbarCard = New Mutu.Controls.RoundedPanel()
             txtSearch = New Mutu.Controls.RoundedTextBox()
-            cboProdi = New ComboBox()
-            cboSemester = New ComboBox()
-            cboStatusEdom = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
+            cboSemester = New Mutu.Controls.RoundedComboBox()
+            cboStatusEdom = New Mutu.Controls.RoundedComboBox()
             btnRefresh = New Mutu.Controls.RoundedButton()
             btnExport = New Mutu.Controls.RoundedButton()
             pnlTableCard = New Mutu.Controls.RoundedPanel()
@@ -145,35 +145,32 @@ Namespace Forms.Admin.Views
             ' cboProdi
             '
             cboProdi.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboProdi.BackColor = Color.White
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
+            cboProdi.BackColor = Color.Transparent
             cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(330, 18)
+            cboProdi.Location = New Point(330, 15)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(184, 28)
+            cboProdi.Size = New Size(184, 36)
             '
             ' cboSemester
             '
             cboSemester.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboSemester.BackColor = Color.White
-            cboSemester.DropDownStyle = ComboBoxStyle.DropDownList
+            cboSemester.BackColor = Color.Transparent
             cboSemester.Font = New Font("Segoe UI", 9.0!)
             cboSemester.ForeColor = Color.FromArgb(51, 65, 85)
-            cboSemester.Location = New Point(524, 18)
+            cboSemester.Location = New Point(524, 15)
             cboSemester.Name = "cboSemester"
-            cboSemester.Size = New Size(128, 28)
+            cboSemester.Size = New Size(128, 36)
             '
             ' cboStatusEdom
             '
             cboStatusEdom.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboStatusEdom.BackColor = Color.White
-            cboStatusEdom.DropDownStyle = ComboBoxStyle.DropDownList
+            cboStatusEdom.BackColor = Color.Transparent
             cboStatusEdom.Font = New Font("Segoe UI", 9.0!)
             cboStatusEdom.ForeColor = Color.FromArgb(51, 65, 85)
-            cboStatusEdom.Location = New Point(662, 18)
+            cboStatusEdom.Location = New Point(662, 15)
             cboStatusEdom.Name = "cboStatusEdom"
-            cboStatusEdom.Size = New Size(144, 28)
+            cboStatusEdom.Size = New Size(144, 36)
             '
             ' btnRefresh
             '
@@ -322,9 +319,9 @@ Namespace Forms.Admin.Views
         Friend WithEvents kpiTotalKelas As Mutu.Controls.MetricStatCard
         Friend WithEvents pnlToolbarCard As Mutu.Controls.RoundedPanel
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
-        Friend WithEvents cboProdi As ComboBox
-        Friend WithEvents cboSemester As ComboBox
-        Friend WithEvents cboStatusEdom As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboSemester As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboStatusEdom As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnExport As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableCard As Mutu.Controls.RoundedPanel

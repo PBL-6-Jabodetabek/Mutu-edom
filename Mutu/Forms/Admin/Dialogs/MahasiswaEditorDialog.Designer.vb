@@ -25,14 +25,14 @@ Namespace Forms.Admin.Dialogs
             lblNim = New Label()
             txtNim = New Mutu.Controls.RoundedTextBox()
             lblKelasInduk = New Label()
-            cboKelasInduk = New ComboBox()
+            cboKelasInduk = New Mutu.Controls.RoundedComboBox()
             btnAddKelasInduk = New Mutu.Controls.RoundedButton()
             lblNama = New Label()
             txtNama = New Mutu.Controls.RoundedTextBox()
             lblProdi = New Label()
-            cboProdi = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
             lblStatusAkademik = New Label()
-            cboStatusAkademik = New ComboBox()
+            cboStatusAkademik = New Mutu.Controls.RoundedComboBox()
             lblAngkatan = New Label()
             nudAngkatan = New NumericUpDown()
             lblSemester = New Label()
@@ -125,11 +125,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboKelasInduk
             '
-            cboKelasInduk.DropDownStyle = ComboBoxStyle.DropDownList
-            cboKelasInduk.Font = New Font("Segoe UI", 9.5!)
-            cboKelasInduk.Location = New Point(288, 104)
+            cboKelasInduk.Font = New Font("Segoe UI", 9.0!)
+            cboKelasInduk.Location = New Point(288, 101)
             cboKelasInduk.Name = "cboKelasInduk"
-            cboKelasInduk.Size = New Size(204, 28)
+            cboKelasInduk.Size = New Size(204, 34)
             '
             ' btnAddKelasInduk
             '
@@ -173,11 +172,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboProdi
             '
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
-            cboProdi.Font = New Font("Segoe UI", 9.5!)
+            cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.Location = New Point(24, 236)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(248, 28)
+            cboProdi.Size = New Size(248, 34)
             '
             ' lblStatusAkademik
             '
@@ -190,11 +188,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboStatusAkademik
             '
-            cboStatusAkademik.DropDownStyle = ComboBoxStyle.DropDownList
-            cboStatusAkademik.Font = New Font("Segoe UI", 9.5!)
+            cboStatusAkademik.Font = New Font("Segoe UI", 9.0!)
             cboStatusAkademik.Location = New Point(288, 236)
             cboStatusAkademik.Name = "cboStatusAkademik"
-            cboStatusAkademik.Size = New Size(248, 28)
+            cboStatusAkademik.Size = New Size(248, 34)
             '
             ' lblAngkatan
             '
@@ -354,14 +351,14 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents lblNim As Label
         Friend WithEvents txtNim As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblKelasInduk As Label
-        Friend WithEvents cboKelasInduk As ComboBox
+        Friend WithEvents cboKelasInduk As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnAddKelasInduk As Mutu.Controls.RoundedButton
         Friend WithEvents lblNama As Label
         Friend WithEvents txtNama As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblProdi As Label
-        Friend WithEvents cboProdi As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblStatusAkademik As Label
-        Friend WithEvents cboStatusAkademik As ComboBox
+        Friend WithEvents cboStatusAkademik As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblAngkatan As Label
         Friend WithEvents nudAngkatan As NumericUpDown
         Friend WithEvents lblSemester As Label

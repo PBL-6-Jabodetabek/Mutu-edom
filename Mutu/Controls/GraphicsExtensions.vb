@@ -48,7 +48,12 @@ Namespace Controls
                                             percentage As Decimal,
                                             accentColor As Color,
                                             isInactive As Boolean)
-            e.PaintBackground(e.CellBounds, True)
+            Dim cellBg As Color = If(e.CellStyle IsNot Nothing AndAlso Not e.CellStyle.BackColor.IsEmpty,
+                                     e.CellStyle.BackColor,
+                                     ThemeColors.SurfaceWhite)
+            Using bgBrush As New SolidBrush(cellBg)
+                e.Graphics.FillRectangle(bgBrush, e.CellBounds)
+            End Using
 
             Dim prevSmooth = e.Graphics.SmoothingMode
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias

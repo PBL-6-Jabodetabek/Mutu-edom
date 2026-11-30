@@ -29,13 +29,13 @@ Namespace Forms.Admin.Dialogs
             lblNama = New Label()
             txtNama = New Mutu.Controls.RoundedTextBox()
             lblProdi = New Label()
-            cboProdi = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
             lblIkatan = New Label()
-            cboIkatan = New ComboBox()
+            cboIkatan = New Mutu.Controls.RoundedComboBox()
             lblJabatan = New Label()
-            cboJabatan = New ComboBox()
+            cboJabatan = New Mutu.Controls.RoundedComboBox()
             lblStatus = New Label()
-            cboStatus = New ComboBox()
+            cboStatus = New Mutu.Controls.RoundedComboBox()
             pnlAccountBox = New Mutu.Controls.RoundedPanel()
             chkCreateAccount = New CheckBox()
             lblPassword = New Label()
@@ -154,11 +154,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboProdi
             '
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
-            cboProdi.Font = New Font("Segoe UI", 9.5!)
+            cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.Location = New Point(24, 236)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(248, 28)
+            cboProdi.Size = New Size(248, 34)
             '
             ' lblIkatan
             '
@@ -171,11 +170,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboIkatan
             '
-            cboIkatan.DropDownStyle = ComboBoxStyle.DropDownList
-            cboIkatan.Font = New Font("Segoe UI", 9.5!)
+            cboIkatan.Font = New Font("Segoe UI", 9.0!)
             cboIkatan.Location = New Point(288, 236)
             cboIkatan.Name = "cboIkatan"
-            cboIkatan.Size = New Size(248, 28)
+            cboIkatan.Size = New Size(248, 34)
             '
             ' lblJabatan
             '
@@ -188,11 +186,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboJabatan
             '
-            cboJabatan.DropDownStyle = ComboBoxStyle.DropDownList
-            cboJabatan.Font = New Font("Segoe UI", 9.5!)
+            cboJabatan.Font = New Font("Segoe UI", 9.0!)
             cboJabatan.Location = New Point(24, 296)
             cboJabatan.Name = "cboJabatan"
-            cboJabatan.Size = New Size(248, 28)
+            cboJabatan.Size = New Size(248, 34)
             '
             ' lblStatus
             '
@@ -205,11 +202,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboStatus
             '
-            cboStatus.DropDownStyle = ComboBoxStyle.DropDownList
-            cboStatus.Font = New Font("Segoe UI", 9.5!)
+            cboStatus.Font = New Font("Segoe UI", 9.0!)
             cboStatus.Location = New Point(288, 296)
             cboStatus.Name = "cboStatus"
-            cboStatus.Size = New Size(248, 28)
+            cboStatus.Size = New Size(248, 34)
             '
             ' pnlAccountBox
             '
@@ -333,13 +329,13 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents lblNama As Label
         Friend WithEvents txtNama As Mutu.Controls.RoundedTextBox
         Friend WithEvents lblProdi As Label
-        Friend WithEvents cboProdi As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblIkatan As Label
-        Friend WithEvents cboIkatan As ComboBox
+        Friend WithEvents cboIkatan As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblJabatan As Label
-        Friend WithEvents cboJabatan As ComboBox
+        Friend WithEvents cboJabatan As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblStatus As Label
-        Friend WithEvents cboStatus As ComboBox
+        Friend WithEvents cboStatus As Mutu.Controls.RoundedComboBox
         Friend WithEvents pnlAccountBox As Mutu.Controls.RoundedPanel
         Friend WithEvents chkCreateAccount As CheckBox
         Friend WithEvents lblPassword As Label

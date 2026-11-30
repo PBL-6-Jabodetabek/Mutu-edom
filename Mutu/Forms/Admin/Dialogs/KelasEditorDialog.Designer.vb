@@ -23,14 +23,14 @@ Namespace Forms.Admin.Dialogs
             lblDialogTitle = New Label()
             lblDialogSub = New Label()
             lblKelasInduk = New Label()
-            cboKelasInduk = New ComboBox()
+            cboKelasInduk = New Mutu.Controls.RoundedComboBox()
             btnAddKelasInduk = New Mutu.Controls.RoundedButton()
             lblMatkul = New Label()
-            cboMatkul = New ComboBox()
+            cboMatkul = New Mutu.Controls.RoundedComboBox()
             lblDosen = New Label()
-            cboDosen = New ComboBox()
+            cboDosen = New Mutu.Controls.RoundedComboBox()
             lblSemester = New Label()
-            cboSemester = New ComboBox()
+            cboSemester = New Mutu.Controls.RoundedComboBox()
             lblFormError = New Label()
             pnlFooter = New Panel()
             btnCancel = New Mutu.Controls.RoundedButton()
@@ -88,11 +88,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboKelasInduk
             '
-            cboKelasInduk.DropDownStyle = ComboBoxStyle.DropDownList
-            cboKelasInduk.Font = New Font("Segoe UI", 9.5!)
-            cboKelasInduk.Location = New Point(24, 104)
+            cboKelasInduk.Font = New Font("Segoe UI", 9.0!)
+            cboKelasInduk.Location = New Point(24, 101)
             cboKelasInduk.Name = "cboKelasInduk"
-            cboKelasInduk.Size = New Size(446, 28)
+            cboKelasInduk.Size = New Size(446, 34)
             '
             ' btnAddKelasInduk
             '
@@ -120,11 +119,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboMatkul
             '
-            cboMatkul.DropDownStyle = ComboBoxStyle.DropDownList
-            cboMatkul.Font = New Font("Segoe UI", 9.5!)
-            cboMatkul.Location = New Point(24, 168)
+            cboMatkul.Font = New Font("Segoe UI", 9.0!)
+            cboMatkul.Location = New Point(24, 166)
             cboMatkul.Name = "cboMatkul"
-            cboMatkul.Size = New Size(492, 28)
+            cboMatkul.Size = New Size(492, 34)
             '
             ' lblDosen
             '
@@ -137,11 +135,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboDosen
             '
-            cboDosen.DropDownStyle = ComboBoxStyle.DropDownList
-            cboDosen.Font = New Font("Segoe UI", 9.5!)
-            cboDosen.Location = New Point(24, 230)
+            cboDosen.Font = New Font("Segoe UI", 9.0!)
+            cboDosen.Location = New Point(24, 228)
             cboDosen.Name = "cboDosen"
-            cboDosen.Size = New Size(492, 28)
+            cboDosen.Size = New Size(492, 34)
             '
             ' lblSemester
             '
@@ -154,11 +151,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboSemester
             '
-            cboSemester.DropDownStyle = ComboBoxStyle.DropDownList
-            cboSemester.Font = New Font("Segoe UI", 9.5!)
-            cboSemester.Location = New Point(24, 292)
+            cboSemester.Font = New Font("Segoe UI", 9.0!)
+            cboSemester.Location = New Point(24, 290)
             cboSemester.Name = "cboSemester"
-            cboSemester.Size = New Size(492, 28)
+            cboSemester.Size = New Size(492, 34)
             '
             ' lblFormError
             '
@@ -235,14 +231,14 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents lblDialogTitle As Label
         Friend WithEvents lblDialogSub As Label
         Friend WithEvents lblKelasInduk As Label
-        Friend WithEvents cboKelasInduk As ComboBox
+        Friend WithEvents cboKelasInduk As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnAddKelasInduk As Mutu.Controls.RoundedButton
         Friend WithEvents lblMatkul As Label
-        Friend WithEvents cboMatkul As ComboBox
+        Friend WithEvents cboMatkul As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblDosen As Label
-        Friend WithEvents cboDosen As ComboBox
+        Friend WithEvents cboDosen As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblSemester As Label
-        Friend WithEvents cboSemester As ComboBox
+        Friend WithEvents cboSemester As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblFormError As Label
         Friend WithEvents pnlFooter As Panel
         Friend WithEvents btnCancel As Mutu.Controls.RoundedButton

@@ -27,8 +27,8 @@ Namespace Forms.Admin.Views
             kpiCakupanEdom = New Mutu.Controls.MetricStatCard()
             pnlToolbarCard = New Mutu.Controls.RoundedPanel()
             txtSearch = New Mutu.Controls.RoundedTextBox()
-            cboProdi = New ComboBox()
-            cboStatus = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
+            cboStatus = New Mutu.Controls.RoundedComboBox()
             btnRefresh = New Mutu.Controls.RoundedButton()
             btnExport = New Mutu.Controls.RoundedButton()
             pnlTableCard = New Mutu.Controls.RoundedPanel()
@@ -143,24 +143,22 @@ Namespace Forms.Admin.Views
             ' cboProdi
             '
             cboProdi.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboProdi.BackColor = Color.White
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
+            cboProdi.BackColor = Color.Transparent
             cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(446, 18)
+            cboProdi.Location = New Point(446, 15)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(204, 28)
+            cboProdi.Size = New Size(204, 36)
             '
             ' cboStatus
             '
             cboStatus.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboStatus.BackColor = Color.White
-            cboStatus.DropDownStyle = ComboBoxStyle.DropDownList
+            cboStatus.BackColor = Color.Transparent
             cboStatus.Font = New Font("Segoe UI", 9.0!)
             cboStatus.ForeColor = Color.FromArgb(51, 65, 85)
-            cboStatus.Location = New Point(660, 18)
+            cboStatus.Location = New Point(660, 15)
             cboStatus.Name = "cboStatus"
-            cboStatus.Size = New Size(146, 28)
+            cboStatus.Size = New Size(146, 36)
             '
             ' btnRefresh
             '
@@ -299,8 +297,8 @@ Namespace Forms.Admin.Views
         Friend WithEvents kpiCakupanEdom As Mutu.Controls.MetricStatCard
         Friend WithEvents pnlToolbarCard As Mutu.Controls.RoundedPanel
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
-        Friend WithEvents cboProdi As ComboBox
-        Friend WithEvents cboStatus As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboStatus As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnExport As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableCard As Mutu.Controls.RoundedPanel

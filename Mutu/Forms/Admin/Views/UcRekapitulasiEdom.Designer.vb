@@ -37,9 +37,9 @@ Namespace Forms.Admin.Views
             cardPilarD = New Mutu.Controls.PillarScoreCard()
             pnlToolbarCard = New Mutu.Controls.RoundedPanel()
             txtSearch = New Mutu.Controls.RoundedTextBox()
-            cboSemester = New ComboBox()
-            cboProdi = New ComboBox()
-            cboPredikat = New ComboBox()
+            cboSemester = New Mutu.Controls.RoundedComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
+            cboPredikat = New Mutu.Controls.RoundedComboBox()
             btnRefresh = New Mutu.Controls.RoundedButton()
             btnExport = New Mutu.Controls.RoundedButton()
             pnlTableCard = New Mutu.Controls.RoundedPanel()
@@ -110,7 +110,7 @@ Namespace Forms.Admin.Views
             kpiSebaranPredikat.Dock = DockStyle.Fill
             kpiSebaranPredikat.Margin = New Padding(6, 0, 6, 0)
             kpiSebaranPredikat.Name = "kpiSebaranPredikat"
-            kpiSebaranPredikat.SubtitleText = "0 Baik • 0 Perlu Pembinaan"
+            kpiSebaranPredikat.SubtitleText = "0 Baik / 0 Perlu Pembinaan"
             kpiSebaranPredikat.TitleText = "SEBARAN PREDIKAT KELAS"
             kpiSebaranPredikat.ValueText = "0 Sangat Baik"
             '
@@ -272,35 +272,32 @@ Namespace Forms.Admin.Views
             ' cboSemester
             '
             cboSemester.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboSemester.BackColor = Color.White
-            cboSemester.DropDownStyle = ComboBoxStyle.DropDownList
+            cboSemester.BackColor = Color.Transparent
             cboSemester.Font = New Font("Segoe UI", 9.0!)
             cboSemester.ForeColor = Color.FromArgb(51, 65, 85)
-            cboSemester.Location = New Point(294, 18)
+            cboSemester.Location = New Point(294, 15)
             cboSemester.Name = "cboSemester"
-            cboSemester.Size = New Size(162, 28)
+            cboSemester.Size = New Size(162, 36)
             '
             ' cboProdi
             '
             cboProdi.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboProdi.BackColor = Color.White
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
+            cboProdi.BackColor = Color.Transparent
             cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.ForeColor = Color.FromArgb(51, 65, 85)
-            cboProdi.Location = New Point(466, 18)
+            cboProdi.Location = New Point(466, 15)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(180, 28)
+            cboProdi.Size = New Size(180, 36)
             '
             ' cboPredikat
             '
             cboPredikat.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            cboPredikat.BackColor = Color.White
-            cboPredikat.DropDownStyle = ComboBoxStyle.DropDownList
+            cboPredikat.BackColor = Color.Transparent
             cboPredikat.Font = New Font("Segoe UI", 9.0!)
             cboPredikat.ForeColor = Color.FromArgb(51, 65, 85)
-            cboPredikat.Location = New Point(656, 18)
+            cboPredikat.Location = New Point(656, 15)
             cboPredikat.Name = "cboPredikat"
-            cboPredikat.Size = New Size(150, 28)
+            cboPredikat.Size = New Size(150, 36)
             '
             ' btnRefresh
             '
@@ -467,9 +464,9 @@ Namespace Forms.Admin.Views
         Friend WithEvents cardPilarD As Mutu.Controls.PillarScoreCard
         Friend WithEvents pnlToolbarCard As Mutu.Controls.RoundedPanel
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
-        Friend WithEvents cboSemester As ComboBox
-        Friend WithEvents cboProdi As ComboBox
-        Friend WithEvents cboPredikat As ComboBox
+        Friend WithEvents cboSemester As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
+        Friend WithEvents cboPredikat As Mutu.Controls.RoundedComboBox
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnExport As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableCard As Mutu.Controls.RoundedPanel

@@ -31,7 +31,7 @@ Namespace Forms.Admin.Dialogs
             lblJenisMatkul = New Label()
             cboJenisMatkul = New ComboBox()
             lblProdi = New Label()
-            cboProdi = New ComboBox()
+            cboProdi = New Mutu.Controls.RoundedComboBox()
             lblSemester = New Label()
             nudSemester = New NumericUpDown()
             pnlEdomBox = New Mutu.Controls.RoundedPanel()
@@ -172,11 +172,10 @@ Namespace Forms.Admin.Dialogs
             '
             ' cboProdi
             '
-            cboProdi.DropDownStyle = ComboBoxStyle.DropDownList
-            cboProdi.Font = New Font("Segoe UI", 9.5!)
+            cboProdi.Font = New Font("Segoe UI", 9.0!)
             cboProdi.Location = New Point(24, 296)
             cboProdi.Name = "cboProdi"
-            cboProdi.Size = New Size(320, 28)
+            cboProdi.Size = New Size(320, 34)
             '
             ' lblSemester
             '
@@ -317,7 +316,7 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents lblJenisMatkul As Label
         Friend WithEvents cboJenisMatkul As ComboBox
         Friend WithEvents lblProdi As Label
-        Friend WithEvents cboProdi As ComboBox
+        Friend WithEvents cboProdi As Mutu.Controls.RoundedComboBox
         Friend WithEvents lblSemester As Label
         Friend WithEvents nudSemester As NumericUpDown
         Friend WithEvents pnlEdomBox As Mutu.Controls.RoundedPanel
