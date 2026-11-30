@@ -217,23 +217,28 @@ Namespace Forms.Admin.Views
 
         Private Sub BindKpiAndPillars(kpi As RekapitulasiKpiSummary)
             Dim indeksPred As String = If(kpi.IndeksMutuJurusan > 0D, AdminExportHelper.ResolvePredicate(kpi.IndeksMutuJurusan), "Belum Ada Data")
-            kpiIndeksMutu.ValueText = $"{kpi.IndeksMutuJurusan.ToString("0.00", CultureInfo.InvariantCulture)} / 100"
+            kpiIndeksMutu.ValueText = kpi.IndeksMutuJurusan.ToString("0.00", CultureInfo.InvariantCulture)
+            kpiIndeksMutu.UnitText = "/ 100"
+            kpiIndeksMutu.ValueColor = ThemeColors.PrimarySidebarIndigo
             kpiIndeksMutu.BadgeText = indeksPred
             kpiIndeksMutu.BadgeVariant = AdminExportHelper.ResolvePredicateBadge(indeksPred)
-            kpiIndeksMutu.SubtitleText = "Inferensi Fuzzy Mamdani (Skala 20–100)"
+            kpiIndeksMutu.SubtitleText = "Inferensi Fuzzy Mamdani (Skala 20-100)"
 
-            kpiSebaranPredikat.ValueText = $"{kpi.JumlahSangatBaik.ToString("N0", IdCulture)} Sangat Baik"
+            kpiSebaranPredikat.ValueText = kpi.JumlahSangatBaik.ToString("N0", IdCulture)
+            kpiSebaranPredikat.UnitText = "Sangat Baik"
             kpiSebaranPredikat.BadgeText = $"{kpi.TotalKelasWajib.ToString("N0", IdCulture)} Kelas"
             kpiSebaranPredikat.BadgeVariant = If(kpi.JumlahSangatBaik > 0, BadgeVariant.Success, BadgeVariant.Neutral)
             kpiSebaranPredikat.SubtitleText = $"{kpi.JumlahBaik} Kelas Baik / {kpi.JumlahPerluPembinaan} Perlu Pembinaan"
 
             Dim respPct As Decimal = If(kpi.TotalMahasiswaAktif > 0, Math.Round((kpi.TotalRespondenTervalidasi * 100D) / kpi.TotalMahasiswaAktif, 1), 0D)
-            kpiResponden.ValueText = $"{kpi.TotalRespondenTervalidasi.ToString("N0", IdCulture)} Mhs"
+            kpiResponden.ValueText = kpi.TotalRespondenTervalidasi.ToString("N0", IdCulture)
+            kpiResponden.UnitText = "Mhs"
             kpiResponden.BadgeText = $"{respPct.ToString("0.0", CultureInfo.InvariantCulture)}%"
             kpiResponden.BadgeVariant = If(respPct >= 80D, BadgeVariant.Success, If(respPct > 0D, BadgeVariant.Info, BadgeVariant.Neutral))
             kpiResponden.SubtitleText = $"Dari {kpi.TotalMahasiswaAktif.ToString("N0", IdCulture)} Mhs Aktif"
 
             kpiTertinggi.ValueText = kpi.CapaianTertinggi.ToString("0.00", CultureInfo.InvariantCulture)
+            kpiTertinggi.UnitText = "/ 100"
             If kpi.CapaianTertinggi > 0D AndAlso Not String.IsNullOrWhiteSpace(kpi.CapaianTertinggiMatkul) Then
                 kpiTertinggi.BadgeText = If(String.IsNullOrWhiteSpace(kpi.CapaianTertinggiKelas), "Tertinggi", kpi.CapaianTertinggiKelas)
                 kpiTertinggi.BadgeVariant = BadgeVariant.Success

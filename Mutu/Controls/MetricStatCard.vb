@@ -8,7 +8,7 @@ Namespace Controls
 
     ''' <summary>
     ''' Kartu KPI standar dengan permukaan putih bersih, border 1px #E2E8F0,
-    ''' dan angka utama ber-tipografi monospace agar mudah dipindai sejajar.
+    ''' angka utama monospace, unit teks inline opsional, serta indikator teks semantik di kanan atas.
     ''' </summary>
     Public Class MetricStatCard
         Inherits Control
@@ -16,16 +16,19 @@ Namespace Controls
         Private _cornerRadius As Integer = 10
         Private _titleText As String = "Judul Metrik"
         Private _valueText As String = "0"
+        Private _unitText As String = String.Empty
         Private _subtitleText As String = String.Empty
         Private _badgeText As String = String.Empty
         Private _badgeVariant As BadgeVariant = BadgeVariant.Neutral
         Private _accentColor As Color = ThemeColors.PrimaryIndigo
+        Private _valueColor As Color = ThemeColors.TextHeading
         Private _showTopAccent As Boolean = False
 
-        Private _titleFont As New Font("Segoe UI", 9.0!, FontStyle.Bold)
-        Private _valueFont As New Font("Consolas", 21.0!, FontStyle.Bold)
-        Private _subtitleFont As New Font("Segoe UI", 8.5!, FontStyle.Regular)
-        Private _badgeFont As New Font("Segoe UI", 8.0!, FontStyle.Bold)
+        Private _titleFont As New Font("Segoe UI", 8.0!, FontStyle.Bold)
+        Private _valueFont As New Font("Consolas", 19.5!, FontStyle.Bold)
+        Private _unitFont As New Font("Segoe UI", 9.0!, FontStyle.Regular)
+        Private _subtitleFont As New Font("Segoe UI", 8.0!, FontStyle.Regular)
+        Private _badgeFont As New Font("Segoe UI", 8.25!, FontStyle.Bold)
 
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or
@@ -68,6 +71,28 @@ Namespace Controls
             End Get
             Set(value As String)
                 _valueText = If(value, String.Empty)
+                Invalidate()
+            End Set
+        End Property
+
+        <Category("Appearance")>
+        Public Property UnitText As String
+            Get
+                Return _unitText
+            End Get
+            Set(value As String)
+                _unitText = If(value, String.Empty)
+                Invalidate()
+            End Set
+        End Property
+
+        <Category("Appearance")>
+        Public Property ValueColor As Color
+            Get
+                Return _valueColor
+            End Get
+            Set(value As Color)
+                _valueColor = value
                 Invalidate()
             End Set
         End Property
@@ -131,6 +156,7 @@ Namespace Controls
             If disposing Then
                 _titleFont.Dispose()
                 _valueFont.Dispose()
+                _unitFont.Dispose()
                 _subtitleFont.Dispose()
                 _badgeFont.Dispose()
             End If
@@ -168,16 +194,17 @@ Namespace Controls
 
             If Not String.IsNullOrWhiteSpace(_badgeText) Then
                 Dim badgeSize As Size = TextRenderer.MeasureText(
+                    e.Graphics,
                     _badgeText,
                     _badgeFont,
                     New Size(Integer.MaxValue, Integer.MaxValue),
-                    TextFormatFlags.NoPadding)
+                    TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine)
 
-                Dim pillW As Integer = Math.Min(contentWidth \ 2, badgeSize.Width + 16)
-                Dim pillH As Integer = Math.Max(20, badgeSize.Height + 6)
-                Dim pillRect As New RectangleF(Width - Padding.Right - pillW, currentY - 1, pillW, pillH)
-                DrawInlineBadge(e.Graphics, pillRect, _badgeText)
-                badgeWidthUsed = pillW + 8
+                Dim maxMetaW As Integer = Math.Max(48, (contentWidth * 45) \ 100)
+                Dim tagW As Integer = Math.Min(maxMetaW, badgeSize.Width + 6)
+                Dim tagRect As New Rectangle(Width - Padding.Right - tagW, currentY, tagW, 20)
+                DrawInlineMetaText(e.Graphics, tagRect, _badgeText)
+                badgeWidthUsed = tagW + 8
             End If
 
             Dim titleRect As New Rectangle(
@@ -198,77 +225,85 @@ Namespace Controls
             DrawFittedValueText(e.Graphics, _valueText, valueRect)
 
             If Not String.IsNullOrWhiteSpace(_subtitleText) Then
-                Dim subtitleRect As New Rectangle(Padding.Left, Height - Padding.Bottom - 18, contentWidth, 18)
+                Dim subtitleRect As New Rectangle(Padding.Left, Height - Padding.Bottom - 16, contentWidth, 16)
                 TextRenderer.DrawText(
                     e.Graphics,
                     _subtitleText,
                     _subtitleFont,
                     subtitleRect,
-                    ThemeColors.TextSecondary,
+                    ThemeColors.TextMuted,
                     TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
             End If
         End Sub
 
-        Private Sub DrawInlineBadge(g As Graphics, bounds As RectangleF, text As String)
+        Private Sub DrawInlineMetaText(g As Graphics, bounds As Rectangle, text As String)
             Dim palette As BadgePalette = BadgeLabel.ResolveBadgePalette(_badgeVariant)
-
-            Using path As GraphicsPath = CreateRoundedRectPath(bounds, bounds.Height / 2.0F)
-                Using fillBrush As New SolidBrush(palette.FillColor)
-                    g.FillPath(fillBrush, path)
-                End Using
-                Using borderPen As New Pen(palette.BorderColor, 1.0F)
-                    g.DrawPath(borderPen, path)
-                End Using
-            End Using
-
             TextRenderer.DrawText(
                 g,
                 text,
                 _badgeFont,
-                Rectangle.Round(bounds),
+                bounds,
                 palette.TextColor,
-                TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+                TextFormatFlags.Right Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine Or TextFormatFlags.NoPadding Or TextFormatFlags.EndEllipsis)
         End Sub
 
         Private Sub DrawFittedValueText(g As Graphics, text As String, bounds As Rectangle)
-            Dim measured As Size = TextRenderer.MeasureText(
-                text,
-                _valueFont,
-                New Size(Integer.MaxValue, Integer.MaxValue),
-                TextFormatFlags.NoPadding)
+            Dim hasUnit As Boolean = Not String.IsNullOrWhiteSpace(_unitText)
+            Dim unitWidth As Integer = 0
+            If hasUnit Then
+                unitWidth = TextRenderer.MeasureText(_unitText, _unitFont, New Size(Integer.MaxValue, Integer.MaxValue), TextFormatFlags.NoPadding).Width + 8
+            End If
 
-            If measured.Width <= bounds.Width Then
+            Dim availValW As Integer = Math.Max(40, bounds.Width - If(hasUnit, Math.Min(unitWidth, bounds.Width \ 2), 0))
+            Dim usedFont As Font = _valueFont
+            Dim ownedFont As Font = Nothing
+            Dim valSize As Size = TextRenderer.MeasureText(text, _valueFont, New Size(Integer.MaxValue, Integer.MaxValue), TextFormatFlags.NoPadding)
+
+            If valSize.Width > availValW Then
+                Dim fitSize As Single = _valueFont.Size
+                While fitSize > 13.0F
+                    fitSize -= 0.5F
+                    Dim candidate As New Font(_valueFont.FontFamily, fitSize, _valueFont.Style)
+                    Dim checkSize As Size = TextRenderer.MeasureText(text, candidate, New Size(Integer.MaxValue, Integer.MaxValue), TextFormatFlags.NoPadding)
+                    If checkSize.Width <= availValW OrElse fitSize <= 13.0F Then
+                        ownedFont = candidate
+                        usedFont = candidate
+                        valSize = checkSize
+                        Exit While
+                    End If
+                    candidate.Dispose()
+                End While
+            End If
+
+            Try
+                Dim valDrawRect As New Rectangle(bounds.X, bounds.Y, Math.Min(bounds.Width, valSize.Width + 4), bounds.Height)
                 TextRenderer.DrawText(
                     g,
                     text,
-                    _valueFont,
-                    bounds,
-                    ThemeColors.TextHeading,
-                    TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
-                Return
-            End If
+                    usedFont,
+                    valDrawRect,
+                    _valueColor,
+                    TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine Or TextFormatFlags.NoPadding)
 
-            Dim fitSize As Single = _valueFont.Size
-            While fitSize > 13.5F
-                fitSize -= 0.5F
-                Using candidate As New Font(_valueFont.FontFamily, fitSize, _valueFont.Style)
-                    Dim sizeCheck As Size = TextRenderer.MeasureText(
-                        text,
-                        candidate,
-                        New Size(Integer.MaxValue, Integer.MaxValue),
-                        TextFormatFlags.NoPadding)
-                    If sizeCheck.Width <= bounds.Width OrElse fitSize <= 13.5F Then
+                If hasUnit Then
+                    Dim unitX As Integer = bounds.X + valSize.Width + 6
+                    Dim remW As Integer = bounds.Right - unitX
+                    If remW > 14 Then
+                        Dim unitRect As New Rectangle(unitX, bounds.Y + 6, remW, bounds.Height - 6)
                         TextRenderer.DrawText(
                             g,
-                            text,
-                            candidate,
-                            bounds,
-                            ThemeColors.TextHeading,
+                            _unitText,
+                            _unitFont,
+                            unitRect,
+                            ThemeColors.TextMuted,
                             TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
-                        Return
                     End If
-                End Using
-            End While
+                End If
+            Finally
+                If ownedFont IsNot Nothing Then
+                    ownedFont.Dispose()
+                End If
+            End Try
         End Sub
 
     End Class
