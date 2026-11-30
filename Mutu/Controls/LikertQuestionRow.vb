@@ -7,18 +7,19 @@ Imports Mutu.Common
 Namespace Controls
 
     ''' <summary>
-    ''' Baris butir instrumen evaluasi EDOM dengan teks pernyataan yang responsif
-    ''' dan 5 pilihan skala Likert (1 = Sangat Kurang s.d. 5 = Sangat Baik).
+    ''' Baris butir instrumen evaluasi EDOM ringkas horizontal sesuai desain Figma:
+    ''' nomor butir di kiri, teks pernyataan di tengah, dan 5 tombol kotak skala Likert [1..5] di kanan.
+    ''' Mendukung navigasi keyboard angka 1-5 serta panah kiri/kanan.
     ''' </summary>
     Public Class LikertQuestionRow
         Inherits Control
 
         Private Shared ReadOnly ScaleLabels As String() = {
-            "Sangat Kurang",
-            "Kurang",
-            "Cukup",
-            "Baik",
-            "Sangat Baik"
+            "1 - Sangat Kurang",
+            "2 - Kurang",
+            "3 - Cukup",
+            "4 - Baik",
+            "5 - Sangat Baik"
         }
 
         Private _questionId As Integer
@@ -28,14 +29,16 @@ Namespace Controls
         Private _selectedScore As Integer? = Nothing
         Private _hasValidationError As Boolean = False
         Private _hoveredOption As Integer = 0
+        Private _showBottomDivider As Boolean = True
 
         Private ReadOnly _optionRects(4) As Rectangle
-        Private ReadOnly _badgeFont As New Font("Consolas", 9.0!, FontStyle.Bold)
-        Private ReadOnly _questionFont As New Font("Segoe UI", 9.5!, FontStyle.Regular)
-        Private ReadOnly _scoreFont As New Font("Consolas", 10.5!, FontStyle.Bold)
-        Private ReadOnly _scaleLabelFont As New Font("Segoe UI", 7.75!, FontStyle.Regular)
+        Private ReadOnly _badgeFont As New Font("Consolas", 8.25!, FontStyle.Bold)
+        Private ReadOnly _questionFont As New Font("Segoe UI", 9.0!, FontStyle.Regular)
+        Private ReadOnly _scoreFont As New Font("Consolas", 9.25!, FontStyle.Bold)
+        Private ReadOnly _tooltip As New ToolTip()
 
         Private _questionBounds As Rectangle = Rectangle.Empty
+        Private _lastTipOption As Integer = 0
 
         Public Event ScoreChanged As EventHandler
 
@@ -47,9 +50,9 @@ Namespace Controls
                      ControlStyles.Selectable, True)
 
             TabStop = True
-            BackColor = ThemeColors.PageBackground
-            Padding = New Padding(16, 14, 16, 14)
-            Size = New Size(720, 114)
+            BackColor = ThemeColors.SurfaceWhite
+            Padding = New Padding(20, 11, 20, 11)
+            Size = New Size(900, 52)
             UpdateLayoutGeometry()
         End Sub
 
@@ -96,6 +99,17 @@ Namespace Controls
             End Set
         End Property
 
+        <Category("Appearance")>
+        Public Property ShowBottomDivider As Boolean
+            Get
+                Return _showBottomDivider
+            End Get
+            Set(value As Boolean)
+                _showBottomDivider = value
+                Invalidate()
+            End Set
+        End Property
+
         <Category("Data")>
         Public Property SelectedScore As Integer?
             Get
@@ -134,7 +148,7 @@ Namespace Controls
                 _badgeFont.Dispose()
                 _questionFont.Dispose()
                 _scoreFont.Dispose()
-                _scaleLabelFont.Dispose()
+                _tooltip.Dispose()
             End If
             MyBase.Dispose(disposing)
         End Sub
@@ -145,10 +159,15 @@ Namespace Controls
         End Sub
 
         Private Sub UpdateLayoutGeometry()
-            Dim innerWidth As Integer = Math.Max(220, Width - Padding.Horizontal)
-            Const numberBadgeWidth As Integer = 34
+            Const numberBoxW As Integer = 28
             Const textGap As Integer = 12
-            Dim textWidth As Integer = Math.Max(140, innerWidth - numberBadgeWidth - textGap)
+            Const optionSize As Integer = 32
+            Const optionGap As Integer = 6
+            Const optionsBlockW As Integer = (optionSize * 5) + (optionGap * 4)
+            Const optionsLeftGap As Integer = 20
+
+            Dim innerW As Integer = Math.Max(360, Width - Padding.Horizontal)
+            Dim textWidth As Integer = Math.Max(160, innerW - numberBoxW - textGap - optionsLeftGap - optionsBlockW)
 
             Dim measured As Size = TextRenderer.MeasureText(
                 _questionText,
@@ -156,23 +175,21 @@ Namespace Controls
                 New Size(textWidth, Integer.MaxValue),
                 TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl)
 
-            Dim textHeight As Integer = Math.Max(22, measured.Height)
-            _questionBounds = New Rectangle(Padding.Left + numberBadgeWidth + textGap, Padding.Top, textWidth, textHeight)
-
-            Dim optionsTop As Integer = _questionBounds.Bottom + 12
-            Const optionHeight As Integer = 46
-            Const optionGap As Integer = 8
-            Dim optionWidth As Integer = Math.Max(64, (innerWidth - (optionGap * 4)) \ 5)
-
-            For i As Integer = 0 To 4
-                Dim x As Integer = Padding.Left + i * (optionWidth + optionGap)
-                _optionRects(i) = New Rectangle(x, optionsTop, optionWidth, optionHeight)
-            Next
-
-            Dim requiredHeight As Integer = optionsTop + optionHeight + Padding.Bottom
-            If Height <> requiredHeight Then
-                Height = requiredHeight
+            Dim contentH As Integer = Math.Max(optionSize, measured.Height)
+            Dim requiredH As Integer = contentH + Padding.Vertical
+            If Height <> requiredH Then
+                Height = requiredH
             End If
+
+            Dim textTop As Integer = (Height - measured.Height) \ 2
+            _questionBounds = New Rectangle(Padding.Left + numberBoxW + textGap, Math.Max(Padding.Top, textTop), textWidth, Math.Max(20, measured.Height))
+
+            Dim optionsStartX As Integer = Width - Padding.Right - optionsBlockW
+            Dim optionsTop As Integer = (Height - optionSize) \ 2
+            For i As Integer = 0 To 4
+                Dim x As Integer = optionsStartX + i * (optionSize + optionGap)
+                _optionRects(i) = New Rectangle(x, optionsTop, optionSize, optionSize)
+            Next
         End Sub
 
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
@@ -180,26 +197,25 @@ Namespace Controls
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
             e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality
 
-            Dim cardFill As Color = If(_hasValidationError, ThemeColors.RoseErrorBg, ThemeColors.SurfaceWhite)
-            Dim cardBorder As Color = If(_hasValidationError,
-                                         ThemeColors.RoseError,
-                                         If(Focused, ThemeColors.PrimaryIndigo, ThemeColors.BorderLight))
-
-            Dim cardRect As New RectangleF(0.5F, 0.5F, Width - 1.5F, Height - 1.5F)
-            Using cardPath As GraphicsPath = CreateRoundedRectPath(cardRect, 10.0F)
-                Using fillBrush As New SolidBrush(cardFill)
-                    e.Graphics.FillPath(fillBrush, cardPath)
-                End Using
-                Using borderPen As New Pen(cardBorder, If(_hasValidationError OrElse Focused, 1.4F, 1.0F))
-                    e.Graphics.DrawPath(borderPen, cardPath)
-                End Using
+            Dim rowFill As Color = If(_hasValidationError,
+                                      ThemeColors.RoseErrorBg,
+                                      If(Focused, Color.FromArgb(248, 250, 255), ThemeColors.SurfaceWhite))
+            Using bgBrush As New SolidBrush(rowFill)
+                e.Graphics.FillRectangle(bgBrush, ClientRectangle)
             End Using
 
-            ' Nomor butir
-            Dim numRect As New RectangleF(Padding.Left, Padding.Top, 34.0F, 24.0F)
+            If _hasValidationError Then
+                Using errBar As New SolidBrush(ThemeColors.RoseError)
+                    e.Graphics.FillRectangle(errBar, 0, 0, 3, Height)
+                End Using
+            End If
+
+            ' Nomor butir (kotak kecil 4px soft-square)
+            Dim numY As Single = (Height - 24.0F) / 2.0F
+            Dim numRect As New RectangleF(Padding.Left, numY, 28.0F, 24.0F)
             Dim numBg As Color = If(_selectedScore.HasValue, Color.FromArgb(238, 242, 255), ThemeColors.SubtleBackground)
-            Dim numFg As Color = If(_selectedScore.HasValue, ThemeColors.PrimaryIndigo, ThemeColors.TextSecondary)
-            Using numPath As GraphicsPath = CreateRoundedRectPath(numRect, 6.0F)
+            Dim numFg As Color = If(_selectedScore.HasValue, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextMuted)
+            Using numPath As GraphicsPath = CreateRoundedRectPath(numRect, 4.0F)
                 Using brush As New SolidBrush(numBg)
                     e.Graphics.FillPath(brush, numPath)
                 End Using
@@ -210,7 +226,7 @@ Namespace Controls
                 _badgeFont,
                 Rectangle.Round(numRect),
                 numFg,
-                TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
+                TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
 
             ' Teks pertanyaan
             TextRenderer.DrawText(
@@ -219,9 +235,9 @@ Namespace Controls
                 _questionFont,
                 _questionBounds,
                 ThemeColors.TextHeading,
-                TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl)
+                TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl Or TextFormatFlags.NoPrefix)
 
-            ' 5 pilihan skala Likert
+            ' 5 tombol kotak angka [1] [2] [3] [4] [5]
             For i As Integer = 0 To 4
                 Dim scoreValue As Integer = i + 1
                 Dim isSelected As Boolean = _selectedScore.HasValue AndAlso _selectedScore.Value = scoreValue
@@ -231,53 +247,46 @@ Namespace Controls
                 Dim boxFill As Color
                 Dim boxBorder As Color
                 Dim scoreColor As Color
-                Dim labelColor As Color
 
                 If isSelected Then
-                    boxFill = ThemeColors.PrimaryIndigo
-                    boxBorder = ThemeColors.PrimaryIndigo
+                    boxFill = ThemeColors.PrimarySidebarIndigo
+                    boxBorder = ThemeColors.PrimarySidebarIndigo
                     scoreColor = Color.White
-                    labelColor = ThemeColors.BrandHeroSubtitle
                 ElseIf isHovered Then
                     boxFill = Color.FromArgb(238, 242, 255)
-                    boxBorder = ThemeColors.PrimaryIndigo
-                    scoreColor = ThemeColors.PrimaryIndigo
-                    labelColor = ThemeColors.TextBody
+                    boxBorder = ThemeColors.PrimarySidebarIndigo
+                    scoreColor = ThemeColors.PrimarySidebarIndigo
                 Else
-                    boxFill = ThemeColors.PageBackground
+                    boxFill = ThemeColors.SurfaceWhite
                     boxBorder = ThemeColors.BorderLight
-                    scoreColor = ThemeColors.TextHeading
-                    labelColor = ThemeColors.TextMuted
+                    scoreColor = ThemeColors.TextSecondary
                 End If
 
-                Dim optF As New RectangleF(boxRect.X, boxRect.Y, boxRect.Width, boxRect.Height)
-                Using optPath As GraphicsPath = CreateRoundedRectPath(optF, 8.0F)
+                Dim optF As New RectangleF(boxRect.X, boxRect.Y, boxRect.Width - 1, boxRect.Height - 1)
+                Using optPath As GraphicsPath = CreateRoundedRectPath(optF, 6.0F)
                     Using optBrush As New SolidBrush(boxFill)
                         e.Graphics.FillPath(optBrush, optPath)
                     End Using
-                    Using optPen As New Pen(boxBorder, If(isSelected OrElse isHovered, 1.4F, 1.0F))
+                    Using optPen As New Pen(boxBorder, If(isSelected OrElse isHovered, 1.25F, 1.0F))
                         e.Graphics.DrawPath(optPen, optPath)
                     End Using
                 End Using
 
-                Dim numTopRect As New Rectangle(boxRect.X, boxRect.Y + 4, boxRect.Width, 20)
                 TextRenderer.DrawText(
                     e.Graphics,
                     scoreValue.ToString(),
                     _scoreFont,
-                    numTopRect,
+                    boxRect,
                     scoreColor,
-                    TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
-
-                Dim lblBottomRect As New Rectangle(boxRect.X + 4, boxRect.Y + 23, Math.Max(10, boxRect.Width - 8), 18)
-                TextRenderer.DrawText(
-                    e.Graphics,
-                    ScaleLabels(i),
-                    _scaleLabelFont,
-                    lblBottomRect,
-                    labelColor,
-                    TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+                    TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
             Next
+
+            If _showBottomDivider Then
+                e.Graphics.SmoothingMode = SmoothingMode.Default
+                Using linePen As New Pen(Color.FromArgb(241, 245, 249), 1.0F)
+                    e.Graphics.DrawLine(linePen, Padding.Left, Height - 1, Width - Padding.Right, Height - 1)
+                End Using
+            End If
         End Sub
 
         Protected Overrides Sub OnMouseMove(e As MouseEventArgs)
@@ -286,6 +295,13 @@ Namespace Controls
             If hit <> _hoveredOption Then
                 _hoveredOption = hit
                 Cursor = If(hit > 0, Cursors.Hand, Cursors.Default)
+                If hit >= 1 AndAlso hit <= 5 AndAlso hit <> _lastTipOption Then
+                    _lastTipOption = hit
+                    _tooltip.SetToolTip(Me, ScaleLabels(hit - 1))
+                ElseIf hit = 0 AndAlso _lastTipOption <> 0 Then
+                    _lastTipOption = 0
+                    _tooltip.SetToolTip(Me, String.Empty)
+                End If
                 Invalidate()
             End If
         End Sub
@@ -294,48 +310,20 @@ Namespace Controls
             MyBase.OnMouseLeave(e)
             If _hoveredOption <> 0 Then
                 _hoveredOption = 0
+                _lastTipOption = 0
                 Cursor = Cursors.Default
                 Invalidate()
             End If
         End Sub
 
-        Protected Overrides Sub OnMouseClick(e As MouseEventArgs)
-            MyBase.OnMouseClick(e)
+        Protected Overrides Sub OnMouseDown(e As MouseEventArgs)
+            MyBase.OnMouseDown(e)
             If e.Button <> MouseButtons.Left Then Return
             Focus()
             Dim hit As Integer = HitTestOption(e.Location)
-            If hit > 0 Then
+            If hit >= 1 AndAlso hit <= 5 Then
                 SelectedScore = hit
             End If
-        End Sub
-
-        Protected Overrides Function IsInputKey(keyData As Keys) As Boolean
-            Select Case keyData
-                Case Keys.Left, Keys.Right
-                    Return True
-                Case Else
-                    Return MyBase.IsInputKey(keyData)
-            End Select
-        End Function
-
-        Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
-            MyBase.OnKeyDown(e)
-            Select Case e.KeyCode
-                Case Keys.D1, Keys.NumPad1
-                    SelectedScore = 1
-                Case Keys.D2, Keys.NumPad2
-                    SelectedScore = 2
-                Case Keys.D3, Keys.NumPad3
-                    SelectedScore = 3
-                Case Keys.D4, Keys.NumPad4
-                    SelectedScore = 4
-                Case Keys.D5, Keys.NumPad5
-                    SelectedScore = 5
-                Case Keys.Left
-                    SelectedScore = If(_selectedScore.HasValue, Math.Max(1, _selectedScore.Value - 1), 1)
-                Case Keys.Right
-                    SelectedScore = If(_selectedScore.HasValue, Math.Min(5, _selectedScore.Value + 1), 5)
-            End Select
         End Sub
 
         Protected Overrides Sub OnGotFocus(e As EventArgs)
@@ -348,9 +336,46 @@ Namespace Controls
             Invalidate()
         End Sub
 
-        Private Function HitTestOption(point As Point) As Integer
+        Protected Overrides Function IsInputKey(keyData As Keys) As Boolean
+            Select Case keyData
+                Case Keys.Left, Keys.Right, Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5,
+                     Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad4, Keys.NumPad5
+                    Return True
+                Case Else
+                    Return MyBase.IsInputKey(keyData)
+            End Select
+        End Function
+
+        Protected Overrides Sub OnKeyDown(e As KeyEventArgs)
+            MyBase.OnKeyDown(e)
+            Select Case e.KeyCode
+                Case Keys.D1, Keys.NumPad1
+                    SelectedScore = 1
+                    e.Handled = True
+                Case Keys.D2, Keys.NumPad2
+                    SelectedScore = 2
+                    e.Handled = True
+                Case Keys.D3, Keys.NumPad3
+                    SelectedScore = 3
+                    e.Handled = True
+                Case Keys.D4, Keys.NumPad4
+                    SelectedScore = 4
+                    e.Handled = True
+                Case Keys.D5, Keys.NumPad5
+                    SelectedScore = 5
+                    e.Handled = True
+                Case Keys.Left
+                    SelectedScore = If(_selectedScore.HasValue, Math.Max(1, _selectedScore.Value - 1), 1)
+                    e.Handled = True
+                Case Keys.Right
+                    SelectedScore = If(_selectedScore.HasValue, Math.Min(5, _selectedScore.Value + 1), 5)
+                    e.Handled = True
+            End Select
+        End Sub
+
+        Private Function HitTestOption(pt As Point) As Integer
             For i As Integer = 0 To 4
-                If _optionRects(i).Contains(point) Then
+                If _optionRects(i).Contains(pt) Then
                     Return i + 1
                 End If
             Next
