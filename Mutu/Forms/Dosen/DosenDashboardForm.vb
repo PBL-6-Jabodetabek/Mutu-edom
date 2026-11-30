@@ -60,8 +60,7 @@ Namespace Forms.Dosen
             dgvCourses.Columns.Clear()
             dgvCourses.AutoGenerateColumns = False
 
-            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 4, .MinimumWidth = 36})
-            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colMatkul", .HeaderText = "Mata Kuliah & Kelas", .FillWeight = 28, .MinimumWidth = 210})
+            dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colMatkul", .HeaderText = "Mata Kuliah", .FillWeight = 30, .MinimumWidth = 220})
             dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPedagogik", .HeaderText = "Pedagogik", .FillWeight = 9, .MinimumWidth = 78})
             dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colProfesional", .HeaderText = "Profesional", .FillWeight = 9, .MinimumWidth = 80})
             dgvCourses.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKepribadian", .HeaderText = "Kepribadian", .FillWeight = 9, .MinimumWidth = 82})
@@ -79,13 +78,12 @@ Namespace Forms.Dosen
             })
 
             dgvCourses.DefaultCellStyle.WrapMode = DataGridViewTriState.True
-            dgvCourses.RowTemplate.Height = 54
+            dgvCourses.RowTemplate.Height = 56
             dgvCourses.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None
 
-            dgvCourses.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
             For Each colName In {"colPedagogik", "colProfesional", "colKepribadian", "colSosial", "colNilai", "colResponden"}
                 dgvCourses.Columns(colName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-                dgvCourses.Columns(colName).DefaultCellStyle.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
+                dgvCourses.Columns(colName).DefaultCellStyle.Font = New Font("Consolas", 9.0!, FontStyle.Regular)
             Next
             dgvCourses.Columns("colNilai").DefaultCellStyle.Font = New Font("Consolas", 9.5!, FontStyle.Bold)
         End Sub
@@ -115,7 +113,8 @@ Namespace Forms.Dosen
             topNavbar.UserMetaText = $"NIP: {_dashboard.Profile.Nip}"
 
             If _dashboard.ActiveSemester IsNot Nothing Then
-                topNavbar.PeriodText = _dashboard.ActiveSemester.NamaSemester
+                Dim semName As String = _dashboard.ActiveSemester.NamaSemester.Trim()
+                topNavbar.PeriodText = If(semName.StartsWith("Semester", StringComparison.OrdinalIgnoreCase), semName, $"Semester {semName}")
             Else
                 topNavbar.PeriodText = "Belum Ada Periode Aktif"
             End If
@@ -193,10 +192,10 @@ Namespace Forms.Dosen
                                        "Rata-rata: 0.00")
             lblPillarAvg.Text = avgText
 
-            BindSinglePillar(cardPilarA, "A. Pedagogik (9 Poin)", FindPillar("A"))
-            BindSinglePillar(cardPilarB, "B. Profesional (8 Poin)", FindPillar("B"))
-            BindSinglePillar(cardPilarC, "C. Kepribadian (6 Poin)", FindPillar("C"))
-            BindSinglePillar(cardPilarD, "D. Sosial (4 Poin)", FindPillar("D"))
+            BindSinglePillar(cardPilarA, "A. Pedagogik", 9, FindPillar("A"))
+            BindSinglePillar(cardPilarB, "B. Profesional", 8, FindPillar("B"))
+            BindSinglePillar(cardPilarC, "C. Kepribadian", 6, FindPillar("C"))
+            BindSinglePillar(cardPilarD, "D. Sosial", 4, FindPillar("D"))
         End Sub
 
         Private Function FindPillar(kode As String) As PillarScoreSummary
@@ -204,15 +203,17 @@ Namespace Forms.Dosen
             Return _dashboard.PillarScores.FirstOrDefault(Function(p) String.Equals(p.KodePilar, kode, StringComparison.OrdinalIgnoreCase))
         End Function
 
-        Private Shared Sub BindSinglePillar(card As PillarScoreCard, fallbackTitle As String, info As PillarScoreSummary)
+        Private Shared Sub BindSinglePillar(card As PillarScoreCard, fallbackTitle As String, fallbackButir As Integer, info As PillarScoreSummary)
             If info Is Nothing Then
                 card.PillarTitle = fallbackTitle
+                card.SubText = $"{fallbackButir} Indikator"
                 card.Score = 0D
                 card.PredicateText = "Belum Ada Data"
                 Return
             End If
 
-            card.PillarTitle = $"{info.NamaPilar} ({info.JumlahButir} Butir)"
+            card.PillarTitle = info.NamaPilar
+            card.SubText = $"{info.JumlahButir} Indikator"
             card.Score = info.IndeksSkor
             card.PredicateText = info.Predikat
         End Sub
@@ -247,7 +248,6 @@ Namespace Forms.Dosen
                 For i As Integer = 0 To _visibleCourses.Count - 1
                     Dim c = _visibleCourses(i)
                     Dim rowIdx As Integer = dgvCourses.Rows.Add(
-                        (i + 1).ToString(),
                         $"{c.NamaMatkul}{Environment.NewLine}Kelas {c.NamaKelas} | {c.Sks} SKS",
                         FormatScore(c.SkorPedagogik),
                         FormatScore(c.SkorProfesional),
@@ -262,12 +262,12 @@ Namespace Forms.Dosen
                     row.Cells("colNilai").Style.ForeColor = ResolveScoreColor(c.NilaiEdom)
                 Next
 
-                Dim tableBodyHeight As Integer = Math.Max(180, dgvCourses.ColumnHeadersHeight + (_visibleCourses.Count * 54) + 12)
+                Dim tableBodyHeight As Integer = Math.Max(180, dgvCourses.ColumnHeadersHeight + (_visibleCourses.Count * 56) + 12)
                 pnlTableCard.Height = pnlTableHeader.Height + tableBodyHeight + pnlTableFooter.Height + 4
             End If
 
             Dim totalResp As Integer = If(_dashboard IsNot Nothing, _dashboard.TotalResponden, 0)
-            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   /   Metode: Inferensi Fuzzy Mamdani (Skala 20–100)"
+            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   |   Metode: Inferensi Fuzzy Mamdani (Skala 20-100)"
             If _dashboard IsNot Nothing AndAlso _dashboard.IndeksMutuEdom.HasValue Then
                 lblTableFootRight.Text = $"Indeks Fuzzy Mamdani: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
             Else
@@ -359,17 +359,26 @@ Namespace Forms.Dosen
             pnlMainContainer.Width = targetW
             pnlMainContainer.Left = leftX
 
-            badgeParticipation.Left = pnlPageHeader.ClientSize.Width - badgeParticipation.Width
-            badgePredikat.Left = pnlKpiIndeks.ClientSize.Width - badgePredikat.Width - 20
             lblKpiPartPct.Left = pnlKpiPartisipasi.ClientSize.Width - lblKpiPartPct.Width - 20
-            lblKpiPartFootRight.Left = pnlKpiPartisipasi.ClientSize.Width - lblKpiPartFootRight.Width - 20
-            badgeTopPilar.Left = pnlKpiTopPilar.ClientSize.Width - badgeTopPilar.Width - 20
             lblKpiTopName.Width = Math.Max(100, pnlKpiTopPilar.ClientSize.Width - lblKpiTopName.Left - 18)
             lblPillarAvg.Left = pnlPillarHeader.ClientSize.Width - lblPillarAvg.Width
+
+            btnExportRekap.Left = pnlTableHeader.ClientSize.Width - btnExportRekap.Width - 20
+            btnRefresh.Left = btnExportRekap.Left - btnRefresh.Width - 8
+            txtSearch.Left = btnRefresh.Left - txtSearch.Width - 8
+
             lblTableFootRight.Left = pnlTableFooter.ClientSize.Width - lblTableFootRight.Width - 20
         End Sub
 
+        Private Sub btnExportRekap_Click(sender As Object, e As EventArgs) Handles btnExportRekap.Click
+            ExportSummaryRekap()
+        End Sub
+
         Private Sub topNavbar_ActionButtonClicked(sender As Object, e As EventArgs) Handles topNavbar.ActionButtonClicked
+            ExportSummaryRekap()
+        End Sub
+
+        Private Sub ExportSummaryRekap()
             If _dashboard Is Nothing Then Return
             Dim savedPath As String = ExportReportService.ExportDosenSummary(Me, _dashboard)
             If Not String.IsNullOrWhiteSpace(savedPath) Then

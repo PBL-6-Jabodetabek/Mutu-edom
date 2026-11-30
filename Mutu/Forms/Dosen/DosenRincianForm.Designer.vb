@@ -27,10 +27,11 @@ Namespace Forms.Dosen
             lblKodeMkHeader = New Label()
             btnRefresh = New Mutu.Controls.RoundedButton()
             btnFuzzyChart = New Mutu.Controls.RoundedButton()
-            btnPrintPdf = New Mutu.Controls.RoundedButton()
             pnlScrollHost = New Panel()
             pnlMainContainer = New Panel()
             pnlHeroCard = New Mutu.Controls.RoundedPanel()
+            lblHeroKelas = New Label()
+            lblHeroSemester = New Label()
             badgeKodeSks = New Mutu.Controls.BadgeLabel()
             badgeKelas = New Mutu.Controls.BadgeLabel()
             badgeSemester = New Mutu.Controls.BadgeLabel()
@@ -52,6 +53,7 @@ Namespace Forms.Dosen
             lblTableTitle = New Label()
             lblTableSub = New Label()
             lblScaleLegend = New Label()
+            btnExportRekap = New Mutu.Controls.RoundedButton()
             pnlTableBody = New Panel()
             dgvIndikator = New Mutu.Controls.StyledDataGridView()
             lblEmptyState = New Label()
@@ -74,16 +76,17 @@ Namespace Forms.Dosen
             '
             ' topNavbar
             '
-            topNavbar.ActionButtonText = "Unduh Rekap (CSV/XLS)"
+            topNavbar.ActionButtonText = ""
             topNavbar.BrandTitle = "MUTU"
             topNavbar.Dock = DockStyle.Top
             topNavbar.Location = New Point(0, 0)
             topNavbar.Name = "topNavbar"
             topNavbar.PeriodText = "Semester Aktif"
             topNavbar.PeriodVariant = Mutu.Controls.BadgeVariant.Success
-            topNavbar.PortalSubtitle = "Portal Dosen Pengampu"
+            topNavbar.PortalSubtitle = "Portal Dosen"
             topNavbar.Size = New Size(1240, 64)
             topNavbar.TabIndex = 0
+            topNavbar.UseIndigoTheme = True
             topNavbar.UserDisplayName = "Dosen"
             topNavbar.UserMetaText = "NIP: -"
             '
@@ -94,13 +97,12 @@ Namespace Forms.Dosen
             pnlSubHeader.Dock = DockStyle.Top
             pnlSubHeader.Location = New Point(0, 64)
             pnlSubHeader.Name = "pnlSubHeader"
-            pnlSubHeader.Size = New Size(1240, 50)
+            pnlSubHeader.Size = New Size(1240, 48)
             pnlSubHeader.TabIndex = 1
             '
             ' pnlSubInner
             '
             pnlSubInner.BackColor = Color.White
-            pnlSubInner.Controls.Add(btnPrintPdf)
             pnlSubInner.Controls.Add(btnFuzzyChart)
             pnlSubInner.Controls.Add(btnRefresh)
             pnlSubInner.Controls.Add(lblKodeMkHeader)
@@ -108,21 +110,21 @@ Namespace Forms.Dosen
             pnlSubInner.Controls.Add(btnBack)
             pnlSubInner.Location = New Point(60, 0)
             pnlSubInner.Name = "pnlSubInner"
-            pnlSubInner.Size = New Size(1120, 50)
+            pnlSubInner.Size = New Size(1120, 47)
             '
             ' btnBack
             '
-            btnBack.BorderColor = Color.FromArgb(199, 210, 254)
-            btnBack.BorderWidth = 1.0F
-            btnBack.CornerRadius = 7
+            btnBack.BorderColor = Color.Transparent
+            btnBack.BorderWidth = 0.0F
+            btnBack.CornerRadius = 6
             btnBack.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
             btnBack.ForeColor = Color.FromArgb(54, 60, 177)
-            btnBack.HoverColor = Color.FromArgb(238, 242, 255)
-            btnBack.Location = New Point(0, 9)
+            btnBack.HoverColor = Color.FromArgb(241, 245, 249)
+            btnBack.Location = New Point(0, 8)
             btnBack.Name = "btnBack"
-            btnBack.NormalColor = Color.FromArgb(248, 250, 252)
-            btnBack.PressedColor = Color.FromArgb(224, 231, 255)
-            btnBack.Size = New Size(176, 32)
+            btnBack.NormalColor = Color.White
+            btnBack.PressedColor = Color.FromArgb(226, 232, 240)
+            btnBack.Size = New Size(168, 31)
             btnBack.TabIndex = 0
             btnBack.Text = "← Kembali ke Dashboard"
             '
@@ -131,8 +133,8 @@ Namespace Forms.Dosen
             lblBreadcrumb.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
             lblBreadcrumb.AutoEllipsis = True
             lblBreadcrumb.Font = New Font("Segoe UI", 8.75!)
-            lblBreadcrumb.ForeColor = Color.FromArgb(71, 85, 105)
-            lblBreadcrumb.Location = New Point(190, 15)
+            lblBreadcrumb.ForeColor = Color.FromArgb(100, 116, 139)
+            lblBreadcrumb.Location = New Point(178, 14)
             lblBreadcrumb.Name = "lblBreadcrumb"
             lblBreadcrumb.Size = New Size(560, 20)
             lblBreadcrumb.Text = "Rincian Evaluasi Perkuliahan"
@@ -144,25 +146,26 @@ Namespace Forms.Dosen
             lblKodeMkHeader.AutoSize = True
             lblKodeMkHeader.Font = New Font("Consolas", 8.5!, FontStyle.Bold)
             lblKodeMkHeader.ForeColor = Color.FromArgb(71, 85, 105)
-            lblKodeMkHeader.Location = New Point(650, 16)
+            lblKodeMkHeader.Location = New Point(650, 15)
             lblKodeMkHeader.Name = "lblKodeMkHeader"
             lblKodeMkHeader.Text = "Kode MK: - (0 SKS)"
             lblKodeMkHeader.UseMnemonic = False
+            lblKodeMkHeader.Visible = False
             '
             ' btnRefresh
             '
             btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
             btnRefresh.BorderWidth = 1.0F
-            btnRefresh.CornerRadius = 7
-            btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnRefresh.CornerRadius = 6
+            btnRefresh.Font = New Font("Segoe UI", 8.25!, FontStyle.Bold)
             btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
             btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
-            btnRefresh.Location = New Point(734, 9)
+            btnRefresh.Location = New Point(760, 9)
             btnRefresh.Name = "btnRefresh"
             btnRefresh.NormalColor = Color.White
             btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
-            btnRefresh.Size = New Size(102, 32)
+            btnRefresh.Size = New Size(96, 30)
             btnRefresh.TabIndex = 1
             btnRefresh.Text = "Muat Ulang"
             '
@@ -171,34 +174,17 @@ Namespace Forms.Dosen
             btnFuzzyChart.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             btnFuzzyChart.BorderColor = Color.FromArgb(199, 210, 254)
             btnFuzzyChart.BorderWidth = 1.0F
-            btnFuzzyChart.CornerRadius = 7
-            btnFuzzyChart.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
-            btnFuzzyChart.ForeColor = Color.FromArgb(79, 70, 229)
+            btnFuzzyChart.CornerRadius = 6
+            btnFuzzyChart.Font = New Font("Segoe UI", 8.25!, FontStyle.Bold)
+            btnFuzzyChart.ForeColor = Color.FromArgb(54, 60, 177)
             btnFuzzyChart.HoverColor = Color.FromArgb(238, 242, 255)
-            btnFuzzyChart.Location = New Point(844, 9)
+            btnFuzzyChart.Location = New Point(864, 9)
             btnFuzzyChart.Name = "btnFuzzyChart"
-            btnFuzzyChart.NormalColor = Color.FromArgb(248, 250, 252)
+            btnFuzzyChart.NormalColor = Color.White
             btnFuzzyChart.PressedColor = Color.FromArgb(224, 231, 255)
-            btnFuzzyChart.Size = New Size(132, 32)
+            btnFuzzyChart.Size = New Size(124, 30)
             btnFuzzyChart.TabIndex = 1
             btnFuzzyChart.Text = "Grafik Fuzzy"
-            '
-            ' btnPrintPdf
-            '
-            btnPrintPdf.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            btnPrintPdf.BorderColor = Color.FromArgb(203, 213, 225)
-            btnPrintPdf.BorderWidth = 1.0F
-            btnPrintPdf.CornerRadius = 7
-            btnPrintPdf.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
-            btnPrintPdf.ForeColor = Color.FromArgb(51, 65, 85)
-            btnPrintPdf.HoverColor = Color.FromArgb(241, 245, 249)
-            btnPrintPdf.Location = New Point(986, 9)
-            btnPrintPdf.Name = "btnPrintPdf"
-            btnPrintPdf.NormalColor = Color.White
-            btnPrintPdf.PressedColor = Color.FromArgb(226, 232, 240)
-            btnPrintPdf.Size = New Size(134, 32)
-            btnPrintPdf.TabIndex = 1
-            btnPrintPdf.Text = "Cetak / PDF"
             '
             ' pnlScrollHost
             '
@@ -231,15 +217,37 @@ Namespace Forms.Dosen
             pnlHeroCard.Controls.Add(pnlScoreBox)
             pnlHeroCard.Controls.Add(lblDosenMeta)
             pnlHeroCard.Controls.Add(lblCourseTitle)
+            pnlHeroCard.Controls.Add(lblHeroSemester)
+            pnlHeroCard.Controls.Add(lblHeroKelas)
             pnlHeroCard.Controls.Add(badgeSemester)
             pnlHeroCard.Controls.Add(badgeKelas)
             pnlHeroCard.Controls.Add(badgeKodeSks)
-            pnlHeroCard.CornerRadius = 12
+            pnlHeroCard.CornerRadius = 10
             pnlHeroCard.Dock = DockStyle.Top
             pnlHeroCard.FillColor = Color.White
             pnlHeroCard.Location = New Point(0, 0)
             pnlHeroCard.Name = "pnlHeroCard"
-            pnlHeroCard.Size = New Size(1120, 132)
+            pnlHeroCard.Size = New Size(1120, 120)
+            '
+            ' lblHeroKelas
+            '
+            lblHeroKelas.AutoSize = True
+            lblHeroKelas.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            lblHeroKelas.ForeColor = Color.FromArgb(4, 120, 87)
+            lblHeroKelas.Location = New Point(24, 20)
+            lblHeroKelas.Name = "lblHeroKelas"
+            lblHeroKelas.Text = "Kelas -"
+            lblHeroKelas.UseMnemonic = False
+            '
+            ' lblHeroSemester
+            '
+            lblHeroSemester.AutoSize = True
+            lblHeroSemester.Font = New Font("Segoe UI", 8.5!)
+            lblHeroSemester.ForeColor = Color.FromArgb(100, 116, 139)
+            lblHeroSemester.Location = New Point(110, 20)
+            lblHeroSemester.Name = "lblHeroSemester"
+            lblHeroSemester.Text = "Semester Aktif"
+            lblHeroSemester.UseMnemonic = False
             '
             ' badgeKodeSks
             '
@@ -249,6 +257,7 @@ Namespace Forms.Dosen
             badgeKodeSks.Name = "badgeKodeSks"
             badgeKodeSks.Padding = New Padding(8, 3, 8, 3)
             badgeKodeSks.Text = "- | 0 SKS"
+            badgeKodeSks.Visible = False
             '
             ' badgeKelas
             '
@@ -258,6 +267,7 @@ Namespace Forms.Dosen
             badgeKelas.Name = "badgeKelas"
             badgeKelas.Padding = New Padding(8, 3, 8, 3)
             badgeKelas.Text = "Kelas -"
+            badgeKelas.Visible = False
             '
             ' badgeSemester
             '
@@ -267,6 +277,7 @@ Namespace Forms.Dosen
             badgeSemester.Name = "badgeSemester"
             badgeSemester.Padding = New Padding(8, 3, 8, 3)
             badgeSemester.Text = "Semester"
+            badgeSemester.Visible = False
             '
             ' lblCourseTitle
             '
@@ -274,9 +285,9 @@ Namespace Forms.Dosen
             lblCourseTitle.AutoEllipsis = True
             lblCourseTitle.Font = New Font("Segoe UI", 16.0!, FontStyle.Bold)
             lblCourseTitle.ForeColor = Color.FromArgb(15, 23, 42)
-            lblCourseTitle.Location = New Point(24, 52)
+            lblCourseTitle.Location = New Point(24, 44)
             lblCourseTitle.Name = "lblCourseTitle"
-            lblCourseTitle.Size = New Size(750, 32)
+            lblCourseTitle.Size = New Size(780, 32)
             lblCourseTitle.Text = "Memuat Mata Kuliah..."
             lblCourseTitle.UseMnemonic = False
             '
@@ -284,29 +295,29 @@ Namespace Forms.Dosen
             '
             lblDosenMeta.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
             lblDosenMeta.AutoEllipsis = True
-            lblDosenMeta.Font = New Font("Segoe UI", 9.0!)
-            lblDosenMeta.ForeColor = Color.FromArgb(71, 85, 105)
-            lblDosenMeta.Location = New Point(24, 90)
+            lblDosenMeta.Font = New Font("Segoe UI", 8.75!)
+            lblDosenMeta.ForeColor = Color.FromArgb(100, 116, 139)
+            lblDosenMeta.Location = New Point(24, 82)
             lblDosenMeta.Name = "lblDosenMeta"
-            lblDosenMeta.Size = New Size(750, 22)
+            lblDosenMeta.Size = New Size(780, 22)
             lblDosenMeta.Text = "Dosen Pengampu: -"
             lblDosenMeta.UseMnemonic = False
             '
             ' pnlScoreBox
             '
             pnlScoreBox.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            pnlScoreBox.BorderColor = Color.FromArgb(226, 232, 240)
-            pnlScoreBox.BorderWidth = 1.0F
+            pnlScoreBox.BorderColor = Color.Transparent
+            pnlScoreBox.BorderWidth = 0.0F
             pnlScoreBox.Controls.Add(lblScoreCategory)
             pnlScoreBox.Controls.Add(lblScoreUnit)
             pnlScoreBox.Controls.Add(lblScoreValue)
             pnlScoreBox.Controls.Add(lblScoreCaption)
             pnlScoreBox.Controls.Add(lblGradeTile)
-            pnlScoreBox.CornerRadius = 10
-            pnlScoreBox.FillColor = Color.FromArgb(248, 250, 252)
-            pnlScoreBox.Location = New Point(808, 18)
+            pnlScoreBox.CornerRadius = 8
+            pnlScoreBox.FillColor = Color.White
+            pnlScoreBox.Location = New Point(840, 20)
             pnlScoreBox.Name = "pnlScoreBox"
-            pnlScoreBox.Size = New Size(288, 96)
+            pnlScoreBox.Size = New Size(256, 80)
             '
             ' lblGradeTile
             '
@@ -318,6 +329,7 @@ Namespace Forms.Dosen
             lblGradeTile.Size = New Size(52, 52)
             lblGradeTile.Text = "-"
             lblGradeTile.TextAlign = ContentAlignment.MiddleCenter
+            lblGradeTile.Visible = False
             '
             ' lblScoreCaption
             '
@@ -327,31 +339,32 @@ Namespace Forms.Dosen
             lblScoreCaption.Location = New Point(82, 13)
             lblScoreCaption.Name = "lblScoreCaption"
             lblScoreCaption.Text = "NILAI EDOM AKHIR"
+            lblScoreCaption.Visible = False
             '
             ' lblScoreValue
             '
             lblScoreValue.AutoSize = True
-            lblScoreValue.Font = New Font("Consolas", 19.0!, FontStyle.Bold)
+            lblScoreValue.Font = New Font("Consolas", 24.0!, FontStyle.Bold)
             lblScoreValue.ForeColor = Color.FromArgb(15, 23, 42)
-            lblScoreValue.Location = New Point(80, 31)
+            lblScoreValue.Location = New Point(108, 6)
             lblScoreValue.Name = "lblScoreValue"
             lblScoreValue.Text = "0.00"
             '
             ' lblScoreUnit
             '
             lblScoreUnit.AutoSize = True
-            lblScoreUnit.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
-            lblScoreUnit.ForeColor = Color.FromArgb(100, 116, 139)
-            lblScoreUnit.Location = New Point(160, 41)
+            lblScoreUnit.Font = New Font("Consolas", 9.5!)
+            lblScoreUnit.ForeColor = Color.FromArgb(148, 163, 184)
+            lblScoreUnit.Location = New Point(210, 22)
             lblScoreUnit.Name = "lblScoreUnit"
-            lblScoreUnit.Text = "/ 100"
+            lblScoreUnit.Text = "/100"
             '
             ' lblScoreCategory
             '
             lblScoreCategory.AutoSize = True
-            lblScoreCategory.Font = New Font("Segoe UI", 8.25!, FontStyle.Bold)
+            lblScoreCategory.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
             lblScoreCategory.ForeColor = Color.FromArgb(4, 120, 87)
-            lblScoreCategory.Location = New Point(82, 67)
+            lblScoreCategory.Location = New Point(114, 48)
             lblScoreCategory.Name = "lblScoreCategory"
             lblScoreCategory.Text = "Kategori: Belum Ada Data"
             lblScoreCategory.UseMnemonic = False
@@ -368,12 +381,12 @@ Namespace Forms.Dosen
             tblPillarRow.Controls.Add(pnlPillarC, 2, 0)
             tblPillarRow.Controls.Add(pnlPillarD, 3, 0)
             tblPillarRow.Dock = DockStyle.Top
-            tblPillarRow.Location = New Point(0, 132)
+            tblPillarRow.Location = New Point(0, 120)
             tblPillarRow.Name = "tblPillarRow"
-            tblPillarRow.Padding = New Padding(0, 16, 0, 16)
+            tblPillarRow.Padding = New Padding(0, 14, 0, 14)
             tblPillarRow.RowCount = 1
             tblPillarRow.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0!))
-            tblPillarRow.Size = New Size(1120, 164)
+            tblPillarRow.Size = New Size(1120, 148)
             '
             ' pnlPillarA
             '
@@ -433,22 +446,23 @@ Namespace Forms.Dosen
             ' pnlTableHeader
             '
             pnlTableHeader.BackColor = Color.White
+            pnlTableHeader.Controls.Add(btnExportRekap)
             pnlTableHeader.Controls.Add(lblScaleLegend)
             pnlTableHeader.Controls.Add(lblTableSub)
             pnlTableHeader.Controls.Add(lblTableTitle)
             pnlTableHeader.Dock = DockStyle.Top
             pnlTableHeader.Location = New Point(1, 1)
             pnlTableHeader.Name = "pnlTableHeader"
-            pnlTableHeader.Size = New Size(1118, 68)
+            pnlTableHeader.Size = New Size(1118, 58)
             '
             ' lblTableTitle
             '
             lblTableTitle.AutoSize = True
-            lblTableTitle.Font = New Font("Segoe UI", 10.5!, FontStyle.Bold)
+            lblTableTitle.Font = New Font("Segoe UI", 9.75!, FontStyle.Bold)
             lblTableTitle.ForeColor = Color.FromArgb(15, 23, 42)
-            lblTableTitle.Location = New Point(20, 14)
+            lblTableTitle.Location = New Point(20, 19)
             lblTableTitle.Name = "lblTableTitle"
-            lblTableTitle.Text = "Rincian Penilaian 27 Indikator Evaluasi"
+            lblTableTitle.Text = "Sebaran respons 0 mahasiswa."
             lblTableTitle.UseMnemonic = False
             '
             ' lblTableSub
@@ -460,6 +474,7 @@ Namespace Forms.Dosen
             lblTableSub.Name = "lblTableSub"
             lblTableSub.Text = "Sebaran respons mahasiswa pada skala 1 (Sangat Kurang) s.d. 5 (Sangat Baik)."
             lblTableSub.UseMnemonic = False
+            lblTableSub.Visible = False
             '
             ' lblScaleLegend
             '
@@ -471,6 +486,23 @@ Namespace Forms.Dosen
             lblScaleLegend.Name = "lblScaleLegend"
             lblScaleLegend.Text = "Skala:  1: SK  /  2: K  /  3: C  /  4: B  /  5: SB"
             lblScaleLegend.UseMnemonic = False
+            lblScaleLegend.Visible = False
+            '
+            ' btnExportRekap
+            '
+            btnExportRekap.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnExportRekap.BorderColor = Color.FromArgb(54, 60, 177)
+            btnExportRekap.BorderWidth = 1.0F
+            btnExportRekap.CornerRadius = 6
+            btnExportRekap.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnExportRekap.ForeColor = Color.White
+            btnExportRekap.HoverColor = Color.FromArgb(46, 51, 152)
+            btnExportRekap.Location = New Point(974, 12)
+            btnExportRekap.Name = "btnExportRekap"
+            btnExportRekap.NormalColor = Color.FromArgb(54, 60, 177)
+            btnExportRekap.PressedColor = Color.FromArgb(37, 42, 128)
+            btnExportRekap.Size = New Size(124, 34)
+            btnExportRekap.Text = "Unduh Rekap"
             '
             ' pnlTableBody
             '
@@ -542,7 +574,7 @@ Namespace Forms.Dosen
             MinimumSize = New Size(980, 660)
             Name = "DosenRincianForm"
             StartPosition = FormStartPosition.CenterParent
-            Text = "Rincian Evaluasi 27 Indikator — Portal Dosen Mutu EDOM"
+            Text = "Rincian Evaluasi 27 Indikator - Portal Dosen Mutu EDOM"
             WindowState = FormWindowState.Maximized
             pnlSubHeader.ResumeLayout(False)
             pnlSubInner.ResumeLayout(False)
@@ -574,10 +606,11 @@ Namespace Forms.Dosen
         Friend WithEvents lblKodeMkHeader As Label
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
         Friend WithEvents btnFuzzyChart As Mutu.Controls.RoundedButton
-        Friend WithEvents btnPrintPdf As Mutu.Controls.RoundedButton
         Friend WithEvents pnlScrollHost As Panel
         Friend WithEvents pnlMainContainer As Panel
         Friend WithEvents pnlHeroCard As Mutu.Controls.RoundedPanel
+        Friend WithEvents lblHeroKelas As Label
+        Friend WithEvents lblHeroSemester As Label
         Friend WithEvents badgeKodeSks As Mutu.Controls.BadgeLabel
         Friend WithEvents badgeKelas As Mutu.Controls.BadgeLabel
         Friend WithEvents badgeSemester As Mutu.Controls.BadgeLabel
@@ -599,6 +632,7 @@ Namespace Forms.Dosen
         Friend WithEvents lblTableTitle As Label
         Friend WithEvents lblTableSub As Label
         Friend WithEvents lblScaleLegend As Label
+        Friend WithEvents btnExportRekap As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableBody As Panel
         Friend WithEvents dgvIndikator As Mutu.Controls.StyledDataGridView
         Friend WithEvents lblEmptyState As Label

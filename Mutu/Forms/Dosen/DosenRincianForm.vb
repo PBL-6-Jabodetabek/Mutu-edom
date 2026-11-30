@@ -16,11 +16,9 @@ Namespace Forms.Dosen
     Public Class DosenRincianForm
 
         Private NotInheritable Class PillarCardRefs
-            Public Property BadgeCount As BadgeLabel
             Public Property LabelIndeks As Label
             Public Property LabelLikert As Label
             Public Property ProgressBar As RoundedProgressBar
-            Public Property LabelDesc As Label
             Public Property LabelPredikat As Label
         End Class
 
@@ -70,38 +68,31 @@ Namespace Forms.Dosen
         End Sub
 
         Private Sub BuildPillarCardSkeleton(host As RoundedPanel, kode As String, titleUpper As String)
+            host.CornerRadius = 10
+
             Dim lblTitle As New Label With {
                 .AutoSize = True,
-                .Font = New Font("Segoe UI", 8.25!, FontStyle.Bold),
-                .ForeColor = ThemeColors.TextSecondary,
-                .Location = New Point(18, 16),
+                .Font = New Font("Segoe UI", 8.0!, FontStyle.Bold),
+                .ForeColor = ThemeColors.TextMuted,
+                .Location = New Point(18, 15),
                 .Text = titleUpper,
                 .UseMnemonic = False
             }
-
-            Dim badgeCnt As New BadgeLabel With {
-                .Anchor = AnchorStyles.Top Or AnchorStyles.Right,
-                .BadgeStyle = BadgeVariant.Info,
-                .Font = New Font("Consolas", 7.75!, FontStyle.Bold),
-                .Padding = New Padding(7, 2, 7, 2),
-                .Text = "0 Butir"
-            }
-            badgeCnt.Location = New Point(host.Width - badgeCnt.Width - 18, 13)
 
             Dim lblIndeks As New Label With {
                 .AutoSize = True,
                 .Font = New Font("Consolas", 17.5!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
-                .Location = New Point(16, 42),
+                .Location = New Point(16, 38),
                 .Text = "0.00"
             }
 
             Dim lblLikert As New Label With {
                 .Anchor = AnchorStyles.Top Or AnchorStyles.Right,
                 .AutoSize = True,
-                .Font = New Font("Consolas", 8.75!, FontStyle.Bold),
-                .ForeColor = ThemeColors.TextSecondary,
-                .Location = New Point(host.Width - 96, 51),
+                .Font = New Font("Consolas", 8.5!, FontStyle.Regular),
+                .ForeColor = ThemeColors.TextMuted,
+                .Location = New Point(host.Width - 96, 48),
                 .Text = "0.00 / 5.0"
             }
 
@@ -109,48 +100,33 @@ Namespace Forms.Dosen
                 .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right,
                 .CornerRadius = 3,
                 .FillColor = ThemeColors.PrimarySidebarIndigo,
-                .TrackColor = ThemeColors.SubtleBackground,
-                .Location = New Point(18, 82),
-                .Size = New Size(Math.Max(120, host.Width - 36), 7),
+                .TrackColor = ThemeColors.BorderLight,
+                .Location = New Point(18, 76),
+                .Size = New Size(Math.Max(120, host.Width - 36), 6),
                 .Value = 0D
-            }
-
-            Dim lblDesc As New Label With {
-                .AutoEllipsis = True,
-                .AutoSize = False,
-                .Font = New Font("Segoe UI", 8.0!),
-                .ForeColor = ThemeColors.TextSecondary,
-                .Location = New Point(18, 100),
-                .Size = New Size(138, 18),
-                .Text = "-",
-                .UseMnemonic = False
             }
 
             Dim lblPred As New Label With {
                 .Anchor = AnchorStyles.Top Or AnchorStyles.Right,
                 .AutoSize = True,
-                .Font = New Font("Segoe UI", 8.0!, FontStyle.Bold),
+                .Font = New Font("Segoe UI", 8.25!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextMuted,
-                .Location = New Point(host.Width - 94, 100),
+                .Location = New Point(host.Width - 94, 92),
                 .Text = "Belum Ada",
                 .UseMnemonic = False
             }
 
-            host.Controls.AddRange({lblTitle, badgeCnt, lblIndeks, lblLikert, pb, lblDesc, lblPred})
+            host.Controls.AddRange({lblTitle, lblIndeks, lblLikert, pb, lblPred})
             AddHandler host.Resize,
                 Sub(s, ev)
-                    badgeCnt.Left = host.ClientSize.Width - badgeCnt.Width - 18
                     lblLikert.Left = host.ClientSize.Width - lblLikert.Width - 18
                     lblPred.Left = host.ClientSize.Width - lblPred.Width - 18
-                    lblDesc.Width = Math.Max(60, lblPred.Left - lblDesc.Left - 8)
                 End Sub
 
             _pillarRefs(kode) = New PillarCardRefs With {
-                .BadgeCount = badgeCnt,
                 .LabelIndeks = lblIndeks,
                 .LabelLikert = lblLikert,
                 .ProgressBar = pb,
-                .LabelDesc = lblDesc,
                 .LabelPredikat = lblPred
             }
         End Sub
@@ -159,24 +135,23 @@ Namespace Forms.Dosen
             dgvIndikator.Columns.Clear()
             dgvIndikator.AutoGenerateColumns = False
 
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 4, .MinimumWidth = 36})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPilar", .HeaderText = "Pilar", .FillWeight = 11, .MinimumWidth = 96})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndikator", .HeaderText = "Indikator Penilaian Perkuliahan", .FillWeight = 39, .MinimumWidth = 280})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 4, .MinimumWidth = 38})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndikator", .HeaderText = "Indikator Penilaian Perkuliahan", .FillWeight = 46, .MinimumWidth = 320})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF1", .HeaderText = "1", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF2", .HeaderText = "2", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF3", .HeaderText = "3", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF4", .HeaderText = "4", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF5", .HeaderText = "5", .FillWeight = 4, .MinimumWidth = 36})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAvg", .HeaderText = "Rata-rata", .FillWeight = 8, .MinimumWidth = 72})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndeks", .HeaderText = "Indeks", .FillWeight = 8, .MinimumWidth = 70})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colStatus", .HeaderText = "Status", .FillWeight = 10, .MinimumWidth = 94})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAvg", .HeaderText = "Rata-rata", .FillWeight = 9, .MinimumWidth = 72})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndeks", .HeaderText = "Indeks", .FillWeight = 9, .MinimumWidth = 70})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colStatus", .HeaderText = "Status", .FillWeight = 12, .MinimumWidth = 98})
 
             dgvIndikator.DefaultCellStyle.WrapMode = DataGridViewTriState.True
             dgvIndikator.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
 
             dgvIndikator.Columns("colNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-            dgvIndikator.Columns("colNo").DefaultCellStyle.Font = New Font("Consolas", 8.75!, FontStyle.Bold)
-            dgvIndikator.Columns("colPilar").DefaultCellStyle.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            dgvIndikator.Columns("colNo").DefaultCellStyle.Font = New Font("Consolas", 8.75!, FontStyle.Regular)
+            dgvIndikator.Columns("colNo").DefaultCellStyle.ForeColor = ThemeColors.TextMuted
 
             For Each cName In {"colF1", "colF2", "colF3", "colF4", "colF5", "colAvg", "colIndeks"}
                 dgvIndikator.Columns(cName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -216,38 +191,38 @@ Namespace Forms.Dosen
 
             topNavbar.UserDisplayName = p.NamaLengkap
             topNavbar.UserMetaText = $"NIP: {p.Nip}"
-            topNavbar.PeriodText = If(_detail.ActiveSemester IsNot Nothing, _detail.ActiveSemester.NamaSemester, c.NamaSemester)
+            Dim rawSem As String = If(_detail.ActiveSemester IsNot Nothing, _detail.ActiveSemester.NamaSemester, c.NamaSemester).Trim()
+            Dim semDisplay As String = If(rawSem.StartsWith("Semester", StringComparison.OrdinalIgnoreCase), rawSem, $"Semester {rawSem}")
+            topNavbar.PeriodText = semDisplay
 
-            lblBreadcrumb.Text = $"Rincian Evaluasi Perkuliahan   /   {c.NamaMatkul} (Kelas {c.NamaKelas})"
-            lblKodeMkHeader.Text = $"Kode MK: {c.KodeMk} ({c.Sks} SKS)"
-            lblKodeMkHeader.Left = btnRefresh.Left - lblKodeMkHeader.Width - 14
+            lblBreadcrumb.Text = $"Rincian Evaluasi Perkuliahan   >   {c.NamaMatkul} (Kelas {c.NamaKelas})"
 
-            badgeKodeSks.Text = $"{c.KodeMk} | {c.Sks} SKS"
-            badgeKelas.Text = $"Kelas {c.NamaKelas}"
-            badgeKelas.Left = badgeKodeSks.Right + 8
-            badgeSemester.Text = c.NamaSemester
-            badgeSemester.Left = badgeKelas.Right + 8
+            lblHeroKelas.Text = $"Kelas {c.NamaKelas}"
+            lblHeroSemester.Text = $"{semDisplay}   |   {c.KodeMk} ({c.Sks} SKS)"
+            lblHeroSemester.Left = lblHeroKelas.Right + 14
 
             lblCourseTitle.Text = c.NamaMatkul
+            lblDosenMeta.Text = $"Dosen Pengampu: {p.NamaLengkap}   |   Jumlah Mahasiswa: {c.JumlahResponden} / {c.JumlahPeserta} Mahasiswa"
 
-            Dim pct As Decimal = If(c.JumlahPeserta > 0, Math.Round((c.JumlahResponden * 100D) / c.JumlahPeserta, 0, MidpointRounding.AwayFromZero), 0D)
-            lblDosenMeta.Text = $"Dosen Pengampu: {p.NamaLengkap}   |   Responden: {c.JumlahResponden} / {c.JumlahPeserta} Mahasiswa ({pct:0}% Mengisi)"
-
-            lblGradeTile.Text = c.HurufMutu
             If c.NilaiEdom.HasValue Then
                 lblScoreValue.Text = c.NilaiEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)
                 lblScoreCategory.Text = $"Kategori: {c.Predikat}"
                 lblScoreCategory.ForeColor = ResolvePredicateColor(c.Predikat)
-                lblGradeTile.BackColor = If(c.NilaiEdom.Value >= 70D, ThemeColors.PrimarySidebarIndigo, ThemeColors.AmberDark)
                 lblFootRight.Text = $"Nilai Fuzzy Mamdani: {c.NilaiEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({c.Predikat})"
             Else
                 lblScoreValue.Text = "0.00"
                 lblScoreCategory.Text = "Kategori: Belum Ada Data"
                 lblScoreCategory.ForeColor = ThemeColors.TextMuted
-                lblGradeTile.BackColor = ThemeColors.DisabledSurface
                 lblFootRight.Text = "Nilai Fuzzy Mamdani: 0.00 / 100"
             End If
-            lblScoreUnit.Left = lblScoreValue.Right + 4
+            AlignHeroScoreRight()
+        End Sub
+
+        Private Sub AlignHeroScoreRight()
+            Dim rightEdge As Integer = pnlScoreBox.ClientSize.Width - 4
+            lblScoreUnit.Left = rightEdge - lblScoreUnit.Width
+            lblScoreValue.Left = lblScoreUnit.Left - lblScoreValue.Width - 2
+            lblScoreCategory.Left = rightEdge - lblScoreCategory.Width
         End Sub
 
         Private Sub BindFourPillarCards()
@@ -257,20 +232,16 @@ Namespace Forms.Dosen
                 Dim refs As PillarCardRefs = Nothing
                 If Not _pillarRefs.TryGetValue(p.KodePilar, refs) Then Continue For
 
-                refs.BadgeCount.Text = $"{p.JumlahButir} Butir"
                 refs.LabelIndeks.Text = p.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)
                 refs.LabelLikert.Text = $"{p.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture)} / 5.0"
                 refs.ProgressBar.Value = p.IndeksSkor
-                refs.LabelDesc.Text = p.DeskripsiSingkat
                 refs.LabelPredikat.Text = p.Predikat
                 refs.LabelPredikat.ForeColor = ResolvePredicateColor(p.Predikat)
 
-                If refs.BadgeCount.Parent IsNot Nothing Then
-                    Dim host = refs.BadgeCount.Parent
-                    refs.BadgeCount.Left = host.ClientSize.Width - refs.BadgeCount.Width - 18
+                If refs.LabelLikert.Parent IsNot Nothing Then
+                    Dim host = refs.LabelLikert.Parent
                     refs.LabelLikert.Left = host.ClientSize.Width - refs.LabelLikert.Width - 18
                     refs.LabelPredikat.Left = host.ClientSize.Width - refs.LabelPredikat.Width - 18
-                    refs.LabelDesc.Width = Math.Max(60, refs.LabelPredikat.Left - refs.LabelDesc.Left - 8)
                 End If
             Next
         End Sub
@@ -278,7 +249,7 @@ Namespace Forms.Dosen
         Private Sub BindIndicatorsTable()
             If _detail Is Nothing Then Return
 
-            lblTableSub.Text = $"Sebaran respons {_detail.ClassSummary.JumlahResponden} mahasiswa pada skala 1 (Sangat Kurang) s.d. 5 (Sangat Baik)."
+            lblTableTitle.Text = $"Sebaran respons {_detail.ClassSummary.JumlahResponden} mahasiswa."
             dgvIndikator.Rows.Clear()
 
             If _detail.Indicators.Count = 0 Then
@@ -292,32 +263,75 @@ Namespace Forms.Dosen
             lblEmptyState.Visible = False
             dgvIndikator.Visible = True
 
-            For Each item In _detail.Indicators
-                Dim hasResp As Boolean = (item.TotalResponden > 0)
-                Dim predikat As String = If(hasResp, AdminExportHelper.ResolvePredicate(item.IndeksSkor), "-")
+            Dim pillarOrder As (Key As String, Code As String, Banner As String)() = {
+                ("Pedagogik", "A", "A. KOMPETENSI PEDAGOGIK"),
+                ("Profesional", "B", "B. KOMPETENSI PROFESIONAL"),
+                ("Kepribadian", "C", "C. KOMPETENSI KEPRIBADIAN"),
+                ("Sosial", "D", "D. KOMPETENSI SOSIAL")
+            }
 
-                Dim rowIdx As Integer = dgvIndikator.Rows.Add(
-                    item.NomorButir.ToString("00"),
-                    item.KategoriKompetensi,
-                    item.TeksPertanyaan,
-                    item.Freq1.ToString(),
-                    item.Freq2.ToString(),
-                    item.Freq3.ToString(),
-                    item.Freq4.ToString(),
-                    item.Freq5.ToString(),
-                    If(hasResp, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-"),
-                    If(hasResp, item.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture), "-"),
-                    predikat
-                )
+            Dim rendered As New HashSet(Of Integer)()
+            For Each grp In pillarOrder
+                Dim groupItems = _detail.Indicators.Where(Function(i) String.Equals(i.KategoriKompetensi, grp.Key, StringComparison.OrdinalIgnoreCase)).ToList()
+                If groupItems.Count = 0 Then Continue For
 
-                Dim row = dgvIndikator.Rows(rowIdx)
-                row.Cells("colPilar").Style.ForeColor = ResolvePillarColor(item.KategoriKompetensi)
-                row.Cells("colF5").Style.ForeColor = ThemeColors.PrimarySidebarIndigo
-                row.Cells("colIndeks").Style.ForeColor = If(hasResp, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextMuted)
-                row.Cells("colStatus").Style.ForeColor = ResolvePredicateColor(predikat)
+                Dim pSummary = _detail.PillarScores.FirstOrDefault(Function(ps) String.Equals(ps.KodePilar, grp.Code, StringComparison.OrdinalIgnoreCase))
+                Dim avgSuffix As String = If(pSummary IsNot Nothing,
+                                             $" (Rata-rata: {pSummary.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)})",
+                                             String.Empty)
+
+                Dim hdrIdx As Integer = dgvIndikator.Rows.Add($"{grp.Banner}{avgSuffix}", "", "", "", "", "", "", "", "", "")
+                dgvIndikator.Rows(hdrIdx).Tag = "SECTION_HEADER"
+                dgvIndikator.Rows(hdrIdx).Height = 34
+
+                For Each item In groupItems
+                    rendered.Add(item.NomorButir)
+                    AddIndicatorRow(item)
+                Next
             Next
 
+            For Each item In _detail.Indicators
+                If Not rendered.Contains(item.NomorButir) Then
+                    AddIndicatorRow(item)
+                End If
+            Next
+
+            ApplyGridRowHeights()
+        End Sub
+
+        Private Sub AddIndicatorRow(item As IndikatorKelasDetailItem)
+            Dim hasResp As Boolean = (item.TotalResponden > 0)
+            Dim predikat As String = If(hasResp, AdminExportHelper.ResolvePredicate(item.IndeksSkor), "-")
+
+            Dim rowIdx As Integer = dgvIndikator.Rows.Add(
+                item.NomorButir.ToString(),
+                item.TeksPertanyaan,
+                item.Freq1.ToString(),
+                item.Freq2.ToString(),
+                item.Freq3.ToString(),
+                item.Freq4.ToString(),
+                item.Freq5.ToString(),
+                If(hasResp, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-"),
+                If(hasResp, item.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture), "-"),
+                predikat
+            )
+
+            Dim row = dgvIndikator.Rows(rowIdx)
+            row.Cells("colF5").Style.ForeColor = ThemeColors.PrimarySidebarIndigo
+            row.Cells("colIndeks").Style.ForeColor = If(hasResp, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextMuted)
+            row.Cells("colStatus").Style.ForeColor = ResolvePredicateColor(predikat)
+        End Sub
+
+        Private Sub ApplyGridRowHeights()
+            If dgvIndikator.Rows.Count = 0 Then Return
             dgvIndikator.AutoResizeRows(DataGridViewAutoSizeRowsMode.AllCells)
+            For Each r As DataGridViewRow In dgvIndikator.Rows
+                If Equals(r.Tag, "SECTION_HEADER") Then
+                    r.Height = 34
+                ElseIf r.Height < 38 Then
+                    r.Height = 38
+                End If
+            Next
             Dim totalRowsHeight As Integer = dgvIndikator.Rows.Cast(Of DataGridViewRow)().Sum(Function(r) r.Height)
             pnlTableCard.Height = pnlTableHeader.Height + dgvIndikator.ColumnHeadersHeight + totalRowsHeight + pnlTableFooter.Height + 12
         End Sub
@@ -384,23 +398,29 @@ Namespace Forms.Dosen
             End If
 
             Dim subtitle As String = $"{c.NamaMatkul} (Kelas {c.NamaKelas}, {_detail.Profile.NamaLengkap})"
-            Dim fuzzyPage As New FuzzyVisualizationDialog(
+            Dim fuzzyWindow As New FuzzyVisualizationDialog(
                 subtitle,
                 c.SkorPedagogik,
                 c.SkorProfesional,
                 c.SkorKepribadian,
                 c.SkorSosial,
                 inputScale:=100,
-                allowSimulation:=False)
-            InWindowNavigation.OpenOrFallback(Me, fuzzyPage)
+                allowSimulation:=False) With {
+                .ShowInTaskbar = True,
+                .StartPosition = FormStartPosition.CenterScreen
+            }
+            fuzzyWindow.Show()
         End Sub
 
-        Private Sub btnPrintPdf_Click(sender As Object, e As EventArgs) Handles btnPrintPdf.Click
-            If _detail Is Nothing Then Return
-            ExportReportService.ShowClassDetailPrintPreview(Me, _detail)
+        Private Sub btnExportRekap_Click(sender As Object, e As EventArgs) Handles btnExportRekap.Click
+            ExportIndicatorsRekap()
         End Sub
 
         Private Sub topNavbar_ActionButtonClicked(sender As Object, e As EventArgs) Handles topNavbar.ActionButtonClicked
+            ExportIndicatorsRekap()
+        End Sub
+
+        Private Sub ExportIndicatorsRekap()
             If _detail Is Nothing Then Return
             Dim savedPath As String = ExportReportService.ExportClassIndicators(Me, _detail)
             If Not String.IsNullOrWhiteSpace(savedPath) Then
@@ -409,6 +429,12 @@ Namespace Forms.Dosen
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Information)
             End If
+        End Sub
+
+        Private Sub pnlSubHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlSubHeader.Paint
+            Using p As New Pen(ThemeColors.BorderLight, 1.0F)
+                e.Graphics.DrawLine(p, 0, pnlSubHeader.Height - 1, pnlSubHeader.Width, pnlSubHeader.Height - 1)
+            End Using
         End Sub
 
         Private Sub topNavbar_LogoutClicked(sender As Object, e As EventArgs) Handles topNavbar.LogoutClicked
@@ -459,16 +485,16 @@ Namespace Forms.Dosen
             Dim subTargetW As Integer = Math.Min(1120, subAvailableW)
             pnlSubInner.Width = subTargetW
             pnlSubInner.Left = Math.Max(24, (pnlSubHeader.ClientSize.Width - subTargetW) \ 2)
-            lblKodeMkHeader.Left = btnRefresh.Left - lblKodeMkHeader.Width - 14
-            lblBreadcrumb.Width = Math.Max(140, lblKodeMkHeader.Left - lblBreadcrumb.Left - 14)
 
-            lblScaleLegend.Left = pnlTableHeader.ClientSize.Width - lblScaleLegend.Width - 20
+            btnRefresh.Left = btnFuzzyChart.Left - btnRefresh.Width - 8
+            lblBreadcrumb.Width = Math.Max(140, btnRefresh.Left - lblBreadcrumb.Left - 14)
+
+            AlignHeroScoreRight()
+            btnExportRekap.Left = pnlTableHeader.ClientSize.Width - btnExportRekap.Width - 20
             lblFootRight.Left = pnlTableFooter.ClientSize.Width - lblFootRight.Width - 20
 
             If _detail IsNot Nothing AndAlso _detail.Indicators.Count > 0 AndAlso dgvIndikator.Visible Then
-                dgvIndikator.AutoResizeRows(DataGridViewAutoSizeRowsMode.AllCells)
-                Dim totalRowsHeight As Integer = dgvIndikator.Rows.Cast(Of DataGridViewRow)().Sum(Function(r) r.Height)
-                pnlTableCard.Height = pnlTableHeader.Height + dgvIndikator.ColumnHeadersHeight + totalRowsHeight + pnlTableFooter.Height + 12
+                ApplyGridRowHeights()
             End If
         End Sub
 

@@ -52,6 +52,7 @@ Namespace Forms.Dosen
             lblPillarTitle = New Label()
             lblPillarSub = New Label()
             lblPillarAvg = New Label()
+            pnlPillarDivider = New Panel()
             tblPillarCards = New TableLayoutPanel()
             cardPilarA = New Mutu.Controls.PillarScoreCard()
             cardPilarB = New Mutu.Controls.PillarScoreCard()
@@ -63,6 +64,7 @@ Namespace Forms.Dosen
             lblTableSub = New Label()
             txtSearch = New Mutu.Controls.RoundedTextBox()
             btnRefresh = New Mutu.Controls.RoundedButton()
+            btnExportRekap = New Mutu.Controls.RoundedButton()
             pnlTableBody = New Panel()
             dgvCourses = New Mutu.Controls.StyledDataGridView()
             lblEmptyTable = New Label()
@@ -88,16 +90,17 @@ Namespace Forms.Dosen
             '
             ' topNavbar
             '
-            topNavbar.ActionButtonText = "Ekspor Rekap (CSV/XLS)"
+            topNavbar.ActionButtonText = ""
             topNavbar.BrandTitle = "MUTU"
             topNavbar.Dock = DockStyle.Top
             topNavbar.Location = New Point(0, 0)
             topNavbar.Name = "topNavbar"
             topNavbar.PeriodText = "Semester Aktif"
             topNavbar.PeriodVariant = Mutu.Controls.BadgeVariant.Success
-            topNavbar.PortalSubtitle = "Portal Dosen Pengampu"
+            topNavbar.PortalSubtitle = "Portal Dosen"
             topNavbar.Size = New Size(1240, 64)
             topNavbar.TabIndex = 0
+            topNavbar.UseIndigoTheme = True
             topNavbar.UserDisplayName = "Dosen"
             topNavbar.UserMetaText = "NIP: -"
             '
@@ -135,14 +138,14 @@ Namespace Forms.Dosen
             pnlPageHeader.Dock = DockStyle.Top
             pnlPageHeader.Location = New Point(0, 0)
             pnlPageHeader.Name = "pnlPageHeader"
-            pnlPageHeader.Size = New Size(1120, 56)
+            pnlPageHeader.Size = New Size(1120, 40)
             '
             ' lblPageTitle
             '
             lblPageTitle.AutoSize = True
-            lblPageTitle.Font = New Font("Segoe UI", 14.0!, FontStyle.Bold)
+            lblPageTitle.Font = New Font("Segoe UI", 14.5!, FontStyle.Bold)
             lblPageTitle.ForeColor = Color.FromArgb(15, 23, 42)
-            lblPageTitle.Location = New Point(0, 0)
+            lblPageTitle.Location = New Point(0, 2)
             lblPageTitle.Name = "lblPageTitle"
             lblPageTitle.Text = "Dashboard Kinerja Pengajaran Dosen"
             lblPageTitle.UseMnemonic = False
@@ -156,6 +159,7 @@ Namespace Forms.Dosen
             lblPageSub.Name = "lblPageSub"
             lblPageSub.Text = "Rekapitulasi evaluasi EDOM mahasiswa berbasis 4 pilar kompetensi dan 27 indikator."
             lblPageSub.UseMnemonic = False
+            lblPageSub.Visible = False
             '
             ' badgeParticipation
             '
@@ -166,6 +170,7 @@ Namespace Forms.Dosen
             badgeParticipation.Name = "badgeParticipation"
             badgeParticipation.Padding = New Padding(10, 4, 10, 4)
             badgeParticipation.Text = "Memuat partisipasi..."
+            badgeParticipation.Visible = False
             '
             ' tblKpiRow
             '
@@ -177,12 +182,12 @@ Namespace Forms.Dosen
             tblKpiRow.Controls.Add(pnlKpiPartisipasi, 1, 0)
             tblKpiRow.Controls.Add(pnlKpiTopPilar, 2, 0)
             tblKpiRow.Dock = DockStyle.Top
-            tblKpiRow.Location = New Point(0, 56)
+            tblKpiRow.Location = New Point(0, 40)
             tblKpiRow.Name = "tblKpiRow"
-            tblKpiRow.Padding = New Padding(0, 12, 0, 16)
+            tblKpiRow.Padding = New Padding(0, 10, 0, 16)
             tblKpiRow.RowCount = 1
             tblKpiRow.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0!))
-            tblKpiRow.Size = New Size(1120, 160)
+            tblKpiRow.Size = New Size(1120, 124)
             '
             ' pnlKpiIndeks
             '
@@ -193,7 +198,7 @@ Namespace Forms.Dosen
             pnlKpiIndeks.Controls.Add(lblKpiIndeksVal)
             pnlKpiIndeks.Controls.Add(badgePredikat)
             pnlKpiIndeks.Controls.Add(lblKpiIndeksTitle)
-            pnlKpiIndeks.CornerRadius = 12
+            pnlKpiIndeks.CornerRadius = 10
             pnlKpiIndeks.Dock = DockStyle.Fill
             pnlKpiIndeks.FillColor = Color.White
             pnlKpiIndeks.Margin = New Padding(0, 0, 10, 0)
@@ -202,8 +207,8 @@ Namespace Forms.Dosen
             ' lblKpiIndeksTitle
             '
             lblKpiIndeksTitle.AutoSize = True
-            lblKpiIndeksTitle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            lblKpiIndeksTitle.ForeColor = Color.FromArgb(71, 85, 105)
+            lblKpiIndeksTitle.Font = New Font("Segoe UI", 8.75!)
+            lblKpiIndeksTitle.ForeColor = Color.FromArgb(100, 116, 139)
             lblKpiIndeksTitle.Location = New Point(20, 16)
             lblKpiIndeksTitle.Name = "lblKpiIndeksTitle"
             lblKpiIndeksTitle.Text = "Indeks Mutu EDOM"
@@ -218,22 +223,23 @@ Namespace Forms.Dosen
             badgePredikat.Name = "badgePredikat"
             badgePredikat.Padding = New Padding(8, 3, 8, 3)
             badgePredikat.Text = "Predikat -"
+            badgePredikat.Visible = False
             '
             ' lblKpiIndeksVal
             '
             lblKpiIndeksVal.AutoSize = True
             lblKpiIndeksVal.Font = New Font("Consolas", 21.0!, FontStyle.Bold)
             lblKpiIndeksVal.ForeColor = Color.FromArgb(15, 23, 42)
-            lblKpiIndeksVal.Location = New Point(18, 44)
+            lblKpiIndeksVal.Location = New Point(18, 42)
             lblKpiIndeksVal.Name = "lblKpiIndeksVal"
             lblKpiIndeksVal.Text = "0.00"
             '
             ' lblKpiIndeksUnit
             '
             lblKpiIndeksUnit.AutoSize = True
-            lblKpiIndeksUnit.Font = New Font("Consolas", 9.5!, FontStyle.Bold)
-            lblKpiIndeksUnit.ForeColor = Color.FromArgb(100, 116, 139)
-            lblKpiIndeksUnit.Location = New Point(108, 56)
+            lblKpiIndeksUnit.Font = New Font("Consolas", 9.0!)
+            lblKpiIndeksUnit.ForeColor = Color.FromArgb(148, 163, 184)
+            lblKpiIndeksUnit.Location = New Point(108, 55)
             lblKpiIndeksUnit.Name = "lblKpiIndeksUnit"
             lblKpiIndeksUnit.Text = "/ 100"
             '
@@ -247,6 +253,7 @@ Namespace Forms.Dosen
             lblKpiIndeksFoot.Size = New Size(320, 20)
             lblKpiIndeksFoot.Text = "Kategori: Belum Ada Data"
             lblKpiIndeksFoot.UseMnemonic = False
+            lblKpiIndeksFoot.Visible = False
             '
             ' pnlKpiPartisipasi
             '
@@ -259,7 +266,7 @@ Namespace Forms.Dosen
             pnlKpiPartisipasi.Controls.Add(lblKpiPartVal)
             pnlKpiPartisipasi.Controls.Add(lblKpiPartPct)
             pnlKpiPartisipasi.Controls.Add(lblKpiPartTitle)
-            pnlKpiPartisipasi.CornerRadius = 12
+            pnlKpiPartisipasi.CornerRadius = 10
             pnlKpiPartisipasi.Dock = DockStyle.Fill
             pnlKpiPartisipasi.FillColor = Color.White
             pnlKpiPartisipasi.Margin = New Padding(5, 0, 5, 0)
@@ -268,8 +275,8 @@ Namespace Forms.Dosen
             ' lblKpiPartTitle
             '
             lblKpiPartTitle.AutoSize = True
-            lblKpiPartTitle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            lblKpiPartTitle.ForeColor = Color.FromArgb(71, 85, 105)
+            lblKpiPartTitle.Font = New Font("Segoe UI", 8.75!)
+            lblKpiPartTitle.ForeColor = Color.FromArgb(100, 116, 139)
             lblKpiPartTitle.Location = New Point(20, 16)
             lblKpiPartTitle.Name = "lblKpiPartTitle"
             lblKpiPartTitle.Text = "Tingkat Partisipasi Mahasiswa"
@@ -279,7 +286,7 @@ Namespace Forms.Dosen
             '
             lblKpiPartPct.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             lblKpiPartPct.AutoSize = True
-            lblKpiPartPct.Font = New Font("Consolas", 9.5!, FontStyle.Bold)
+            lblKpiPartPct.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
             lblKpiPartPct.ForeColor = Color.FromArgb(15, 23, 42)
             lblKpiPartPct.Location = New Point(298, 16)
             lblKpiPartPct.Name = "lblKpiPartPct"
@@ -290,16 +297,16 @@ Namespace Forms.Dosen
             lblKpiPartVal.AutoSize = True
             lblKpiPartVal.Font = New Font("Consolas", 21.0!, FontStyle.Bold)
             lblKpiPartVal.ForeColor = Color.FromArgb(15, 23, 42)
-            lblKpiPartVal.Location = New Point(18, 44)
+            lblKpiPartVal.Location = New Point(18, 42)
             lblKpiPartVal.Name = "lblKpiPartVal"
             lblKpiPartVal.Text = "0"
             '
             ' lblKpiPartUnit
             '
             lblKpiPartUnit.AutoSize = True
-            lblKpiPartUnit.Font = New Font("Segoe UI", 9.0!)
-            lblKpiPartUnit.ForeColor = Color.FromArgb(71, 85, 105)
-            lblKpiPartUnit.Location = New Point(64, 56)
+            lblKpiPartUnit.Font = New Font("Segoe UI", 8.75!)
+            lblKpiPartUnit.ForeColor = Color.FromArgb(148, 163, 184)
+            lblKpiPartUnit.Location = New Point(64, 55)
             lblKpiPartUnit.Name = "lblKpiPartUnit"
             lblKpiPartUnit.Text = "dari 0 Mahasiswa"
             lblKpiPartUnit.UseMnemonic = False
@@ -316,6 +323,7 @@ Namespace Forms.Dosen
             pbPartisipasi.Size = New Size(320, 8)
             pbPartisipasi.TrackColor = Color.FromArgb(241, 245, 249)
             pbPartisipasi.Value = 0D
+            pbPartisipasi.Visible = False
             '
             ' lblKpiPartFootLeft
             '
@@ -326,6 +334,7 @@ Namespace Forms.Dosen
             lblKpiPartFootLeft.Name = "lblKpiPartFootLeft"
             lblKpiPartFootLeft.Text = "Target Partisipasi: 80%"
             lblKpiPartFootLeft.UseMnemonic = False
+            lblKpiPartFootLeft.Visible = False
             '
             ' lblKpiPartFootRight
             '
@@ -337,6 +346,7 @@ Namespace Forms.Dosen
             lblKpiPartFootRight.Name = "lblKpiPartFootRight"
             lblKpiPartFootRight.Text = "Belum Ada"
             lblKpiPartFootRight.UseMnemonic = False
+            lblKpiPartFootRight.Visible = False
             '
             ' pnlKpiTopPilar
             '
@@ -347,7 +357,7 @@ Namespace Forms.Dosen
             pnlKpiTopPilar.Controls.Add(lblKpiTopVal)
             pnlKpiTopPilar.Controls.Add(badgeTopPilar)
             pnlKpiTopPilar.Controls.Add(lblKpiTopTitle)
-            pnlKpiTopPilar.CornerRadius = 12
+            pnlKpiTopPilar.CornerRadius = 10
             pnlKpiTopPilar.Dock = DockStyle.Fill
             pnlKpiTopPilar.FillColor = Color.White
             pnlKpiTopPilar.Margin = New Padding(10, 0, 0, 0)
@@ -356,8 +366,8 @@ Namespace Forms.Dosen
             ' lblKpiTopTitle
             '
             lblKpiTopTitle.AutoSize = True
-            lblKpiTopTitle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            lblKpiTopTitle.ForeColor = Color.FromArgb(71, 85, 105)
+            lblKpiTopTitle.Font = New Font("Segoe UI", 8.75!)
+            lblKpiTopTitle.ForeColor = Color.FromArgb(100, 116, 139)
             lblKpiTopTitle.Location = New Point(20, 16)
             lblKpiTopTitle.Name = "lblKpiTopTitle"
             lblKpiTopTitle.Text = "Pilar Unggulan Tertinggi"
@@ -372,13 +382,14 @@ Namespace Forms.Dosen
             badgeTopPilar.Name = "badgeTopPilar"
             badgeTopPilar.Padding = New Padding(8, 3, 8, 3)
             badgeTopPilar.Text = "Tertinggi"
+            badgeTopPilar.Visible = False
             '
             ' lblKpiTopVal
             '
             lblKpiTopVal.AutoSize = True
             lblKpiTopVal.Font = New Font("Consolas", 21.0!, FontStyle.Bold)
             lblKpiTopVal.ForeColor = Color.FromArgb(15, 23, 42)
-            lblKpiTopVal.Location = New Point(18, 44)
+            lblKpiTopVal.Location = New Point(18, 42)
             lblKpiTopVal.Name = "lblKpiTopVal"
             lblKpiTopVal.Text = "0.00"
             '
@@ -386,9 +397,9 @@ Namespace Forms.Dosen
             '
             lblKpiTopName.AutoEllipsis = True
             lblKpiTopName.AutoSize = False
-            lblKpiTopName.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
-            lblKpiTopName.ForeColor = Color.FromArgb(51, 65, 85)
-            lblKpiTopName.Location = New Point(112, 54)
+            lblKpiTopName.Font = New Font("Segoe UI", 8.75!)
+            lblKpiTopName.ForeColor = Color.FromArgb(100, 116, 139)
+            lblKpiTopName.Location = New Point(112, 55)
             lblKpiTopName.Name = "lblKpiTopName"
             lblKpiTopName.Size = New Size(230, 20)
             lblKpiTopName.Text = "-"
@@ -405,20 +416,22 @@ Namespace Forms.Dosen
             lblKpiTopFoot.Size = New Size(320, 20)
             lblKpiTopFoot.Text = "Menunggu respons mahasiswa masuk."
             lblKpiTopFoot.UseMnemonic = False
+            lblKpiTopFoot.Visible = False
             '
             ' pnlPillarContainer
             '
             pnlPillarContainer.BorderColor = Color.FromArgb(226, 232, 240)
             pnlPillarContainer.BorderWidth = 1.0F
             pnlPillarContainer.Controls.Add(tblPillarCards)
+            pnlPillarContainer.Controls.Add(pnlPillarDivider)
             pnlPillarContainer.Controls.Add(pnlPillarHeader)
-            pnlPillarContainer.CornerRadius = 12
+            pnlPillarContainer.CornerRadius = 10
             pnlPillarContainer.Dock = DockStyle.Top
             pnlPillarContainer.FillColor = Color.White
-            pnlPillarContainer.Location = New Point(0, 216)
+            pnlPillarContainer.Location = New Point(0, 164)
             pnlPillarContainer.Name = "pnlPillarContainer"
-            pnlPillarContainer.Padding = New Padding(20, 14, 20, 16)
-            pnlPillarContainer.Size = New Size(1120, 164)
+            pnlPillarContainer.Padding = New Padding(20, 16, 20, 18)
+            pnlPillarContainer.Size = New Size(1120, 188)
             '
             ' pnlPillarHeader
             '
@@ -427,14 +440,14 @@ Namespace Forms.Dosen
             pnlPillarHeader.Controls.Add(lblPillarSub)
             pnlPillarHeader.Controls.Add(lblPillarTitle)
             pnlPillarHeader.Dock = DockStyle.Top
-            pnlPillarHeader.Location = New Point(20, 14)
+            pnlPillarHeader.Location = New Point(20, 16)
             pnlPillarHeader.Name = "pnlPillarHeader"
-            pnlPillarHeader.Size = New Size(1080, 42)
+            pnlPillarHeader.Size = New Size(1080, 48)
             '
             ' lblPillarTitle
             '
             lblPillarTitle.AutoSize = True
-            lblPillarTitle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
+            lblPillarTitle.Font = New Font("Segoe UI", 9.5!, FontStyle.Bold)
             lblPillarTitle.ForeColor = Color.FromArgb(15, 23, 42)
             lblPillarTitle.Location = New Point(0, 0)
             lblPillarTitle.Name = "lblPillarTitle"
@@ -444,9 +457,9 @@ Namespace Forms.Dosen
             ' lblPillarSub
             '
             lblPillarSub.AutoSize = True
-            lblPillarSub.Font = New Font("Segoe UI", 8.25!)
+            lblPillarSub.Font = New Font("Segoe UI", 8.5!)
             lblPillarSub.ForeColor = Color.FromArgb(100, 116, 139)
-            lblPillarSub.Location = New Point(0, 19)
+            lblPillarSub.Location = New Point(0, 20)
             lblPillarSub.Name = "lblPillarSub"
             lblPillarSub.Text = "Standar evaluasi mutu akademik berbasis 27 indikator instrumen."
             lblPillarSub.UseMnemonic = False
@@ -456,11 +469,19 @@ Namespace Forms.Dosen
             lblPillarAvg.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             lblPillarAvg.AutoSize = True
             lblPillarAvg.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
-            lblPillarAvg.ForeColor = Color.FromArgb(54, 60, 177)
-            lblPillarAvg.Location = New Point(940, 8)
+            lblPillarAvg.ForeColor = Color.FromArgb(15, 23, 42)
+            lblPillarAvg.Location = New Point(940, 6)
             lblPillarAvg.Name = "lblPillarAvg"
             lblPillarAvg.Text = "Rata-rata: 0.00"
             lblPillarAvg.UseMnemonic = False
+            '
+            ' pnlPillarDivider
+            '
+            pnlPillarDivider.BackColor = Color.FromArgb(241, 245, 249)
+            pnlPillarDivider.Dock = DockStyle.Top
+            pnlPillarDivider.Location = New Point(20, 64)
+            pnlPillarDivider.Name = "pnlPillarDivider"
+            pnlPillarDivider.Size = New Size(1080, 1)
             '
             ' tblPillarCards
             '
@@ -474,47 +495,52 @@ Namespace Forms.Dosen
             tblPillarCards.Controls.Add(cardPilarC, 2, 0)
             tblPillarCards.Controls.Add(cardPilarD, 3, 0)
             tblPillarCards.Dock = DockStyle.Fill
-            tblPillarCards.Location = New Point(20, 56)
+            tblPillarCards.Location = New Point(20, 65)
             tblPillarCards.Name = "tblPillarCards"
+            tblPillarCards.Padding = New Padding(0, 14, 0, 0)
             tblPillarCards.RowCount = 1
             tblPillarCards.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0!))
-            tblPillarCards.Size = New Size(1080, 92)
+            tblPillarCards.Size = New Size(1080, 105)
             '
             ' cardPilarA
             '
             cardPilarA.Dock = DockStyle.Fill
-            cardPilarA.Margin = New Padding(0, 0, 6, 0)
+            cardPilarA.Margin = New Padding(0, 0, 8, 0)
             cardPilarA.Name = "cardPilarA"
-            cardPilarA.PillarTitle = "A. Pedagogik (9 Butir)"
+            cardPilarA.PillarTitle = "A. Pedagogik"
             cardPilarA.PredicateText = "Belum Ada Data"
             cardPilarA.Score = 0D
+            cardPilarA.SubText = "9 Indikator"
             '
             ' cardPilarB
             '
             cardPilarB.Dock = DockStyle.Fill
             cardPilarB.Margin = New Padding(4, 0, 4, 0)
             cardPilarB.Name = "cardPilarB"
-            cardPilarB.PillarTitle = "B. Profesional (8 Butir)"
+            cardPilarB.PillarTitle = "B. Profesional"
             cardPilarB.PredicateText = "Belum Ada Data"
             cardPilarB.Score = 0D
+            cardPilarB.SubText = "8 Indikator"
             '
             ' cardPilarC
             '
             cardPilarC.Dock = DockStyle.Fill
             cardPilarC.Margin = New Padding(4, 0, 4, 0)
             cardPilarC.Name = "cardPilarC"
-            cardPilarC.PillarTitle = "C. Kepribadian (6 Butir)"
+            cardPilarC.PillarTitle = "C. Kepribadian"
             cardPilarC.PredicateText = "Belum Ada Data"
             cardPilarC.Score = 0D
+            cardPilarC.SubText = "6 Indikator"
             '
             ' cardPilarD
             '
             cardPilarD.Dock = DockStyle.Fill
-            cardPilarD.Margin = New Padding(6, 0, 0, 0)
+            cardPilarD.Margin = New Padding(8, 0, 0, 0)
             cardPilarD.Name = "cardPilarD"
-            cardPilarD.PillarTitle = "D. Sosial (4 Butir)"
+            cardPilarD.PillarTitle = "D. Sosial"
             cardPilarD.PredicateText = "Belum Ada Data"
             cardPilarD.Score = 0D
+            cardPilarD.SubText = "4 Indikator"
             '
             ' pnlTableCard
             '
@@ -534,6 +560,7 @@ Namespace Forms.Dosen
             ' pnlTableHeader
             '
             pnlTableHeader.BackColor = Color.White
+            pnlTableHeader.Controls.Add(btnExportRekap)
             pnlTableHeader.Controls.Add(btnRefresh)
             pnlTableHeader.Controls.Add(txtSearch)
             pnlTableHeader.Controls.Add(lblTableSub)
@@ -557,35 +584,51 @@ Namespace Forms.Dosen
             '
             lblTableSub.AutoSize = True
             lblTableSub.Font = New Font("Segoe UI", 8.5!)
-            lblTableSub.ForeColor = Color.FromArgb(71, 85, 105)
+            lblTableSub.ForeColor = Color.FromArgb(100, 116, 139)
             lblTableSub.Location = New Point(20, 38)
             lblTableSub.Name = "lblTableSub"
-            lblTableSub.Text = "Data hasil penilaian mahasiswa semester aktif beserta jumlah responden."
+            lblTableSub.Text = "Data hasil penilaian mahasiswa semester ini beserta jumlah responden."
             lblTableSub.UseMnemonic = False
             '
             ' txtSearch
             '
             txtSearch.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            txtSearch.Location = New Point(726, 16)
+            txtSearch.Location = New Point(632, 17)
             txtSearch.Name = "txtSearch"
-            txtSearch.PlaceholderText = "Cari mata kuliah atau kelas..."
-            txtSearch.Size = New Size(260, 36)
+            txtSearch.PlaceholderText = "Cari mata kuliah..."
+            txtSearch.Size = New Size(240, 34)
             '
             ' btnRefresh
             '
             btnRefresh.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             btnRefresh.BorderColor = Color.FromArgb(203, 213, 225)
             btnRefresh.BorderWidth = 1.0F
-            btnRefresh.CornerRadius = 8
+            btnRefresh.CornerRadius = 6
             btnRefresh.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
             btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
             btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
-            btnRefresh.Location = New Point(996, 16)
+            btnRefresh.Location = New Point(880, 17)
             btnRefresh.Name = "btnRefresh"
             btnRefresh.NormalColor = Color.White
             btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
-            btnRefresh.Size = New Size(102, 36)
+            btnRefresh.Size = New Size(98, 34)
             btnRefresh.Text = "Muat Ulang"
+            '
+            ' btnExportRekap
+            '
+            btnExportRekap.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+            btnExportRekap.BorderColor = Color.FromArgb(203, 213, 225)
+            btnExportRekap.BorderWidth = 1.0F
+            btnExportRekap.CornerRadius = 6
+            btnExportRekap.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnExportRekap.ForeColor = Color.FromArgb(51, 65, 85)
+            btnExportRekap.HoverColor = Color.FromArgb(241, 245, 249)
+            btnExportRekap.Location = New Point(986, 17)
+            btnExportRekap.Name = "btnExportRekap"
+            btnExportRekap.NormalColor = Color.White
+            btnExportRekap.PressedColor = Color.FromArgb(226, 232, 240)
+            btnExportRekap.Size = New Size(112, 34)
+            btnExportRekap.Text = "Ekspor Rekap"
             '
             ' pnlTableBody
             '
@@ -656,7 +699,7 @@ Namespace Forms.Dosen
             MinimumSize = New Size(980, 660)
             Name = "DosenDashboardForm"
             StartPosition = FormStartPosition.CenterScreen
-            Text = "Portal Dosen — Mutu EDOM"
+            Text = "Portal Dosen - Mutu EDOM"
             WindowState = FormWindowState.Maximized
             pnlScrollHost.ResumeLayout(False)
             pnlScrollHost.PerformLayout()
@@ -718,6 +761,7 @@ Namespace Forms.Dosen
         Friend WithEvents lblPillarTitle As Label
         Friend WithEvents lblPillarSub As Label
         Friend WithEvents lblPillarAvg As Label
+        Friend WithEvents pnlPillarDivider As Panel
         Friend WithEvents tblPillarCards As TableLayoutPanel
         Friend WithEvents cardPilarA As Mutu.Controls.PillarScoreCard
         Friend WithEvents cardPilarB As Mutu.Controls.PillarScoreCard
@@ -729,6 +773,7 @@ Namespace Forms.Dosen
         Friend WithEvents lblTableSub As Label
         Friend WithEvents txtSearch As Mutu.Controls.RoundedTextBox
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
+        Friend WithEvents btnExportRekap As Mutu.Controls.RoundedButton
         Friend WithEvents pnlTableBody As Panel
         Friend WithEvents dgvCourses As Mutu.Controls.StyledDataGridView
         Friend WithEvents lblEmptyTable As Label
