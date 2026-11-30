@@ -3,8 +3,7 @@ Imports System.Drawing
 Namespace Common
 
     ''' <summary>
-    ''' Token warna dan tipografi terpusat untuk seluruh form dan komponen custom Mutu (EDOM),
-    ''' selaras dengan pedoman visual .agents/AGENTS.md dan desain Figma.
+    ''' Token warna dan tipografi terpusat untuk seluruh form dan komponen custom Mutu (EDOM)
     ''' </summary>
     Public NotInheritable Class ThemeColors
 

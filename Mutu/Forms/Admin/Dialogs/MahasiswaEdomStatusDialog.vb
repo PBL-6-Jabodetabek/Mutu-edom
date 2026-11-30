@@ -26,11 +26,7 @@ Namespace Forms.Admin.Dialogs
             End If
 
             lblNama.Text = _mahasiswa.NamaLengkap
-            lblIdentitas.Text = $"NIM: {_mahasiswa.Nim}  •  {_mahasiswa.NamaProdi}  •  Kelas {_mahasiswa.NamaKelasInduk} (Semester {_mahasiswa.SemesterSaatIni})"
-
-            badgeMarksheet.BadgeStyle = AdminExportHelper.ResolvePredicateBadge(_mahasiswa.StatusMarksheet)
-            badgeMarksheet.Text = $"Marksheet: {_mahasiswa.StatusMarksheet}"
-            badgeMarksheet.Left = pnlHeader.ClientSize.Width - pnlHeader.Padding.Right - badgeMarksheet.Width
+            lblIdentitas.Text = $"NIM: {_mahasiswa.Nim}  |  {_mahasiswa.NamaProdi}  |  Kelas {_mahasiswa.NamaKelasInduk} (Semester {_mahasiswa.SemesterSaatIni})"
 
             Await LoadCompletionAsync()
         End Sub

@@ -150,7 +150,7 @@ Namespace Services
                             g.DrawString($"Dosen         : {detail.Profile.NamaLengkap} (NIP: {detail.Profile.Nip})", fBody, Brushes.Black, left, y)
                             g.DrawString($"Responden     : {c.JumlahResponden} / {c.JumlahPeserta} Mahasiswa", fBody, Brushes.Black, left + (width \ 2) + 20, y)
                             y += 18
-                            g.DrawString($"Nilai EDOM    : {FormatNullableScore(c.NilaiEdom)} / 100 (Huruf Mutu: {c.HurufMutu} • {c.Predikat})", fSection, Brushes.Black, left, y)
+                            g.DrawString($"Nilai EDOM    : {FormatNullableScore(c.NilaiEdom)} / 100 (Huruf Mutu: {c.HurufMutu} / {c.Predikat})", fSection, Brushes.Black, left, y)
                             y += 24
 
                             ' Ringkasan 4 Pilar
@@ -229,7 +229,7 @@ Namespace Services
                             rowIndex += 1
                         End While
 
-                        Dim footerText As String = $"Dicetak melalui Mutu EDOM pada {DateTimeHelper.FormatWib(DateTimeOffset.UtcNow, includeWibSuffix:=True)}   •   Halaman {pageNumber}"
+                        Dim footerText As String = $"Dicetak melalui Mutu EDOM pada {DateTimeHelper.FormatWib(DateTimeOffset.UtcNow, includeWibSuffix:=True)}   /   Halaman {pageNumber}"
                         g.DrawString(footerText, fSub, Brushes.DimGray, left, e.MarginBounds.Bottom - 16)
                         e.HasMorePages = False
                     End Using

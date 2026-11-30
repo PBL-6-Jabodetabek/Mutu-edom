@@ -331,7 +331,7 @@ Namespace Forms.Admin.Views
             Using dlg As New RincianRekapKelasDialog(
                 selected.IdKelas,
                 $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
-                $"Dosen: {selected.NamaDosen} ({selected.NamaProdi}) • Partisipasi {selected.JumlahMengisi}/{selected.JumlahPeserta}",
+                $"Dosen: {selected.NamaDosen} ({selected.NamaProdi}) | Partisipasi {selected.JumlahMengisi}/{selected.JumlahPeserta}",
                 selected.SkorEdom)
                 dlg.ShowDialog(FindForm())
             End Using

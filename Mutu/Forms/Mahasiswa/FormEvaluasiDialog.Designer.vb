@@ -380,7 +380,7 @@ Namespace Forms.Mahasiswa
             lblLegendItems.Location = New Point(162, 14)
             lblLegendItems.Name = "lblLegendItems"
             lblLegendItems.Size = New Size(778, 20)
-            lblLegendItems.Text = "[1] Sangat Kurang    •    [2] Kurang    •    [3] Cukup    •    [4] Baik    •    [5] Sangat Baik"
+            lblLegendItems.Text = "[1] Sangat Kurang    |    [2] Kurang    |    [3] Cukup    |    [4] Baik    |    [5] Sangat Baik"
             lblLegendItems.TextAlign = ContentAlignment.MiddleRight
             lblLegendItems.UseMnemonic = False
             '

@@ -80,7 +80,7 @@ Namespace Forms.Mahasiswa
 
         Private Sub BindCourseHeader()
             lblCourseBadge.Text = _course.KodeMk
-            lblCourseTitle.Text = $"{_course.NamaMatkul}  •  Kelas {_course.NamaKelas} ({_course.Sks} SKS)"
+            lblCourseTitle.Text = $"{_course.NamaMatkul}  |  Kelas {_course.NamaKelas} ({_course.Sks} SKS)"
             lblDosenSubtitle.Text = $"Dosen Pengampu: {_course.NamaDosen} (NIP: {_course.NipDosen})"
         End Sub
 

@@ -174,7 +174,7 @@ Namespace Forms.Mahasiswa
             lblDeadlineBadge.Location = New Point(912, 42)
             lblDeadlineBadge.Name = "lblDeadlineBadge"
             lblDeadlineBadge.Size = New Size(186, 30)
-            lblDeadlineBadge.Text = "- • 23:59 WIB"
+            lblDeadlineBadge.Text = "- | 23:59 WIB"
             lblDeadlineBadge.TextAlign = ContentAlignment.MiddleCenter
             lblDeadlineBadge.UseMnemonic = False
             '
@@ -543,7 +543,7 @@ Namespace Forms.Mahasiswa
             lblFooterLeft.ForeColor = Color.FromArgb(100, 116, 139)
             lblFooterLeft.Location = New Point(4, 16)
             lblFooterLeft.Name = "lblFooterLeft"
-            lblFooterLeft.Text = "Unit Penjaminan Mutu (UPM) • Jurusan Teknik Informatika dan Komputer"
+            lblFooterLeft.Text = "Jurusan Teknik Informatika dan Komputer"
             lblFooterLeft.UseMnemonic = False
             '
             ' lblFooterRight

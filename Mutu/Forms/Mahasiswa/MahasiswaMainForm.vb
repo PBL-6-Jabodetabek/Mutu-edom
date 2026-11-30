@@ -58,7 +58,7 @@ Namespace Forms.Mahasiswa
             topNavbar.UserDisplayName = If(String.IsNullOrWhiteSpace(session.DisplayName), "Mahasiswa", session.DisplayName)
             topNavbar.UserMetaText = If(String.IsNullOrWhiteSpace(session.HomeClassName),
                                         session.IdentityNumber,
-                                        $"{session.IdentityNumber} • {session.HomeClassName}")
+                                        $"{session.IdentityNumber} | {session.HomeClassName}")
 
             Try
                 _dashboard = Await MahasiswaPortalService.GetDashboardDataAsync(session.ProfileId, session.IdentityNumber)
@@ -78,11 +78,11 @@ Namespace Forms.Mahasiswa
             Dim p = _dashboard.Profile
 
             topNavbar.UserDisplayName = p.NamaLengkap
-            topNavbar.UserMetaText = $"{p.Nim} • {p.NamaKelasInduk}"
+            topNavbar.UserMetaText = $"{p.Nim} | {p.NamaKelasInduk}"
 
             If _dashboard.ActiveSemester IsNot Nothing Then
                 topNavbar.PeriodText = _dashboard.ActiveSemester.NamaSemester
-                lblDeadlineBadge.Text = $"{_dashboard.ActiveSemester.TanggalSelesai.ToString("dd MMM yyyy", IdCulture)} • 23:59 WIB"
+                lblDeadlineBadge.Text = $"{_dashboard.ActiveSemester.TanggalSelesai.ToString("dd MMM yyyy", IdCulture)} | 23:59 WIB"
             Else
                 topNavbar.PeriodText = "Belum Ada Periode Aktif"
                 lblDeadlineBadge.Text = "Belum Ditetapkan"

@@ -248,7 +248,7 @@ Namespace Forms.Dosen
             badgeKodeSks.Location = New Point(24, 20)
             badgeKodeSks.Name = "badgeKodeSks"
             badgeKodeSks.Padding = New Padding(8, 3, 8, 3)
-            badgeKodeSks.Text = "- • 0 SKS"
+            badgeKodeSks.Text = "- | 0 SKS"
             '
             ' badgeKelas
             '
@@ -469,7 +469,7 @@ Namespace Forms.Dosen
             lblScaleLegend.ForeColor = Color.FromArgb(54, 60, 177)
             lblScaleLegend.Location = New Point(736, 25)
             lblScaleLegend.Name = "lblScaleLegend"
-            lblScaleLegend.Text = "Skala:  1: SK  •  2: K  •  3: C  •  4: B  •  5: SB"
+            lblScaleLegend.Text = "Skala:  1: SK  /  2: K  /  3: C  /  4: B  /  5: SB"
             lblScaleLegend.UseMnemonic = False
             '
             ' pnlTableBody
@@ -516,7 +516,7 @@ Namespace Forms.Dosen
             lblFootLeft.ForeColor = Color.FromArgb(71, 85, 105)
             lblFootLeft.Location = New Point(20, 15)
             lblFootLeft.Name = "lblFootLeft"
-            lblFootLeft.Text = "Skala Likert: 1 (Sangat Kurang) s.d. 5 (Sangat Baik)   •   Standar Instrumen EDOM TIK - PNJ"
+            lblFootLeft.Text = "Skala Likert: 1 (Sangat Kurang) s.d. 5 (Sangat Baik)   /   Standar Instrumen EDOM TIK - PNJ"
             lblFootLeft.UseMnemonic = False
             '
             ' lblFootRight

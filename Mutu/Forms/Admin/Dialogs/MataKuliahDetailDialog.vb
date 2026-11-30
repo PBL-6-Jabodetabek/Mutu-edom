@@ -29,7 +29,7 @@ Namespace Forms.Admin.Dialogs
             End If
 
             lblNama.Text = _matkul.NamaMatkul
-            lblMeta.Text = $"{_matkul.NamaProdi}  •  Semester {_matkul.SemesterKurikulum}  •  {_matkul.JenisMatkul}  •  Kode: {_matkul.KodeMk} ({_matkul.Sks} SKS)"
+            lblMeta.Text = $"{_matkul.NamaProdi}  |  Semester {_matkul.SemesterKurikulum}  |  {_matkul.JenisMatkul}  |  Kode: {_matkul.KodeMk} ({_matkul.Sks} SKS)"
 
             badgeStatusEdom.BadgeStyle = If(_matkul.IsWajibEdom, BadgeVariant.Success, BadgeVariant.Warning)
             badgeStatusEdom.Text = If(_matkul.IsWajibEdom, "Wajib Evaluasi", "Dikecualikan")

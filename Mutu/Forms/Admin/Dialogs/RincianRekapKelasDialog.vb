@@ -36,7 +36,7 @@ Namespace Forms.Admin.Dialogs
             Dim predikat As String = AdminExportHelper.ResolvePredicate(_scoreSummary)
             badgePredikat.BadgeStyle = AdminExportHelper.ResolvePredicateBadge(predikat)
             badgePredikat.Text = If(_scoreSummary.HasValue,
-                                    $"Skor: {_scoreSummary.Value.ToString("0.00", CultureInfo.InvariantCulture)} • {predikat}",
+                                    $"Skor: {_scoreSummary.Value.ToString("0.00", CultureInfo.InvariantCulture)} | {predikat}",
                                     "Belum Ada Responden")
             badgePredikat.Left = pnlHeader.ClientSize.Width - pnlHeader.Padding.Right - badgePredikat.Width
 
@@ -86,7 +86,7 @@ Namespace Forms.Admin.Dialogs
                 BindPillarSummary()
 
                 Dim maxResp As Long = If(_items.Count > 0, _items.Max(Function(i) i.TotalResponden), 0L)
-                lblStatusFooter.Text = $"Menampilkan {_items.Count} butir instrumen • Total responden tervalidasi: {maxResp}"
+                lblStatusFooter.Text = $"Menampilkan {_items.Count} butir instrumen / Total responden tervalidasi: {maxResp}"
             Catch ex As Exception
                 lblStatusFooter.Text = $"Gagal memuat rincian: {ex.Message}"
                 MessageBox.Show($"Gagal memuat rincian indikator kelas.{Environment.NewLine}{ex.Message}",

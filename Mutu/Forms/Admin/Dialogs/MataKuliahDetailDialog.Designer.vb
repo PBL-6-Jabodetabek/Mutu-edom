@@ -63,7 +63,7 @@ Namespace Forms.Admin.Dialogs
             lblMeta.ForeColor = Color.FromArgb(100, 116, 139)
             lblMeta.Location = New Point(24, 44)
             lblMeta.Name = "lblMeta"
-            lblMeta.Text = "Prodi • Semester"
+            lblMeta.Text = "Prodi / Semester"
             '
             ' badgeStatusEdom
             '

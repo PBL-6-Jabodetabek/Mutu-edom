@@ -222,7 +222,7 @@ Namespace Forms.Dosen
             lblKodeMkHeader.Text = $"Kode MK: {c.KodeMk} ({c.Sks} SKS)"
             lblKodeMkHeader.Left = btnRefresh.Left - lblKodeMkHeader.Width - 14
 
-            badgeKodeSks.Text = $"{c.KodeMk} • {c.Sks} SKS"
+            badgeKodeSks.Text = $"{c.KodeMk} | {c.Sks} SKS"
             badgeKelas.Text = $"Kelas {c.NamaKelas}"
             badgeKelas.Left = badgeKodeSks.Right + 8
             badgeSemester.Text = c.NamaSemester
@@ -231,7 +231,7 @@ Namespace Forms.Dosen
             lblCourseTitle.Text = c.NamaMatkul
 
             Dim pct As Decimal = If(c.JumlahPeserta > 0, Math.Round((c.JumlahResponden * 100D) / c.JumlahPeserta, 0, MidpointRounding.AwayFromZero), 0D)
-            lblDosenMeta.Text = $"Dosen Pengampu: {p.NamaLengkap}   •   Responden: {c.JumlahResponden} / {c.JumlahPeserta} Mahasiswa ({pct:0}% Mengisi)"
+            lblDosenMeta.Text = $"Dosen Pengampu: {p.NamaLengkap}   |   Responden: {c.JumlahResponden} / {c.JumlahPeserta} Mahasiswa ({pct:0}% Mengisi)"
 
             lblGradeTile.Text = c.HurufMutu
             If c.NilaiEdom.HasValue Then

@@ -134,7 +134,7 @@ Namespace Forms.Dosen
                 lblKpiIndeksVal.Text = _dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)
                 badgePredikat.BadgeStyle = AdminExportHelper.ResolvePredicateBadge(_dashboard.Predikat)
                 badgePredikat.Text = $"Predikat {_dashboard.HurufMutu}"
-                lblKpiIndeksFoot.Text = $"Kategori: {_dashboard.Predikat}  •  {_dashboard.Courses.Count} Kelas Diampu"
+                lblKpiIndeksFoot.Text = $"Kategori: {_dashboard.Predikat}  |  {_dashboard.Courses.Count} Kelas Diampu"
             Else
                 lblKpiIndeksVal.Text = "0.00"
                 badgePredikat.BadgeStyle = BadgeVariant.Neutral
@@ -171,7 +171,7 @@ Namespace Forms.Dosen
                 lblKpiTopName.Width = Math.Max(100, pnlKpiTopPilar.ClientSize.Width - lblKpiTopName.Left - 18)
                 badgeTopPilar.BadgeStyle = BadgeVariant.Warning
                 badgeTopPilar.Text = "Tertinggi"
-                lblKpiTopFoot.Text = $"{topPillar.JumlahButir} indikator • {topPillar.DeskripsiSingkat}"
+                lblKpiTopFoot.Text = $"{topPillar.JumlahButir} indikator / {topPillar.DeskripsiSingkat}"
             Else
                 lblKpiTopVal.Text = "0.00"
                 lblKpiTopName.Text = "-"
@@ -245,7 +245,7 @@ Namespace Forms.Dosen
                     Dim c = _visibleCourses(i)
                     Dim rowIdx As Integer = dgvCourses.Rows.Add(
                         (i + 1).ToString(),
-                        $"{c.NamaMatkul}{Environment.NewLine}Kelas {c.NamaKelas} • {c.Sks} SKS",
+                        $"{c.NamaMatkul}{Environment.NewLine}Kelas {c.NamaKelas} | {c.Sks} SKS",
                         FormatScore(c.SkorPedagogik),
                         FormatScore(c.SkorProfesional),
                         FormatScore(c.SkorKepribadian),
@@ -264,7 +264,7 @@ Namespace Forms.Dosen
             End If
 
             Dim totalResp As Integer = If(_dashboard IsNot Nothing, _dashboard.TotalResponden, 0)
-            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   •   Metode: Inferensi Fuzzy Mamdani (Skala 20–100)"
+            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   /   Metode: Inferensi Fuzzy Mamdani (Skala 20–100)"
             If _dashboard IsNot Nothing AndAlso _dashboard.IndeksMutuEdom.HasValue Then
                 lblTableFootRight.Text = $"Indeks Fuzzy Mamdani: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
             Else

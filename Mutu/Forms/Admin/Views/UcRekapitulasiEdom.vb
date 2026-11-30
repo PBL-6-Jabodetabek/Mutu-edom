@@ -225,7 +225,7 @@ Namespace Forms.Admin.Views
             kpiSebaranPredikat.ValueText = $"{kpi.JumlahSangatBaik.ToString("N0", IdCulture)} Sangat Baik"
             kpiSebaranPredikat.BadgeText = $"{kpi.TotalKelasWajib.ToString("N0", IdCulture)} Kelas"
             kpiSebaranPredikat.BadgeVariant = If(kpi.JumlahSangatBaik > 0, BadgeVariant.Success, BadgeVariant.Neutral)
-            kpiSebaranPredikat.SubtitleText = $"{kpi.JumlahBaik} Kelas Baik • {kpi.JumlahPerluPembinaan} Perlu Pembinaan"
+            kpiSebaranPredikat.SubtitleText = $"{kpi.JumlahBaik} Kelas Baik / {kpi.JumlahPerluPembinaan} Perlu Pembinaan"
 
             Dim respPct As Decimal = If(kpi.TotalMahasiswaAktif > 0, Math.Round((kpi.TotalRespondenTervalidasi * 100D) / kpi.TotalMahasiswaAktif, 1), 0D)
             kpiResponden.ValueText = $"{kpi.TotalRespondenTervalidasi.ToString("N0", IdCulture)} Mhs"
@@ -237,7 +237,7 @@ Namespace Forms.Admin.Views
             If kpi.CapaianTertinggi > 0D AndAlso Not String.IsNullOrWhiteSpace(kpi.CapaianTertinggiMatkul) Then
                 kpiTertinggi.BadgeText = If(String.IsNullOrWhiteSpace(kpi.CapaianTertinggiKelas), "Tertinggi", kpi.CapaianTertinggiKelas)
                 kpiTertinggi.BadgeVariant = BadgeVariant.Success
-                kpiTertinggi.SubtitleText = $"{kpi.CapaianTertinggiMatkul} • {kpi.CapaianTertinggiDosen}"
+                kpiTertinggi.SubtitleText = $"{kpi.CapaianTertinggiMatkul} / {kpi.CapaianTertinggiDosen}"
             Else
                 kpiTertinggi.BadgeText = "Belum Ada"
                 kpiTertinggi.BadgeVariant = BadgeVariant.Neutral
@@ -379,7 +379,7 @@ Namespace Forms.Admin.Views
             Using dlg As New RincianRekapKelasDialog(
                 selected.IdKelas,
                 $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
-                $"{selected.NamaDosen}  •  {selected.NamaProdi}  •  {selected.NamaSemester}",
+                $"{selected.NamaDosen}  /  {selected.NamaProdi}  /  {selected.NamaSemester}",
                 selected.NilaiEdom)
                 dlg.ShowDialog(FindForm())
             End Using

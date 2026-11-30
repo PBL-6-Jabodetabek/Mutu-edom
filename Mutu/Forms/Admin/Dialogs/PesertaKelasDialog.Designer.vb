@@ -68,7 +68,7 @@ Namespace Forms.Admin.Dialogs
             lblSub.ForeColor = Color.FromArgb(100, 116, 139)
             lblSub.Location = New Point(24, 42)
             lblSub.Name = "lblSub"
-            lblSub.Text = "Mata Kuliah • Dosen Pengampu"
+            lblSub.Text = "Mata Kuliah / Dosen Pengampu"
             '
             ' lblSelectedCounter
             '

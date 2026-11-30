@@ -66,7 +66,7 @@ Namespace Forms.Admin.Dialogs
             lblIdentitas.ForeColor = Color.FromArgb(100, 116, 139)
             lblIdentitas.Location = New Point(24, 43)
             lblIdentitas.Name = "lblIdentitas"
-            lblIdentitas.Text = "NIP: - • NIDN: -"
+            lblIdentitas.Text = "NIP: - | NIDN: -"
             '
             ' badgeStatus
             '

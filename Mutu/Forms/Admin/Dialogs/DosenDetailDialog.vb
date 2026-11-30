@@ -28,7 +28,7 @@ Namespace Forms.Admin.Dialogs
             End If
 
             lblNama.Text = _dosen.NamaLengkap
-            lblIdentitas.Text = $"NIP: {_dosen.Nip}  •  NIDN: {If(String.IsNullOrWhiteSpace(_dosen.Nidn), "-", _dosen.Nidn)}"
+            lblIdentitas.Text = $"NIP: {_dosen.Nip}  |  NIDN: {If(String.IsNullOrWhiteSpace(_dosen.Nidn), "-", _dosen.Nidn)}"
             badgeStatus.BadgeStyle = AdminExportHelper.ResolvePredicateBadge(_dosen.StatusKeaktifan)
             badgeStatus.Text = _dosen.StatusKeaktifan
             badgeStatus.Left = pnlHeader.ClientSize.Width - pnlHeader.Padding.Right - badgeStatus.Width

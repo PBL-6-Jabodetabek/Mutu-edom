@@ -631,7 +631,7 @@ Namespace Forms.Dosen
             lblTableFootLeft.ForeColor = Color.FromArgb(71, 85, 105)
             lblTableFootLeft.Location = New Point(20, 15)
             lblTableFootLeft.Name = "lblTableFootLeft"
-            lblTableFootLeft.Text = "Total Responden: 0 Mahasiswa   •   Agregat 4 Pilar (Skala 0–100)"
+            lblTableFootLeft.Text = "Total Responden: 0 Mahasiswa   |   4 Poin (Skala 0–100)"
             lblTableFootLeft.UseMnemonic = False
             '
             ' lblTableFootRight

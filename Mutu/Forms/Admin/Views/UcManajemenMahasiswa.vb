@@ -246,7 +246,7 @@ Namespace Forms.Admin.Views
                     Dim rowIdx As Integer = dgvMahasiswa.Rows.Add(
                         (startNumber + i).ToString(),
                         $"{m.NamaLengkap}{Environment.NewLine}NIM: {m.Nim}",
-                        $"{m.NamaProdi}{Environment.NewLine}Kelas {m.NamaKelasInduk} • Semester {m.SemesterSaatIni}",
+                        $"{m.NamaProdi}{Environment.NewLine}Kelas {m.NamaKelasInduk} | Semester {m.SemesterSaatIni}",
                         progresSummary,
                         m.StatusMarksheet,
                         m.StatusAkademik,

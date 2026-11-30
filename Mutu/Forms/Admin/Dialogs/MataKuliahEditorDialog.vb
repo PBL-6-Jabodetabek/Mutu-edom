@@ -85,7 +85,7 @@ Namespace Forms.Admin.Dialogs
                 .KodeMk = kodeClean,
                 .NamaMatkul = namaClean,
                 .Sks = CShort(nudSks.Value),
-                .JenisMatkul = If(String.IsNullOrWhiteSpace(jenisClean), "Wajib Prodi • Teori & Praktikum", jenisClean),
+                .JenisMatkul = If(String.IsNullOrWhiteSpace(jenisClean), "Wajib Prodi / Teori & Praktikum", jenisClean),
                 .IdProdi = DirectCast(cboProdi.SelectedValue, Integer),
                 .SemesterKurikulum = CShort(nudSemester.Value),
                 .IsWajibEdom = chkWajibEdom.Checked

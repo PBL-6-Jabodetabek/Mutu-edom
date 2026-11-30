@@ -22,7 +22,6 @@ Namespace Forms.Admin.Dialogs
             pnlHeader = New Panel()
             lblNama = New Label()
             lblIdentitas = New Label()
-            badgeMarksheet = New Mutu.Controls.BadgeLabel()
             pnlAnonNote = New Mutu.Controls.RoundedPanel()
             lblAnonNote = New Label()
             pnlGridCard = New Mutu.Controls.RoundedPanel()
@@ -41,7 +40,6 @@ Namespace Forms.Admin.Dialogs
             ' pnlHeader
             '
             pnlHeader.BackColor = Color.White
-            pnlHeader.Controls.Add(badgeMarksheet)
             pnlHeader.Controls.Add(lblIdentitas)
             pnlHeader.Controls.Add(lblNama)
             pnlHeader.Dock = DockStyle.Top
@@ -66,15 +64,7 @@ Namespace Forms.Admin.Dialogs
             lblIdentitas.ForeColor = Color.FromArgb(100, 116, 139)
             lblIdentitas.Location = New Point(24, 43)
             lblIdentitas.Name = "lblIdentitas"
-            lblIdentitas.Text = "NIM: - • Prodi • Kelas"
-            '
-            ' badgeMarksheet
-            '
-            badgeMarksheet.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            badgeMarksheet.BadgeStyle = Mutu.Controls.BadgeVariant.Warning
-            badgeMarksheet.Location = New Point(676, 25)
-            badgeMarksheet.Name = "badgeMarksheet"
-            badgeMarksheet.Text = "Marksheet: Terkunci"
+            lblIdentitas.Text = "NIM: - | Prodi | Kelas"
             '
             ' pnlAnonNote
             '
@@ -95,7 +85,7 @@ Namespace Forms.Admin.Dialogs
             lblAnonNote.Font = New Font("Segoe UI", 8.75!)
             lblAnonNote.ForeColor = Color.FromArgb(55, 48, 163)
             lblAnonNote.Name = "lblAnonNote"
-            lblAnonNote.Text = "Kerahasian Terjamin: Sistem hanya menampilkan status penyelesaian per mata kuliah (tabel pelacak kepatuhan) untuk pembukaan akses KHS/Marksheet dan tidak menyimpan atau menampilkan isi penilaian mahasiswa."
+            lblAnonNote.Text = "Kerahasian Terjamin: Sistem hanya menampilkan status penyelesaian per mata kuliah untuk pembukaan akses Marksheet dan tidak menyimpan atau menampilkan isi penilaian mahasiswa."
             lblAnonNote.TextAlign = ContentAlignment.MiddleLeft
             '
             ' pnlGridCard
@@ -191,7 +181,6 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents pnlHeader As Panel
         Friend WithEvents lblNama As Label
         Friend WithEvents lblIdentitas As Label
-        Friend WithEvents badgeMarksheet As Mutu.Controls.BadgeLabel
         Friend WithEvents pnlAnonNote As Mutu.Controls.RoundedPanel
         Friend WithEvents lblAnonNote As Label
         Friend WithEvents pnlGridCard As Mutu.Controls.RoundedPanel

@@ -117,11 +117,11 @@ Namespace Controls
             Dim isDone As Boolean = _course.IsSelesai
             BackColor = If(isDone, ThemeColors.PageBackground, ThemeColors.SurfaceWhite)
 
-            _lblMeta.Text = $"{_course.KodeMk}  •  {_course.Sks} SKS  •  Kelas {_course.NamaKelas}"
+            _lblMeta.Text = $"{_course.KodeMk}  |  {_course.Sks} SKS  |  Kelas {_course.NamaKelas}"
             If isDone Then
                 _badgeStatus.BadgeStyle = BadgeVariant.Success
                 _badgeStatus.Text = "Selesai & Terkirim"
-                _lblDosen.Text = $"Dosen: {_course.NamaDosen}  •  Diselesaikan {DateTimeHelper.FormatWib(_course.WaktuSelesaiUtc, includeWibSuffix:=True)}"
+                _lblDosen.Text = $"Dosen: {_course.NamaDosen}  |  Diselesaikan {DateTimeHelper.FormatWib(_course.WaktuSelesaiUtc, includeWibSuffix:=True)}"
             Else
                 _badgeStatus.BadgeStyle = BadgeVariant.Warning
                 _badgeStatus.Text = "Belum Diisi"
