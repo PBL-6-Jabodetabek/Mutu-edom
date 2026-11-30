@@ -75,7 +75,11 @@ Namespace Services
                 "       COUNT(DISTINCT k.id_kelas) AS jml_kelas, " &
                 "       COUNT(DISTINCT k.id_matkul) AS jml_matkul, " &
                 "       ROUND(AVG(v.nilai_edom_rata_rata)::numeric, 2) AS avg_edom, " &
-                "       COUNT(*) OVER() AS total_rows " &
+                "       COUNT(*) OVER() AS total_rows, " &
+                "       ROUND(AVG(v.skor_pedagogik)::numeric, 2) AS avg_ped, " &
+                "       ROUND(AVG(v.skor_profesional)::numeric, 2) AS avg_pro, " &
+                "       ROUND(AVG(v.skor_kepribadian)::numeric, 2) AS avg_kep, " &
+                "       ROUND(AVG(v.skor_sosial)::numeric, 2) AS avg_sos " &
                 "FROM dosen d " &
                 "LEFT JOIN program_studi ps ON ps.id_prodi = d.id_prodi " &
                 "LEFT JOIN kelas_kuliah k ON k.id_dosen = d.id_dosen AND (@semId = 0 OR k.id_semester = @semId) " &
@@ -86,6 +90,8 @@ Namespace Services
                 "GROUP BY d.id_dosen, d.id_user, d.nip, d.nidn, d.nama_lengkap, d.id_prodi, ps.kode_prodi, ps.nama_prodi, d.ikatan_kerja, d.jabatan_fungsional, d.status_keaktifan, d.created_at " &
                 "ORDER BY d.nama_lengkap ASC " &
                 "LIMIT @limit OFFSET @offset;"
+
+            Dim fuzzyBatch As New List(Of FuzzyPillarInput)()
 
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
@@ -99,9 +105,23 @@ Namespace Services
 
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()
+                            Dim idDosen As Integer = reader.GetInt32(0)
                             result.TotalCount = Convert.ToInt32(reader.GetInt64(15))
+
+                            If Not reader.IsDBNull(16) AndAlso Not reader.IsDBNull(17) AndAlso
+                               Not reader.IsDBNull(18) AndAlso Not reader.IsDBNull(19) Then
+                                fuzzyBatch.Add(New FuzzyPillarInput With {
+                                    .Id = idDosen,
+                                    .Pedagogik = reader.GetDecimal(16),
+                                    .Profesional = reader.GetDecimal(17),
+                                    .Kepribadian = reader.GetDecimal(18),
+                                    .Sosial = reader.GetDecimal(19),
+                                    .Scale = 100
+                                })
+                            End If
+
                             result.Items.Add(New DosenRecord With {
-                                .IdDosen = reader.GetInt32(0),
+                                .IdDosen = idDosen,
                                 .IdUser = If(reader.IsDBNull(1), CType(Nothing, Integer?), reader.GetInt32(1)),
                                 .Nip = reader.GetString(2),
                                 .Nidn = reader.GetString(3),
@@ -121,6 +141,16 @@ Namespace Services
                     End Using
                 End Using
             End Using
+
+            If fuzzyBatch.Count > 0 Then
+                Dim fuzzyResults = Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatch)
+                For Each d In result.Items
+                    Dim res As FuzzyEdomEvaluationResult = Nothing
+                    If fuzzyResults.TryGetValue(d.IdDosen, res) Then
+                        d.SkorEdom = res.CrispScore
+                    End If
+                Next
+            End If
 
             Return result
         End Function
@@ -849,7 +879,7 @@ Namespace Services
             cmd.Parameters.AddWithValue("@kode", kodeClean)
             cmd.Parameters.AddWithValue("@nama", namaClean)
             cmd.Parameters.AddWithValue("@sks", req.Sks)
-            cmd.Parameters.AddWithValue("@jenis", If(String.IsNullOrWhiteSpace(req.JenisMatkul), "Wajib Prodi • Teori & Praktikum", req.JenisMatkul.Trim()))
+            cmd.Parameters.AddWithValue("@jenis", If(String.IsNullOrWhiteSpace(req.JenisMatkul), "Wajib Prodi / Teori & Praktikum", req.JenisMatkul.Trim()))
             cmd.Parameters.AddWithValue("@prodi", req.IdProdi)
             cmd.Parameters.AddWithValue("@smt", req.SemesterKurikulum)
             cmd.Parameters.AddWithValue("@wajib", req.IsWajibEdom)
