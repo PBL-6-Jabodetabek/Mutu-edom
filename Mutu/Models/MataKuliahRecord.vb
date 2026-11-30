@@ -8,7 +8,7 @@ Namespace Models
         Public Property KodeMk As String = String.Empty
         Public Property NamaMatkul As String = String.Empty
         Public Property Sks As Short
-        Public Property JenisMatkul As String = "Wajib Prodi • Teori & Praktikum"
+        Public Property JenisMatkul As String = "Wajib Prodi | Teori & Praktikum"
         Public Property IdProdi As Integer
         Public Property KodeProdi As String = String.Empty
         Public Property NamaProdi As String = String.Empty
@@ -26,7 +26,7 @@ Namespace Models
         Public Property KodeMk As String = String.Empty
         Public Property NamaMatkul As String = String.Empty
         Public Property Sks As Short = 2
-        Public Property JenisMatkul As String = "Wajib Prodi • Teori & Praktikum"
+        Public Property JenisMatkul As String = "Wajib Prodi | Teori & Praktikum"
         Public Property IdProdi As Integer
         Public Property SemesterKurikulum As Short = 1
         Public Property IsWajibEdom As Boolean = True

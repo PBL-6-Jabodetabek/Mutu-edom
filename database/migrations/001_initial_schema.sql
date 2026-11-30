@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS mata_kuliah (
     kode_mk VARCHAR(6) NOT NULL UNIQUE CHECK (char_length(kode_mk) = 6),
     nama_matkul VARCHAR(150) NOT NULL,
     sks SMALLINT NOT NULL CHECK (sks BETWEEN 1 AND 8),
-    jenis_matkul VARCHAR(80) NOT NULL DEFAULT 'Wajib Prodi • Teori & Praktikum',
+    jenis_matkul VARCHAR(80) NOT NULL DEFAULT 'Wajib Prodi | Teori & Praktikum',
     id_prodi INT NOT NULL REFERENCES program_studi(id_prodi) ON DELETE RESTRICT,
     semester_kurikulum SMALLINT NOT NULL CHECK (semester_kurikulum BETWEEN 1 AND 8),
     is_wajib_edom BOOLEAN NOT NULL DEFAULT TRUE,
