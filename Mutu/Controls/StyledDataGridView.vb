@@ -124,6 +124,25 @@ Namespace Controls
                 Return
             End If
 
+            ' 1b. Dukungan baris header grup/pilar (Row.Tag = "SECTION_HEADER") untuk tabel rincian indikator
+            If e.RowIndex >= 0 AndAlso e.RowIndex < Rows.Count AndAlso
+               String.Equals(TryCast(Rows(e.RowIndex).Tag, String), "SECTION_HEADER", StringComparison.Ordinal) Then
+                e.Handled = True
+                Dim g = e.Graphics
+                Dim prevSmooth = g.SmoothingMode
+                g.SmoothingMode = SmoothingMode.Default
+
+                Using bgBrush As New SolidBrush(Color.FromArgb(245, 247, 255))
+                    g.FillRectangle(bgBrush, e.CellBounds)
+                End Using
+                Using borderPen As New Pen(ThemeColors.BorderLight, 1.0F)
+                    g.DrawLine(borderPen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1)
+                End Using
+
+                g.SmoothingMode = prevSmooth
+                Return
+            End If
+
             Dim rowBg As Color = If(e.RowIndex = _hoveredRowIndex, ThemeColors.PageBackground, ThemeColors.SurfaceWhite)
             e.CellStyle.BackColor = rowBg
             e.CellStyle.SelectionBackColor = rowBg
@@ -241,13 +260,13 @@ Namespace Controls
             Using badgeFont As New Font("Segoe UI", 8.0!, FontStyle.Bold)
                 Dim textSize As Size = TextRenderer.MeasureText(labelText, badgeFont)
                 Dim maxW As Integer = Math.Max(52, cellBounds.Width - 10)
-                Dim badgeW As Integer = Math.Min(maxW, Math.Max(58, textSize.Width + 16))
-                Dim badgeH As Integer = 24
+                Dim badgeW As Integer = Math.Min(maxW, Math.Max(58, textSize.Width + 14))
+                Dim badgeH As Integer = 22
                 Dim badgeX As Integer = cellBounds.X + (cellBounds.Width - badgeW) \ 2
                 Dim badgeY As Integer = cellBounds.Y + (cellBounds.Height - badgeH) \ 2
                 Dim rectF As New RectangleF(badgeX, badgeY, badgeW - 1, badgeH - 1)
 
-                Using path As GraphicsPath = CreateRoundedRectPath(rectF, 11)
+                Using path As GraphicsPath = CreateRoundedRectPath(rectF, 4)
                     Using fillBrush As New SolidBrush(bgCol)
                         g.FillPath(fillBrush, path)
                     End Using
@@ -315,6 +334,28 @@ Namespace Controls
             _hoveredColumnIndex = -1
             Cursor = Cursors.Default
             If prevRow >= 0 AndAlso prevRow < Rows.Count Then InvalidateRow(prevRow)
+        End Sub
+
+        Protected Overrides Sub OnRowPostPaint(e As DataGridViewRowPostPaintEventArgs)
+            MyBase.OnRowPostPaint(e)
+            If e.RowIndex < 0 OrElse e.RowIndex >= Rows.Count Then Return
+            If Not String.Equals(TryCast(Rows(e.RowIndex).Tag, String), "SECTION_HEADER", StringComparison.Ordinal) Then Return
+
+            Dim sectionTitle As String = Convert.ToString(Rows(e.RowIndex).Cells(0).Value)
+            If String.IsNullOrWhiteSpace(sectionTitle) Then Return
+
+            Dim g = e.Graphics
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit
+            Dim textRect As New Rectangle(e.RowBounds.Left + 16, e.RowBounds.Top, Math.Max(120, e.RowBounds.Width - 32), e.RowBounds.Height)
+            Using secFont As New Font("Segoe UI", 8.25!, FontStyle.Bold)
+                TextRenderer.DrawText(
+                    g,
+                    sectionTitle,
+                    secFont,
+                    textRect,
+                    ThemeColors.PrimarySidebarIndigo,
+                    TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.NoPrefix Or TextFormatFlags.EndEllipsis)
+            End Using
         End Sub
 
         Protected Overrides Sub OnRowsAdded(e As DataGridViewRowsAddedEventArgs)

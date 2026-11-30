@@ -16,11 +16,13 @@ Namespace Controls
 
         Private _pillarTitle As String = "A. Kompetensi Pedagogik"
         Private _score As Decimal = 0D
+        Private _subText As String = String.Empty
         Private _predicateText As String = "Belum Ada Data"
 
         Private ReadOnly _titleFont As New Font("Segoe UI", 9.0!, FontStyle.Bold)
         Private ReadOnly _scoreFont As New Font("Consolas", 10.5!, FontStyle.Bold)
-        Private ReadOnly _predFont As New Font("Segoe UI", 8.0!, FontStyle.Bold)
+        Private ReadOnly _subFont As New Font("Segoe UI", 8.25!, FontStyle.Regular)
+        Private ReadOnly _predFont As New Font("Segoe UI", 8.25!, FontStyle.Bold)
 
         Public Sub New()
             SetStyle(ControlStyles.AllPaintingInWmPaint Or
@@ -57,6 +59,17 @@ Namespace Controls
         End Property
 
         <Category("Appearance")>
+        Public Property SubText As String
+            Get
+                Return _subText
+            End Get
+            Set(value As String)
+                _subText = If(value, String.Empty)
+                Invalidate()
+            End Set
+        End Property
+
+        <Category("Appearance")>
         Public Property PredicateText As String
             Get
                 Return _predicateText
@@ -71,6 +84,7 @@ Namespace Controls
             If disposing Then
                 _titleFont.Dispose()
                 _scoreFont.Dispose()
+                _subFont.Dispose()
                 _predFont.Dispose()
             End If
             MyBase.Dispose(disposing)
@@ -83,7 +97,7 @@ Namespace Controls
 
             Dim cardRect As New RectangleF(0.5F, 0.5F, Width - 1.5F, Height - 1.5F)
             Using cardPath As GraphicsPath = CreateRoundedRectPath(cardRect, 10.0F)
-                Using fillBrush As New SolidBrush(ThemeColors.PageBackground)
+                Using fillBrush As New SolidBrush(ThemeColors.SurfaceWhite)
                     e.Graphics.FillPath(fillBrush, cardPath)
                 End Using
                 Using borderPen As New Pen(ThemeColors.BorderLight, 1.0F)
@@ -99,7 +113,7 @@ Namespace Controls
                 scoreStr,
                 _scoreFont,
                 scoreRect,
-                ThemeColors.PrimarySidebarIndigo,
+                ThemeColors.TextHeading,
                 TextFormatFlags.Right Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
 
             Dim titleRect As New Rectangle(Padding.Left, Padding.Top, Math.Max(20, contentWidth - 70), 20)
@@ -134,8 +148,20 @@ Namespace Controls
                 End If
             End Using
 
+            Dim bottomY As Integer = Height - Padding.Bottom - 18
+            If Not String.IsNullOrWhiteSpace(_subText) Then
+                Dim subRect As New Rectangle(Padding.Left, bottomY, Math.Max(20, contentWidth \ 2), 18)
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    _subText,
+                    _subFont,
+                    subRect,
+                    ThemeColors.TextMuted,
+                    TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis Or TextFormatFlags.SingleLine)
+            End If
+
             Dim predColor As Color = ResolvePredicateTextColor(_predicateText)
-            Dim predRect As New Rectangle(Padding.Left, Height - Padding.Bottom - 18, contentWidth, 18)
+            Dim predRect As New Rectangle(Padding.Left, bottomY, contentWidth, 18)
             TextRenderer.DrawText(
                 e.Graphics,
                 _predicateText,
@@ -150,7 +176,7 @@ Namespace Controls
                 Case "SANGAT BAIK"
                     Return ThemeColors.EmeraldText
                 Case "BAIK"
-                    Return ThemeColors.AmberDark
+                    Return ThemeColors.PrimarySidebarIndigo
                 Case "CUKUP"
                     Return ThemeColors.AmberText
                 Case "KURANG", "SANGAT KURANG"

@@ -16,12 +16,16 @@ Namespace Controls
         Private ReadOnly _lblLogoM As New Label()
         Private ReadOnly _lblBrandTitle As New Label()
         Private ReadOnly _lblPortalSubtitle As New Label()
+        Private ReadOnly _pnlBrandDivider As New Panel()
+        Private ReadOnly _lblPeriodInline As New Label()
 
         Private ReadOnly _periodBadge As New BadgeLabel()
         Private ReadOnly _btnAction As New RoundedButton()
         Private ReadOnly _lblUserName As New Label()
         Private ReadOnly _lblUserMeta As New Label()
         Private ReadOnly _btnLogout As New RoundedButton()
+
+        Private _useIndigoTheme As Boolean = False
 
         Public Event LogoutClicked As EventHandler
         Public Event ActionButtonClicked As EventHandler
@@ -63,13 +67,29 @@ Namespace Controls
         End Property
 
         <Category("Appearance")>
+        <DefaultValue(False)>
+        Public Property UseIndigoTheme As Boolean
+            Get
+                Return _useIndigoTheme
+            End Get
+            Set(value As Boolean)
+                _useIndigoTheme = value
+                ApplyThemeColors()
+                LayoutNavbar()
+                Invalidate()
+            End Set
+        End Property
+
+        <Category("Appearance")>
         Public Property PeriodText As String
             Get
                 Return _periodBadge.Text
             End Get
             Set(value As String)
-                _periodBadge.Text = If(value, String.Empty)
-                _periodBadge.Visible = Not String.IsNullOrWhiteSpace(value)
+                Dim clean As String = If(value, String.Empty)
+                _periodBadge.Text = clean
+                _lblPeriodInline.Text = clean
+                UpdatePeriodVisibility()
                 LayoutNavbar()
             End Set
         End Property
@@ -147,6 +167,16 @@ Namespace Controls
             _lblPortalSubtitle.Font = New Font("Segoe UI", 8.5!, FontStyle.Regular)
             _lblPortalSubtitle.ForeColor = ThemeColors.TextMuted
 
+            _pnlBrandDivider.Size = New Size(1, 24)
+            _pnlBrandDivider.BackColor = Color.FromArgb(92, 98, 206)
+            _pnlBrandDivider.Visible = False
+
+            _lblPeriodInline.AutoSize = True
+            _lblPeriodInline.Text = String.Empty
+            _lblPeriodInline.Font = New Font("Segoe UI", 9.0!, FontStyle.Regular)
+            _lblPeriodInline.ForeColor = Color.FromArgb(224, 231, 255)
+            _lblPeriodInline.Visible = False
+
             _periodBadge.BadgeStyle = BadgeVariant.Warning
             _periodBadge.Text = String.Empty
             _periodBadge.Visible = False
@@ -185,12 +215,61 @@ Namespace Controls
                 _logoBox,
                 _lblBrandTitle,
                 _lblPortalSubtitle,
+                _pnlBrandDivider,
+                _lblPeriodInline,
                 _periodBadge,
                 _btnAction,
                 _lblUserName,
                 _lblUserMeta,
                 _btnLogout
             })
+            ApplyThemeColors()
+        End Sub
+
+        Private Sub ApplyThemeColors()
+            If _useIndigoTheme Then
+                BackColor = ThemeColors.PrimarySidebarIndigo
+                _logoBox.FillColor = ThemeColors.SurfaceWhite
+                _lblLogoM.ForeColor = ThemeColors.PrimarySidebarIndigo
+                _lblBrandTitle.ForeColor = Color.White
+                _lblPortalSubtitle.ForeColor = ThemeColors.BrandHeroSubtitle
+                _lblUserName.ForeColor = Color.White
+                _lblUserMeta.ForeColor = ThemeColors.BrandHeroSubtitle
+
+                _btnLogout.NormalColor = Color.FromArgb(46, 51, 152)
+                _btnLogout.HoverColor = Color.FromArgb(67, 73, 190)
+                _btnLogout.PressedColor = Color.FromArgb(37, 42, 130)
+                _btnLogout.BorderColor = Color.FromArgb(92, 98, 206)
+                _btnLogout.ForeColor = Color.White
+            Else
+                BackColor = ThemeColors.SurfaceWhite
+                _logoBox.FillColor = ThemeColors.PrimarySidebarIndigo
+                _lblLogoM.ForeColor = Color.White
+                _lblBrandTitle.ForeColor = ThemeColors.TextHeading
+                _lblPortalSubtitle.ForeColor = ThemeColors.TextMuted
+                _lblUserName.ForeColor = ThemeColors.TextHeading
+                _lblUserMeta.ForeColor = ThemeColors.TextMuted
+
+                _btnLogout.NormalColor = ThemeColors.SurfaceWhite
+                _btnLogout.HoverColor = ThemeColors.SubtleBackground
+                _btnLogout.PressedColor = ThemeColors.BorderLight
+                _btnLogout.BorderColor = ThemeColors.BorderInput
+                _btnLogout.ForeColor = ThemeColors.TextBody
+            End If
+            UpdatePeriodVisibility()
+        End Sub
+
+        Private Sub UpdatePeriodVisibility()
+            Dim hasText As Boolean = Not String.IsNullOrWhiteSpace(_periodBadge.Text)
+            If _useIndigoTheme Then
+                _periodBadge.Visible = False
+                _pnlBrandDivider.Visible = hasText
+                _lblPeriodInline.Visible = hasText
+            Else
+                _pnlBrandDivider.Visible = False
+                _lblPeriodInline.Visible = False
+                _periodBadge.Visible = hasText
+            End If
         End Sub
 
         Protected Overrides Sub OnResize(e As EventArgs)
@@ -199,12 +278,18 @@ Namespace Controls
         End Sub
 
         Private Sub LayoutNavbar()
-            Dim padX As Integer = 24
+            Dim padX As Integer = If(_useIndigoTheme, Math.Max(24, (Width - 1120) \ 2), 24)
             Dim centerY As Integer = Height \ 2
 
             _logoBox.Location = New Point(padX, (Height - _logoBox.Height) \ 2)
             _lblBrandTitle.Location = New Point(_logoBox.Right + 12, 13)
             _lblPortalSubtitle.Location = New Point(_logoBox.Right + 12, 33)
+
+            If _useIndigoTheme AndAlso _lblPeriodInline.Visible Then
+                Dim brandRight As Integer = Math.Max(_lblBrandTitle.Right, _lblPortalSubtitle.Right)
+                _pnlBrandDivider.Location = New Point(brandRight + 20, centerY - (_pnlBrandDivider.Height \ 2))
+                _lblPeriodInline.Location = New Point(_pnlBrandDivider.Right + 18, centerY - (_lblPeriodInline.Height \ 2))
+            End If
 
             Dim rightCursor As Integer = Width - padX
 
@@ -238,9 +323,11 @@ Namespace Controls
 
         Protected Overrides Sub OnPaint(e As PaintEventArgs)
             MyBase.OnPaint(e)
-            Using borderPen As New Pen(ThemeColors.BorderLight, 1.0F)
-                e.Graphics.DrawLine(borderPen, 0, Height - 1, Width, Height - 1)
-            End Using
+            If Not _useIndigoTheme Then
+                Using borderPen As New Pen(ThemeColors.BorderLight, 1.0F)
+                    e.Graphics.DrawLine(borderPen, 0, Height - 1, Width, Height - 1)
+                End Using
+            End If
         End Sub
 
     End Class

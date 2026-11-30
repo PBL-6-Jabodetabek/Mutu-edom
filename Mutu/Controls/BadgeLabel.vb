@@ -37,8 +37,8 @@ Namespace Controls
                      ControlStyles.SupportsTransparentBackColor, True)
 
             BackColor = Color.Transparent
-            Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
-            Padding = New Padding(10, 4, 10, 4)
+            Font = New Font("Segoe UI", 8.25!, FontStyle.Bold)
+            Padding = New Padding(8, 3, 8, 3)
             Text = "Status"
             UpdatePreferredSize()
         End Sub
@@ -117,8 +117,8 @@ Namespace Controls
                 TextFormatFlags.SingleLine)
 
             Size = New Size(
-                measured.Width + Padding.Horizontal + 6,
-                Math.Max(24, measured.Height + Padding.Vertical))
+                measured.Width + Padding.Horizontal + 4,
+                Math.Max(22, measured.Height + Padding.Vertical))
         End Sub
 
         Friend Shared Function ResolveBadgePalette(badgeStyle As BadgeVariant) As BadgePalette
@@ -164,7 +164,7 @@ Namespace Controls
             Dim palette As BadgePalette = ResolveBadgePalette(_variant)
 
             Dim rect As New RectangleF(0.5F, 0.5F, Width - 1.5F, Height - 1.5F)
-            Dim radius As Single = Math.Max(4.0F, rect.Height / 2.0F)
+            Dim radius As Single = 4.0F
 
             Using path As GraphicsPath = CreateRoundedRectPath(rect, radius)
                 Using fillBrush As New SolidBrush(palette.FillColor)
