@@ -161,7 +161,7 @@ Namespace Forms.Admin.Dialogs
             Padding = New Padding(20, 12, 20, 12)
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Master Kelas Induk — Mutu EDOM"
+            Text = "Master Kelas Induk - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
             pnlGridCard.ResumeLayout(False)

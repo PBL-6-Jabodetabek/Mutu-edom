@@ -127,7 +127,7 @@ Namespace Forms.Admin
             MinimumSize = New Size(1160, 720)
             Name = "AdminShellForm"
             StartPosition = FormStartPosition.CenterScreen
-            Text = "Mutu EDOM — Portal Admin UPM"
+            Text = "Mutu EDOM - Portal Admin UPM"
             pnlWorkspace.ResumeLayout(False)
             pnlTopHeader.ResumeLayout(False)
             pnlTopHeader.PerformLayout()

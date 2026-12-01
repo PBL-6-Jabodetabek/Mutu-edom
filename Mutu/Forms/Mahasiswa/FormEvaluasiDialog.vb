@@ -327,7 +327,7 @@ Namespace Forms.Mahasiswa
             SaveCurrentDraft()
             MessageBox.Show(
                 "Draf pengisian sementara tersimpan di perangkat ini.",
-                "Draf Tersimpan — Mutu EDOM",
+                "Draf Tersimpan - Mutu EDOM",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
         End Sub
@@ -383,7 +383,7 @@ Namespace Forms.Mahasiswa
             Dim confirm = MessageBox.Show(
                 $"Kirim evaluasi untuk mata kuliah ""{_course.NamaMatkul}"" ({_course.NamaKelas})" &
                 "Setelah dikirim, jawaban tidak dapat diubah kembali.",
-                "Konfirmasi Pengiriman — Mutu EDOM",
+                "Konfirmasi Pengiriman - Mutu EDOM",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question)
 
@@ -407,7 +407,7 @@ Namespace Forms.Mahasiswa
 
                 MessageBox.Show(
                     "Evaluasi berhasil dikirim.",
-                    "Pengiriman Berhasil — Mutu EDOM",
+                    "Pengiriman Berhasil - Mutu EDOM",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information)
 
@@ -453,7 +453,7 @@ Namespace Forms.Mahasiswa
             If DialogResult <> DialogResult.OK AndAlso _hasUnsavedChanges AndAlso e.CloseReason = CloseReason.UserClosing Then
                 Dim res = MessageBox.Show(
                     "Anda memiliki jawaban yang belum dikirim. Simpan sebagai draf sementara sebelum keluar?",
-                    "Simpan Draf? — Mutu EDOM",
+                    "Simpan Draf? - Mutu EDOM",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Question)
 

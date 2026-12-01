@@ -210,7 +210,7 @@ Namespace Forms.Admin.Dialogs
             Padding = New Padding(20, 0, 20, 12)
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Kelola Peserta Kelas — Mutu EDOM"
+            Text = "Kelola Peserta Kelas - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
             pnlToolbar.ResumeLayout(False)

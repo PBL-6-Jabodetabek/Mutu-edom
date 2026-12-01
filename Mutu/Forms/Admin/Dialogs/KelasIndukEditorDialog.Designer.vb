@@ -224,7 +224,7 @@ Namespace Forms.Admin.Dialogs
             Name = "KelasIndukEditorDialog"
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Master Kelas Induk — Mutu EDOM"
+            Text = "Master Kelas Induk - Mutu EDOM"
             pnlBody.ResumeLayout(False)
             pnlBody.PerformLayout()
             CType(nudAngkatan, System.ComponentModel.ISupportInitialize).EndInit()

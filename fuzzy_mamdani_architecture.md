@@ -105,7 +105,7 @@ Because adjacent triangles overlap by 1 Likert unit, any non-integer input activ
 
 ### Stage 2: Rule Firing (`MIN`) & Aggregation (`MAX`)
 - `load_rules()` parses and validates all **625 rules** from `fuzzy_edom_rules.md` (verifying zero duplicates and exact count $5^4 = 625$).
-- Only combinations of active terms ($\mu > 0$) are evaluated—at most $2^4 = 16$ rules per evaluation.
+- Only combinations of active terms ($\mu > 0$) are evaluated-at most $2^4 = 16$ rules per evaluation.
 - **Implication (AND = `min`)**: For each fired rule $k$,
   $$\alpha_k = \min\left(\mu_{\text{Ped}}, \mu_{\text{Pro}}, \mu_{\text{Kep}}, \mu_{\text{Sos}}\right)$$
 - **Aggregation (OR = `max`)**: For each output category $t \in \{\text{Sangat\_Kurang}, \dots, \text{Sangat\_Baik}\}$,

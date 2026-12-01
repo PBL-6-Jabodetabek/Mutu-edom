@@ -350,7 +350,7 @@ Namespace Forms.Admin.Views
             Dim selected As KelasMonitoringRow = _currentRows(e.RowIndex)
             Dim detailPage As New RincianRekapKelasDialog(
                 selected.IdKelas,
-                $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
+                $"{selected.NamaMatkul} - Kelas {selected.NamaKelas}",
                 $"Dosen: {selected.NamaDosen} ({selected.NamaProdi}) | Partisipasi {selected.JumlahMengisi}/{selected.JumlahPeserta}",
                 selected.SkorEdom)
             InWindowNavigation.OpenOrFallback(Me, detailPage)

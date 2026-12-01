@@ -334,7 +334,7 @@ Namespace Forms.Admin.Dialogs
             Name = "MahasiswaEditorDialog"
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Data Mahasiswa — Mutu EDOM"
+            Text = "Data Mahasiswa - Mutu EDOM"
             pnlBody.ResumeLayout(False)
             pnlBody.PerformLayout()
             CType(nudAngkatan, System.ComponentModel.ISupportInitialize).EndInit()

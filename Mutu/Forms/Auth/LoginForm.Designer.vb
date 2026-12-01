@@ -382,7 +382,7 @@ Namespace Forms.Auth
         MinimumSize = New Size(920, 620)
         Name = "LoginForm"
         StartPosition = FormStartPosition.CenterScreen
-        Text = "Masuk — Mutu EDOM"
+        Text = "Masuk - Mutu EDOM"
         pnlBrandLeft.ResumeLayout(False)
         pnlBrandLeft.PerformLayout()
         pnlLogoBox.ResumeLayout(False)

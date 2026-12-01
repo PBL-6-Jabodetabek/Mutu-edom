@@ -90,7 +90,7 @@ Namespace Services
                 Using preview As New PrintPreviewDialog()
                     preview.Document = doc
                     preview.WindowState = FormWindowState.Maximized
-                    preview.Text = $"Pratinjau Cetak / PDF — {detail.ClassSummary.NamaMatkul} ({detail.ClassSummary.NamaKelas})"
+                    preview.Text = $"Pratinjau Cetak / PDF - {detail.ClassSummary.NamaMatkul} ({detail.ClassSummary.NamaKelas})"
                     preview.ShowDialog(owner)
                 End Using
             End Using
@@ -136,7 +136,7 @@ Namespace Services
                           headerBrush As New SolidBrush(ThemeColors.SubtleBackground)
 
                         If pageNumber = 1 Then
-                            g.DrawString("POLITEKNIK NEGERI JAKARTA — JURUSAN TIK", fBrand, Brushes.Black, left, y)
+                            g.DrawString("POLITEKNIK NEGERI JAKARTA - JURUSAN TIK", fBrand, Brushes.Black, left, y)
                             y += 22
                             g.DrawString("Laporan Resmi Rincian Evaluasi Dosen Oleh Mahasiswa (Mutu EDOM)", fSub, Brushes.DimGray, left, y)
                             y += 20
@@ -144,7 +144,7 @@ Namespace Services
                             y += 12
 
                             Dim c = detail.ClassSummary
-                            g.DrawString($"Mata Kuliah   : {c.KodeMk} — {c.NamaMatkul} ({c.Sks} SKS)", fBody, Brushes.Black, left, y)
+                            g.DrawString($"Mata Kuliah   : {c.KodeMk} - {c.NamaMatkul} ({c.Sks} SKS)", fBody, Brushes.Black, left, y)
                             g.DrawString($"Kelas / Smt   : {c.NamaKelas} / {c.NamaSemester}", fBody, Brushes.Black, left + (width \ 2) + 20, y)
                             y += 18
                             g.DrawString($"Dosen         : {detail.Profile.NamaLengkap} (NIP: {detail.Profile.Nip})", fBody, Brushes.Black, left, y)
@@ -165,7 +165,7 @@ Namespace Services
                             Next
                             y += 54
                         Else
-                            g.DrawString($"Lanjutan Rincian 27 Indikator — {detail.ClassSummary.KodeMk} {detail.ClassSummary.NamaMatkul} (Hal. {pageNumber})", fSub, Brushes.DimGray, left, y)
+                            g.DrawString($"Lanjutan Rincian 27 Indikator - {detail.ClassSummary.KodeMk} {detail.ClassSummary.NamaMatkul} (Hal. {pageNumber})", fSub, Brushes.DimGray, left, y)
                             y += 22
                         End If
 

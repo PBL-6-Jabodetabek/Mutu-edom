@@ -275,7 +275,7 @@ Namespace Forms.Admin.Dialogs
             Padding = New Padding(20, 16, 20, 16)
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Rincian Evaluasi 27 Butir — Mutu EDOM"
+            Text = "Rincian Evaluasi 27 Butir - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
             tblPillarSummary.ResumeLayout(False)

@@ -50,7 +50,7 @@ Namespace Forms.Admin
             Try
                 SessionContext.EnsureRole("admin")
             Catch ex As UnauthorizedAccessException
-                MessageBox.Show(ex.Message, "Mutu EDOM — Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show(ex.Message, "Mutu EDOM - Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 SessionContext.Logout(Me)
                 Return
             End Try

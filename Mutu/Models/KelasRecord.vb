@@ -17,7 +17,7 @@ Namespace Models
         Public ReadOnly Property DisplayLabel As String
             Get
                 If String.IsNullOrWhiteSpace(KodeProdi) Then Return NamaKelas
-                Return $"{NamaKelas} — {KodeProdi} (Smt {SemesterSaatIni})"
+                Return $"{NamaKelas} - {KodeProdi} (Smt {SemesterSaatIni})"
             End Get
         End Property
     End Class

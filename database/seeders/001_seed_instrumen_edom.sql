@@ -55,7 +55,7 @@ INSERT INTO pertanyaan_evaluasi (nomor_butir, kategori_kompetensi, teks_pertanya
     (27, 'Sosial', 'Toleransi terhadap keberagaman mahasiswa')
 ON CONFLICT (nomor_butir) DO NOTHING;
 
--- 4. Akun Admin Awal (PBKDF2-HMAC-SHA256, 100.000 iterasi — kompatibel dengan Mutu.Security.PasswordHasher)
+-- 4. Akun Admin Awal (PBKDF2-HMAC-SHA256, 100.000 iterasi - kompatibel dengan Mutu.Security.PasswordHasher)
 INSERT INTO users (username, password_hash, role, is_active) VALUES
     ('admin@jabodetabek.ac.id', 'PBKDF2$SHA256$100000$RI7yQERoRxpMVyUGHpB5Zw==$c4YyZFgIs5uIO5r7TPf/yDT2IKY+vIdYBWvaNYdDZaU=', 'admin', TRUE)
 ON CONFLICT (username) DO NOTHING;

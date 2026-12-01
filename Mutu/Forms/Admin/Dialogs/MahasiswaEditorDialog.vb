@@ -30,13 +30,13 @@ Namespace Forms.Admin.Dialogs
 
                 If _existingRecord Is Nothing Then
                     lblDialogTitle.Text = "Tambah Data Mahasiswa Baru"
-                    Text = "Tambah Mahasiswa — Mutu EDOM"
+                    Text = "Tambah Mahasiswa - Mutu EDOM"
                     nudAngkatan.Value = Math.Max(nudAngkatan.Minimum, Math.Min(nudAngkatan.Maximum, DateTime.Now.Year))
                     chkCreateAccount.Checked = True
                     ApplySelectedKelasDefaults()
                 Else
                     lblDialogTitle.Text = "Edit Data Mahasiswa"
-                    Text = "Edit Mahasiswa — Mutu EDOM"
+                    Text = "Edit Mahasiswa - Mutu EDOM"
                     txtNim.Text = _existingRecord.Nim
                     txtNama.Text = _existingRecord.NamaLengkap
                     cboProdi.SelectedValue = _existingRecord.IdProdi

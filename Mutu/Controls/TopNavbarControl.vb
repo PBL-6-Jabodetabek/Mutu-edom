@@ -163,7 +163,7 @@ Namespace Controls
             _lblBrandTitle.ForeColor = ThemeColors.TextHeading
 
             _lblPortalSubtitle.AutoSize = True
-            _lblPortalSubtitle.Text = "Portal Akademik — TIK PNJ"
+            _lblPortalSubtitle.Text = "Portal Akademik - TIK PNJ"
             _lblPortalSubtitle.Font = New Font("Segoe UI", 8.5!, FontStyle.Regular)
             _lblPortalSubtitle.ForeColor = ThemeColors.TextMuted
 

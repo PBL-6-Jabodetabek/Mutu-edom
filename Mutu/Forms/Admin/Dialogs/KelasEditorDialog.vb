@@ -32,10 +32,10 @@ Namespace Forms.Admin.Dialogs
 
             If _existingRecord Is Nothing Then
                 lblDialogTitle.Text = "Buat Kelas Perkuliahan Baru"
-                Text = "Buat Kelas Baru — Mutu EDOM"
+                Text = "Buat Kelas Baru - Mutu EDOM"
             Else
                 lblDialogTitle.Text = "Edit Kelas Perkuliahan"
-                Text = "Edit Kelas — Mutu EDOM"
+                Text = "Edit Kelas - Mutu EDOM"
             End If
 
             Await LoadDropdownDataAsync()
@@ -57,7 +57,7 @@ Namespace Forms.Admin.Dialogs
 
                 Dim mkItems = mkTask.Result.Items.Select(Function(mk) New LookupItem With {
                     .Id = mk.IdMatkul,
-                    .Label = $"{mk.NamaMatkul} — {mk.KodeProdi} (Smt {mk.SemesterKurikulum})"
+                    .Label = $"{mk.NamaMatkul} - {mk.KodeProdi} (Smt {mk.SemesterKurikulum})"
                 }).ToList()
                 cboMatkul.DisplayMember = NameOf(LookupItem.Label)
                 cboMatkul.ValueMember = NameOf(LookupItem.Id)

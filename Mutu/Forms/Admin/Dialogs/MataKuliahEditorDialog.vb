@@ -25,11 +25,11 @@ Namespace Forms.Admin.Dialogs
 
             If _existingRecord Is Nothing Then
                 lblDialogTitle.Text = "Tambah Mata Kuliah Baru"
-                Text = "Tambah Mata Kuliah — Mutu EDOM"
+                Text = "Tambah Mata Kuliah - Mutu EDOM"
                 chkWajibEdom.Checked = True
             Else
                 lblDialogTitle.Text = "Edit Data Mata Kuliah"
-                Text = "Edit Mata Kuliah — Mutu EDOM"
+                Text = "Edit Mata Kuliah - Mutu EDOM"
                 txtKodeMk.Text = _existingRecord.KodeMk
                 nudSks.Value = Math.Max(nudSks.Minimum, Math.Min(nudSks.Maximum, _existingRecord.Sks))
                 txtNamaMatkul.Text = _existingRecord.NamaMatkul

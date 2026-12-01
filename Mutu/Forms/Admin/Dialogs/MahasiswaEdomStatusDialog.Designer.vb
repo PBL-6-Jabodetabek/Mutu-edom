@@ -167,7 +167,7 @@ Namespace Forms.Admin.Dialogs
             Padding = New Padding(20, 12, 20, 12)
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Status Kepatuhan EDOM Mahasiswa — Mutu EDOM"
+            Text = "Status Kepatuhan EDOM Mahasiswa - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
             pnlAnonNote.ResumeLayout(False)

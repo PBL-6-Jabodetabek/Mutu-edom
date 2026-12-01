@@ -109,7 +109,7 @@ Namespace Forms.Admin.Dialogs
             Dim selected = _classes(e.RowIndex)
             Dim detailPage As New RincianRekapKelasDialog(
                 selected.IdKelas,
-                $"{selected.NamaMatkul} — Kelas {selected.NamaKelas}",
+                $"{selected.NamaMatkul} - Kelas {selected.NamaKelas}",
                 $"Dosen: {_dosen.NamaLengkap} ({selected.NamaProdi})",
                 selected.SkorEdom)
             InWindowNavigation.OpenOrFallback(Me, detailPage)

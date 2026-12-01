@@ -310,7 +310,7 @@ Namespace Forms.Admin.Dialogs
             Name = "DosenEditorDialog"
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Data Dosen — Mutu EDOM"
+            Text = "Data Dosen - Mutu EDOM"
             pnlBody.ResumeLayout(False)
             pnlBody.PerformLayout()
             pnlAccountBox.ResumeLayout(False)

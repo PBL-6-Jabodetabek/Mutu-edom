@@ -1,4 +1,4 @@
-# Fuzzy Inference Rules — EDOM
+# Fuzzy Inference Rules - EDOM
 
 Total Rules: **625** ($5^4$ combinations of `Pedagogik`, `Profesional`, `Kepribadian`, and `Sosial`).
 

@@ -220,7 +220,7 @@ Namespace Forms.Admin.Dialogs
             Name = "KelasEditorDialog"
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Pemetaan Kelas Perkuliahan — Mutu EDOM"
+            Text = "Pemetaan Kelas Perkuliahan - Mutu EDOM"
             pnlBody.ResumeLayout(False)
             pnlBody.PerformLayout()
             pnlFooter.ResumeLayout(False)

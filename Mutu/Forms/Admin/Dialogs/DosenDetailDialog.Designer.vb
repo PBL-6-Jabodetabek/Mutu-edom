@@ -177,7 +177,7 @@ Namespace Forms.Admin.Dialogs
             Padding = New Padding(20, 12, 20, 12)
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Detail Tenaga Pengajar — Mutu EDOM"
+            Text = "Detail Tenaga Pengajar - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
             pnlMetaRow.ResumeLayout(False)

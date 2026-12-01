@@ -293,7 +293,7 @@ Namespace Forms.Admin.Dialogs
             Name = "MataKuliahEditorDialog"
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Data Mata Kuliah — Mutu EDOM"
+            Text = "Data Mata Kuliah - Mutu EDOM"
             pnlBody.ResumeLayout(False)
             pnlBody.PerformLayout()
             CType(nudSks, System.ComponentModel.ISupportInitialize).EndInit()

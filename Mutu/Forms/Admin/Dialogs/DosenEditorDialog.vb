@@ -24,11 +24,11 @@ Namespace Forms.Admin.Dialogs
 
             If _existingRecord Is Nothing Then
                 lblDialogTitle.Text = "Tambah Data Dosen Baru"
-                Text = "Tambah Dosen — Mutu EDOM"
+                Text = "Tambah Dosen - Mutu EDOM"
                 chkCreateAccount.Checked = True
             Else
                 lblDialogTitle.Text = "Edit Data Dosen"
-                Text = "Edit Dosen — Mutu EDOM"
+                Text = "Edit Dosen - Mutu EDOM"
                 txtNip.Text = _existingRecord.Nip
                 txtNidn.Text = _existingRecord.Nidn
                 txtNama.Text = _existingRecord.NamaLengkap

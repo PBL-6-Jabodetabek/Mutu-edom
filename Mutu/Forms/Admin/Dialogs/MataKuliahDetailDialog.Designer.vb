@@ -151,7 +151,7 @@ Namespace Forms.Admin.Dialogs
             Padding = New Padding(20, 12, 20, 12)
             ShowInTaskbar = False
             StartPosition = FormStartPosition.CenterParent
-            Text = "Detail Mata Kuliah — Mutu EDOM"
+            Text = "Detail Mata Kuliah - Mutu EDOM"
             pnlHeader.ResumeLayout(False)
             pnlHeader.PerformLayout()
             pnlGridCard.ResumeLayout(False)

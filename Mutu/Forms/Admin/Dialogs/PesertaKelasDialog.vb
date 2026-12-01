@@ -30,7 +30,7 @@ Namespace Forms.Admin.Dialogs
                 Return
             End If
 
-            lblTitle.Text = $"Kelola Peserta Kelas — {_kelas.NamaKelas}"
+            lblTitle.Text = $"Kelola Peserta Kelas - {_kelas.NamaKelas}"
             lblSub.Text = $"{_kelas.NamaMatkul}  |  {_kelas.NamaDosen}  |  {_kelas.NamaSemester}"
             btnSelectHomeroom.Text = $"Pilih Semua Kelas {_kelas.NamaKelas}"
 
