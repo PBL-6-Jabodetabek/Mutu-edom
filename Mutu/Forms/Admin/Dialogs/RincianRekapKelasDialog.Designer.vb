@@ -33,7 +33,6 @@ Namespace Forms.Admin.Dialogs
             pnlFooter = New Panel()
             lblStatusFooter = New Label()
             btnRefresh = New Mutu.Controls.RoundedButton()
-            btnFuzzyChart = New Mutu.Controls.RoundedButton()
             btnExportCsv = New Mutu.Controls.RoundedButton()
             btnClose = New Mutu.Controls.RoundedButton()
             pnlHeader.SuspendLayout()
@@ -172,7 +171,6 @@ Namespace Forms.Admin.Dialogs
             '
             pnlFooter.BackColor = Color.White
             pnlFooter.Controls.Add(btnRefresh)
-            pnlFooter.Controls.Add(btnFuzzyChart)
             pnlFooter.Controls.Add(btnExportCsv)
             pnlFooter.Controls.Add(btnClose)
             pnlFooter.Controls.Add(lblStatusFooter)
@@ -203,30 +201,13 @@ Namespace Forms.Admin.Dialogs
             btnRefresh.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
             btnRefresh.ForeColor = Color.FromArgb(51, 65, 85)
             btnRefresh.HoverColor = Color.FromArgb(241, 245, 249)
-            btnRefresh.Location = New Point(450, 13)
+            btnRefresh.Location = New Point(594, 13)
             btnRefresh.Name = "btnRefresh"
             btnRefresh.NormalColor = Color.White
             btnRefresh.PressedColor = Color.FromArgb(226, 232, 240)
             btnRefresh.Size = New Size(100, 36)
             btnRefresh.TabIndex = 1
             btnRefresh.Text = "Muat Ulang"
-            '
-            ' btnFuzzyChart
-            '
-            btnFuzzyChart.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            btnFuzzyChart.BorderColor = Color.FromArgb(199, 210, 254)
-            btnFuzzyChart.BorderWidth = 1.0F
-            btnFuzzyChart.CornerRadius = 8
-            btnFuzzyChart.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
-            btnFuzzyChart.ForeColor = Color.FromArgb(79, 70, 229)
-            btnFuzzyChart.HoverColor = Color.FromArgb(238, 242, 255)
-            btnFuzzyChart.Location = New Point(560, 13)
-            btnFuzzyChart.Name = "btnFuzzyChart"
-            btnFuzzyChart.NormalColor = Color.FromArgb(248, 250, 252)
-            btnFuzzyChart.PressedColor = Color.FromArgb(224, 231, 255)
-            btnFuzzyChart.Size = New Size(134, 36)
-            btnFuzzyChart.TabIndex = 1
-            btnFuzzyChart.Text = "Grafik Fuzzy"
             '
             ' btnExportCsv
             '
@@ -300,7 +281,6 @@ Namespace Forms.Admin.Dialogs
         Friend WithEvents pnlFooter As Panel
         Friend WithEvents lblStatusFooter As Label
         Friend WithEvents btnRefresh As Mutu.Controls.RoundedButton
-        Friend WithEvents btnFuzzyChart As Mutu.Controls.RoundedButton
         Friend WithEvents btnExportCsv As Mutu.Controls.RoundedButton
         Friend WithEvents btnClose As Mutu.Controls.RoundedButton
 

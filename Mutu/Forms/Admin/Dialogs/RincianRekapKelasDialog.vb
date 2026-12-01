@@ -1,6 +1,5 @@
 Imports System.Globalization
 Imports Mutu.Common
-Imports Mutu.Forms.Common
 Imports Mutu.Models
 Imports Mutu.Services
 
@@ -145,23 +144,6 @@ Namespace Forms.Admin.Dialogs
             End If
             Return MyBase.ProcessCmdKey(msg, keyData)
         End Function
-
-        Private Async Sub btnFuzzyChart_Click(sender As Object, e As EventArgs) Handles btnFuzzyChart.Click
-            Dim pillars = Await AdminDashboardService.GetClassPillarScoresAsync(_idKelas)
-            Dim contextText As String = $"{_titleText} ({_subtitleText})"
-            Dim fuzzyWindow As New FuzzyVisualizationDialog(
-                contextText,
-                pillars.Item1,
-                pillars.Item2,
-                pillars.Item3,
-                pillars.Item4,
-                inputScale:=100,
-                allowSimulation:=True) With {
-                .ShowInTaskbar = True,
-                .StartPosition = FormStartPosition.CenterScreen
-            }
-            fuzzyWindow.Show()
-        End Sub
 
         Private Sub btnExportCsv_Click(sender As Object, e As EventArgs) Handles btnExportCsv.Click
             If _items.Count = 0 Then Return
