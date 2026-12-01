@@ -2,9 +2,12 @@
 
 Total Rules: **25** (**Layer 1:** 20 aturan Mamdani per kategori `#1–#20`, **Layer 2:** 5 aturan kombinasi mayoritas `#21–#25`).
 
-1. **Layer 1 (`#1–#20`)**: 4 modul Mamdani independen (masing-masing 5 aturan). Setiap kategori menerima rata-rata Likert mentah (`1–5`) dan menghasilkan skor crisp kategori $z^*_k \in [26.67, 93.33]$ via Mamdani (`min`/`max`) + Centroid (`[20, 100]`), lalu menghasilkan skor dasar:
-   $$\bar{z} = \frac{z^*_{\text{Pedagogik}} + z^*_{\text{Profesional}} + z^*_{\text{Kepribadian}} + z^*_{\text{Sosial}}}{4}$$
+1. **Layer 1 (`#1–#20`)**: 4 modul Mamdani independen (masing-masing 5 aturan). Setiap kategori menerima rata-rata Likert mentah (`1–5`) dan menghasilkan skor crisp kategori $z^{\ast}_k \in [26.67, 93.33]$ via Mamdani (`min`/`max`) + Centroid (`[20, 100]`), lalu menghasilkan skor dasar $\bar{z}$.
 2. **Layer 2 (`#21–#25`)**: 5 aturan eksplisit berbasis mayoritas ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1 untuk menerapkan batas bawah (*floor*) atau batas atas (*cap*) yang tidak dapat diekspresikan oleh rata-rata biasa.
+
+$$
+\bar{z} = \frac{z^{\ast}_{\text{Pedagogik}} + z^{\ast}_{\text{Profesional}} + z^{\ast}_{\text{Kepribadian}} + z^{\ast}_{\text{Sosial}}}{4}
+$$
 
 ---
 
@@ -37,7 +40,7 @@ Total Rules: **25** (**Layer 1:** 20 aturan Mamdani per kategori `#1–#20`, **L
 
 ## Layer 2 — Daftar 5 Aturan Kombinasi Mayoritas (`#21–#25`)
 
-Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^*_k$ pada tabel batas terkalibrasi (`Sangat_Baik >= 82.38`, `Baik >= 70.00`, `Cukup >= 50.00`, `Kurang >= 37.62`, `Sangat_Kurang < 37.62`). Definisikan jumlah kategori per tingkat:
+Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^{\ast}_k$ pada tabel batas terkalibrasi (`Sangat_Baik >= 82.38`, `Baik >= 70.00`, `Cukup >= 50.00`, `Kurang >= 37.62`, `Sangat_Kurang < 37.62`). Definisikan jumlah kategori per tingkat:
 
 - `n(Sangat_Baik)`: jumlah kategori berpredikat `Sangat_Baik`
 - `n(>= Baik)`, `n(>= Cukup)`: jumlah kategori minimal pada tingkat tersebut
@@ -54,11 +57,11 @@ Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^*_k$ pa
 ### Mekanisme & Alasan Bentuk Floor / Cap
 - **Mengapa *floor* dan *cap* (bukan *exact-match*)**: Aturan `#21` menerapkan arahan *"jika 3 kategori Sangat Baik, hasil akhir Sangat Baik apapun kategori ke-4"*, dan `#22–#25` memperluas logika mayoritas yang sama pada tingkat lain. Penggunaan *floor*/*cap* menjamin aturan tidak pernah menurunkan dosen yang skor dasarnya sudah lebih tinggi dan tidak pernah menaikkan dosen yang skor dasarnya sudah lebih rendah.
 - **Evaluasi**:
-  1. Hitung skor dasar $\bar{z}$ dan keempat term kategori dari $z^*_k$.
+  1. Hitung skor dasar $\bar{z}$ dan keempat term kategori dari $z^{\ast}_k$.
   2. Kumpulkan seluruh *floor* dan *cap* yang terpicu; ambil *floor* tertinggi atau *cap* terendah (keduanya tidak pernah terpicu bersamaan karena masing-masing butuh 3 dari 4 kategori).
   3. Sesuaikan skor ke dalam rentang aturan yang terpicu:
-     - *Floor* ($F$): $z_{\text{final}} = \max(\bar{z}, \text{lower\_bound}(F))$ dengan batas bawah `Sangat_Baik = 82.38`, `Baik = 70.00`, `Cukup = 50.00`.
-     - *Cap* ($C$): $z_{\text{final}} = \min(\bar{z}, \text{upper\_bound}(C))$ dengan batas atas `Kurang = 49.99`, `Sangat_Kurang = 37.61` ($\text{batas bawah term berikutnya} - 0.01$).
+     - *Floor* ($F$): $z_{\text{final}} = \max(\bar{z},\ \text{batas bawah}(F))$ dengan batas bawah `Sangat_Baik = 82.38`, `Baik = 70.00`, `Cukup = 50.00`.
+     - *Cap* ($C$): $z_{\text{final}} = \min(\bar{z},\ \text{batas atas}(C))$ dengan batas atas `Kurang = 49.99`, `Sangat_Kurang = 37.61` ($\text{batas bawah term berikutnya} - 0.01$).
   4. Jika tidak ada aturan kombinasi yang terpicu, $z_{\text{final}} = \bar{z}$.
   5. Turunkan Predikat & Huruf Mutu akhir dari $z_{\text{final}}$ agar skor dan huruf mutu selalu konsisten.
 - **Deskripsi Teknis Jujur**: Layer 1 adalah inferensi fuzzy Mamdani; Layer 2 adalah basis aturan hierarkis berbasis kondisi jumlah (*count-based*) atas term linguistik crisp hasil Layer 1 (bukan atas derajat keanggotaan fuzzy).

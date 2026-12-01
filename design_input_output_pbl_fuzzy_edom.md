@@ -2,10 +2,13 @@
 
 Sistem penilaian **Mutu (EDOM)** mengubah jawaban kuesioner mahasiswa (27 butir, skala Likert `1–5`) menjadi satu **Skor EDOM Total** dan **Huruf Mutu (`A–E`)** melalui arsitektur **2 lapis** dengan total **25 aturan**:
 
-1. **Layer 1 — Inferensi Mamdani Per Kategori (`#1–#20`)**: 4 modul inferensi independen (masing-masing 5 aturan = 20 aturan). Setiap kategori menerima rata-rata mentah jawaban Likert (`1–5`, presisi penuh tanpa pembulatan awal) dan menghasilkan skor crisp kategori $z^*_k$ melalui inferensi Mamdani (`min`/`max`) dan defuzzifikasi Centroid pada semesta `[20, 100]`.
-2. **Skor Dasar EDOM ($\bar{z}$)**: Rata-rata sederhana dari keempat skor kategori Layer 1 yang belum dibulatkan, lalu dibulatkan *half-up* ke 2 angka desimal:
-   $$\bar{z} = \frac{z^*_{\text{Pedagogik}} + z^*_{\text{Profesional}} + z^*_{\text{Kepribadian}} + z^*_{\text{Sosial}}}{4}$$
+1. **Layer 1 — Inferensi Mamdani Per Kategori (`#1–#20`)**: 4 modul inferensi independen (masing-masing 5 aturan = 20 aturan). Setiap kategori menerima rata-rata mentah jawaban Likert (`1–5`, presisi penuh tanpa pembulatan awal) dan menghasilkan skor crisp kategori $z^{\ast}_k$ melalui inferensi Mamdani (`min`/`max`) dan defuzzifikasi Centroid pada semesta `[20, 100]`.
+2. **Skor Dasar EDOM ($\bar{z}$)**: Rata-rata sederhana dari keempat skor kategori Layer 1 yang belum dibulatkan, lalu dibulatkan *half-up* ke 2 angka desimal.
 3. **Layer 2 — Aturan Kombinasi Mayoritas (`#21–#25`)**: 5 aturan eksplisit berbasis jumlah kategori ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1 untuk menerapkan batas bawah (*floor*) atau batas atas (*cap*) guna menghasilkan **Skor EDOM Total** akhir ($z_{\text{final}}$) dan **Huruf Mutu (`A–E`)**.
+
+$$
+\bar{z} = \frac{z^{\ast}_{\text{Pedagogik}} + z^{\ast}_{\text{Profesional}} + z^{\ast}_{\text{Kepribadian}} + z^{\ast}_{\text{Sosial}}}{4}
+$$
 
 > **Catatan Bobot Kategori:** Keempat kategori diberi bobot setara (`25%` per kategori) pada perhitungan $\bar{z}$. Karena jumlah butir tiap kategori berbeda (Pedagogik 9 butir, Profesional 8 butir, Kepribadian 6 butir, Sosial 4 butir), satu butir Sosial memiliki pengaruh sekitar `2.25×` dibanding satu butir Pedagogik.
 
@@ -26,9 +29,9 @@ Sistem penilaian **Mutu (EDOM)** mengubah jawaban kuesioner mahasiswa (27 butir,
 2. **Agregasikan** menjadi satu nilai crisp per kategori berupa rata-rata biasa (*plain mean*) dengan presisi penuh — **tidak dibulatkan** sebelum fuzzifikasi, dan **tidak ada penilaian/fuzzifikasi per butir pertanyaan**.
 3. **Fuzzifikasi** rata-rata tiap kategori terhadap 5 himpunan input `[1, 5]`.
 4. **Inferensi Layer 1**: Jalankan 5 aturan Mamdani kategori tersebut (`min` untuk implikasi, `max` untuk agregasi).
-5. **Defuzzifikasi Centroid**: Hitung $z^*_k$ pada semesta output `[20, 100]` menggunakan integrasi trapesium (grid `0.05`).
-6. **Skor Dasar ($\bar{z}$)**: Hitung rata-rata keempat $z^*_k$ (sebelum pembulatan), lalu bulatkan *half-up* 2 desimal.
-7. **Evaluasi Layer 2 (`#21–#25`)**: Turunkan term crisp tiap kategori dari $z^*_k$, evaluasi aturan kombinasi *floor*/*cap*, dan sesuaikan $\bar{z}$ jika ada aturan yang terpicu untuk mendapatkan $z_{\text{final}}$.
+5. **Defuzzifikasi Centroid**: Hitung $z^{\ast}_k$ pada semesta output `[20, 100]` menggunakan integrasi trapesium (grid `0.05`).
+6. **Skor Dasar ($\bar{z}$)**: Hitung rata-rata keempat $z^{\ast}_k$ (sebelum pembulatan), lalu bulatkan *half-up* 2 desimal.
+7. **Evaluasi Layer 2 (`#21–#25`)**: Turunkan term crisp tiap kategori dari $z^{\ast}_k$, evaluasi aturan kombinasi *floor*/*cap*, dan sesuaikan $\bar{z}$ jika ada aturan yang terpicu untuk mendapatkan $z_{\text{final}}$.
 8. **Predikat & Huruf Mutu**: Petakan $z_{\text{final}}$ pada tabel batas terkalibrasi (`A–E`).
 
 ---
@@ -83,7 +86,9 @@ Keempat kategori menggunakan fungsi keanggotaan input yang identik dengan himpun
 
 Masing-masing kategori kompetensi menjadi variabel output fuzzy tersendiri dengan semesta pembicaraan `[20, 100]`, himpunan tepi segitiga bahu (*half triangle*), dan defuzzifikasi **Centroid (Center of Area)**:
 
-$$z^*_k = \frac{\int_{20}^{100} z \cdot \mu_{\text{agg}}(z)\,dz}{\int_{20}^{100} \mu_{\text{agg}}(z)\,dz}$$
+$$
+z^{\ast}_k = \frac{\int_{20}^{100} z \cdot \mu_{\text{agg}}(z)\,dz}{\int_{20}^{100} \mu_{\text{agg}}(z)\,dz}
+$$
 
 ### 1. Output Kompetensi Pedagogik
 
@@ -131,9 +136,13 @@ Karena himpunan tepi output berbentuk segitiga bahu (*half triangle*), centroid 
 
 | Rata-rata Likert | `1.0` | `1.5` | `2.0` | `2.5` | `3.0` | `3.5` | `4.0` | `4.5` | `5.0` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Skor Centroid $z^*_k$** | `26.67` | **`37.62`** | `40.00` | **`50.00`** | `60.00` | **`70.00`** | `80.00` | **`82.38`** | `93.33` |
+| **Skor Centroid $z^{\ast}_k$** | `26.67` | **`37.62`** | `40.00` | **`50.00`** | `60.00` | **`70.00`** | `80.00` | **`82.38`** | `93.33` |
 
-> Jika tampilan skala penuh `20–100` dibutuhkan secara terpisah, gunakan nilai tampilan opsional $\text{display\_score} = 20 + 80 \cdot (z - 26.67) / 66.67$ tanpa mengubah nilai `crisp_score` mentah.
+> Jika tampilan skala penuh `20–100` dibutuhkan secara terpisah, gunakan nilai tampilan opsional `display_score` berikut tanpa mengubah nilai `crisp_score` mentah:
+
+$$
+z_{\text{display}} = 20 + 80 \cdot \frac{z - 26.67}{66.67}
+$$
 
 ---
 
@@ -141,11 +150,11 @@ Karena himpunan tepi output berbentuk segitiga bahu (*half triangle*), centroid 
 
 ### Variabel Input & Output Layer 2
 - **Input Layer 2**:
-  1. Skor dasar $\bar{z} = (z^*_{\text{Pedagogik}} + z^*_{\text{Profesional}} + z^*_{\text{Kepribadian}} + z^*_{\text{Sosial}}) / 4$ (dibulatkan *half-up* 2 desimal).
-  2. Keempat **term kategori crisp** (`Sangat_Kurang`, `Kurang`, `Cukup`, `Baik`, `Sangat_Baik`) yang diturunkan dari masing-masing $z^*_k$ menggunakan tabel predikat terkalibrasi di bawah.
+  1. Skor dasar $\bar{z}$ (rata-rata keempat $z^{\ast}_k$, dibulatkan *half-up* 2 desimal).
+  2. Keempat **term kategori crisp** (`Sangat_Kurang`, `Kurang`, `Cukup`, `Baik`, `Sangat_Baik`) yang diturunkan dari masing-masing $z^{\ast}_k$ menggunakan tabel predikat terkalibrasi di bawah.
 - **Evaluasi Layer 2 (`#21–#25`, lihat `fuzzy_edom_rules.md`)**:
-  - Jika satu atau lebih aturan *floor* (`#21–#23`) terpicu, ambil batas bawah tertinggi: $z_{\text{final}} = \max(\bar{z}, \text{lower\_bound}(F))$ dengan `Sangat_Baik = 82.38`, `Baik = 70.00`, `Cukup = 50.00`.
-  - Jika satu atau lebih aturan *cap* (`#24–#25`) terpicu, ambil batas atas terendah: $z_{\text{final}} = \min(\bar{z}, \text{upper\_bound}(C))$ dengan `Kurang = 49.99`, `Sangat_Kurang = 37.61` ($\text{batas bawah term berikutnya} - 0.01$).
+  - Jika satu atau lebih aturan *floor* (`#21–#23`) terpicu, ambil batas bawah tertinggi: $z_{\text{final}} = \max(\bar{z},\ \text{batas bawah}(F))$ dengan `Sangat_Baik = 82.38`, `Baik = 70.00`, `Cukup = 50.00`.
+  - Jika satu atau lebih aturan *cap* (`#24–#25`) terpicu, ambil batas atas terendah: $z_{\text{final}} = \min(\bar{z},\ \text{batas atas}(C))$ dengan `Kurang = 49.99`, `Sangat_Kurang = 37.61` ($\text{batas bawah term berikutnya} - 0.01$).
   - Aturan *floor* dan *cap* tidak pernah terpicu bersamaan (masing-masing membutuhkan minimal 3 dari 4 kategori).
   - Jika tidak ada aturan Layer 2 yang terpicu, maka $z_{\text{final}} = \bar{z}$.
 - **Output Akhir**: Skor EDOM Total ($z_{\text{final}}$), Predikat, dan Huruf Mutu (`A–E`).
@@ -154,7 +163,7 @@ Karena himpunan tepi output berbentuk segitiga bahu (*half triangle*), centroid 
 
 ### Tabel Pemetaan Predikat & Huruf Mutu (Kalibrasi Titik Potong Input Crossover)
 
-Batas predikat dikalibrasi pada skor centroid yang dihasilkan mesin saat rata-rata input Likert tepat berada di titik potong keanggotaan `0.5` (`1.5`, `2.5`, `3.5`, `4.5`) menggunakan interval setengah terbuka (*half-open*). Tabel yang sama digunakan untuk menentukan **term tiap kategori** ($z^*_k$) maupun **huruf mutu akhir** ($z_{\text{final}}$):
+Batas predikat dikalibrasi pada skor centroid yang dihasilkan mesin saat rata-rata input Likert tepat berada di titik potong keanggotaan `0.5` (`1.5`, `2.5`, `3.5`, `4.5`) menggunakan interval setengah terbuka (*half-open*). Tabel yang sama digunakan untuk menentukan **term tiap kategori** ($z^{\ast}_k$) maupun **huruf mutu akhir** ($z_{\text{final}}$):
 
 | Rentang Skor (`z*` / `z_final`) | Predikat | Huruf Mutu | Setara Rata-rata Likert |
 | :---: | :--- | :---: | :---: |
