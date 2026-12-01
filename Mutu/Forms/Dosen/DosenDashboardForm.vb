@@ -282,7 +282,7 @@ Namespace Forms.Dosen
 
         Private Shared Function ResolveScoreColor(val As Decimal?) As Color
             If Not val.HasValue Then Return ThemeColors.TextMuted
-            If val.Value >= 90.00D Then Return ThemeColors.EmeraldText
+            If val.Value >= 82.38D Then Return ThemeColors.EmeraldText
             If val.Value >= 70.00D Then Return ThemeColors.PrimarySidebarIndigo
             Return ThemeColors.AmberText
         End Function

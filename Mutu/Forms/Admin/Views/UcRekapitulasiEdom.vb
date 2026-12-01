@@ -145,8 +145,8 @@ Namespace Forms.Admin.Views
 
                 Dim predOptions As New List(Of FilterTextItem) From {
                     New FilterTextItem With {.Code = String.Empty, .Label = "Semua Predikat"},
-                    New FilterTextItem With {.Code = "Sangat Baik", .Label = "Sangat Baik (>=90.00)"},
-                    New FilterTextItem With {.Code = "Baik", .Label = "Baik (70.00–89.99)"},
+                    New FilterTextItem With {.Code = "Sangat Baik", .Label = "Sangat Baik (>=82.38)"},
+                    New FilterTextItem With {.Code = "Baik", .Label = "Baik (70.00-82.37)"},
                     New FilterTextItem With {.Code = "PERLU_PEMBINAAN", .Label = "Perlu Pembinaan (<70.00)"},
                     New FilterTextItem With {.Code = "Belum Ada Data", .Label = "Belum Ada Data"}
                 }

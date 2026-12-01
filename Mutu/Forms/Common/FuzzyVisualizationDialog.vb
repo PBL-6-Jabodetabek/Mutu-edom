@@ -113,7 +113,7 @@ Namespace Forms.Common
             AppBranding.ApplyFormIcon(Me)
 
             If _hasRealData Then
-                lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (625 Aturan, Centroid 20-100)"
+                lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (20 Aturan Per Kategori, Rata-rata Centroid 20-100)"
             Else
                 lblSubtitle.Text = $"{_contextSubtitle} | Kelas belum memiliki responden."
             End If
@@ -238,7 +238,7 @@ Namespace Forms.Common
                 .Dock = DockStyle.Top,
                 .Font = New Font("Segoe UI", 10.0!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
-                .Text = "2. Agregasi Output (Max) & Defuzzifikasi Centroid (Skala EDOM 20.00 - 100.00)",
+                .Text = "2. Kurva Output Gabungan (Ilustratif) & Rata-rata Centroid (Skala EDOM 20.00 - 100.00)",
                 .UseMnemonic = False
             }
 
@@ -248,7 +248,7 @@ Namespace Forms.Common
                 .Font = New Font("Segoe UI", 8.0!),
                 .ForeColor = ThemeColors.TextMuted,
                 .Padding = New Padding(0, 2, 0, 8),
-                .Text = "Area terarsir Indigo = kurva agregasi mu_agg(z) hasil pemotongan alpha aturan aktif. Garis vertikal Amber = titik pusat massa (Centroid z*).",
+                .Text = "Area terarsir Indigo = rata-rata ilustratif kurva 4 kategori (tampilan visual saja). Garis vertikal Amber = rata-rata resmi dari 4 Centroid kategori (EDOM Total).",
                 .UseMnemonic = False
             }
 
@@ -274,7 +274,7 @@ Namespace Forms.Common
                 .Font = New Font("Segoe UI", 10.0!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
                 .Padding = New Padding(0, 0, 0, 8),
-                .Text = "3. Aturan Mamdani Aktif (Operator AND = Min)",
+                .Text = "3. Aturan Mamdani Aktif Per Kategori (20 Aturan)",
                 .UseMnemonic = False
             }
 
@@ -308,8 +308,8 @@ Namespace Forms.Common
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPro", .HeaderText = "Profesional", .FillWeight = 16, .MinimumWidth = 105})
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKep", .HeaderText = "Kepribadian", .FillWeight = 16, .MinimumWidth = 105})
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colSos", .HeaderText = "Sosial", .FillWeight = 15, .MinimumWidth = 100})
-            _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colOut", .HeaderText = "Output EDOM", .FillWeight = 16, .MinimumWidth = 105})
-            _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAlpha", .HeaderText = "Alpha (Min)", .FillWeight = 12, .MinimumWidth = 86})
+            _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colOut", .HeaderText = "Output Kategori", .FillWeight = 18, .MinimumWidth = 128})
+            _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAlpha", .HeaderText = "Alpha (mu)", .FillWeight = 12, .MinimumWidth = 86})
 
             _dgvRules.RowTemplate.Height = 32
             _dgvRules.Columns("colRuleNo").DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -394,7 +394,7 @@ Namespace Forms.Common
 
             _chartOutput.UpdateData(trace)
 
-            _lblRulesTitle.Text = $"3. Aturan Mamdani Aktif: {trace.ActiveRules.Count} dari 625 Aturan Terpicu (Operator AND = Min)"
+            _lblRulesTitle.Text = $"3. Aturan Mamdani Aktif: {trace.ActiveRules.Count} dari 20 Aturan Per Kategori Terpicu"
             _dgvRules.Rows.Clear()
             For Each r In trace.ActiveRules
                 Dim idx As Integer = _dgvRules.Rows.Add(
@@ -411,10 +411,17 @@ Namespace Forms.Common
             Dim tableHeight As Integer = _dgvRules.ColumnHeadersHeight + (Math.Max(3, trace.ActiveRules.Count) * 32) + 64
             _pnlRulesCard.Height = Math.Min(420, Math.Max(200, tableHeight))
 
+            Dim pedOut As Decimal = If(trace.CategoryScores.ContainsKey("pedagogik"), trace.CategoryScores("pedagogik"), 0D)
+            Dim proOut As Decimal = If(trace.CategoryScores.ContainsKey("profesional"), trace.CategoryScores("profesional"), 0D)
+            Dim kepOut As Decimal = If(trace.CategoryScores.ContainsKey("kepribadian"), trace.CategoryScores("kepribadian"), 0D)
+            Dim sosOut As Decimal = If(trace.CategoryScores.ContainsKey("sosial"), trace.CategoryScores("sosial"), 0D)
+
             lblStatusFooter.Text =
-                $"Centroid z* = {trace.CentroidNumerator.ToString("0.00", CultureInfo.InvariantCulture)} / " &
-                $"{trace.CentroidDenominator.ToString("0.00", CultureInfo.InvariantCulture)} = " &
-                $"{trace.CrispScore.ToString("0.00", CultureInfo.InvariantCulture)}  |  {trace.ActiveRulesCount} aturan aktif  |  Sumber: fuzzy_mamdani_edom.py"
+                $"Output Fuzzy: Ped {pedOut.ToString("0.00", CultureInfo.InvariantCulture)} | " &
+                $"Pro {proOut.ToString("0.00", CultureInfo.InvariantCulture)} | " &
+                $"Kep {kepOut.ToString("0.00", CultureInfo.InvariantCulture)} | " &
+                $"Sos {sosOut.ToString("0.00", CultureInfo.InvariantCulture)}  ->  " &
+                $"Rata-rata EDOM = {trace.CrispScore.ToString("0.00", CultureInfo.InvariantCulture)}  |  {trace.ActiveRulesCount}/20 aturan aktif"
         End Sub
 
         Private Shared Function GetMembershipMap(trace As FuzzyMamdaniTraceResult, key As String) As Dictionary(Of String, Decimal)
