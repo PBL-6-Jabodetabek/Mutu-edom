@@ -102,15 +102,30 @@ Namespace Models
     End Class
 
     ''' <summary>
-    ''' Hasil keluaran crisp &amp; kategori mutu dari mesin inferensi Fuzzy Mamdani (Centroid 20–100).
+    ''' Hasil keluaran crisp &amp; kategori mutu dari mesin inferensi Fuzzy Mamdani (Centroid 20–100 + Layer 2).
     ''' </summary>
     Public Class FuzzyEdomEvaluationResult
         Public Property Id As Integer
+        Public Property BaseScore As Decimal
         Public Property CrispScore As Decimal
         Public Property FuzzyTerm As String = String.Empty
         Public Property Predikat As String = "Belum Ada Data"
         Public Property HurufMutu As String = "-"
         Public Property ActiveRulesCount As Integer
+        Public Property CategoryTerms As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Public Property CombinationRulesFired As New List(Of FuzzyCombinationRuleFired)()
+    End Class
+
+    ''' <summary>
+    ''' Satu aturan kombinasi Layer 2 (#21–#25) yang terpicu atas term 4 kategori.
+    ''' </summary>
+    Public Class FuzzyCombinationRuleFired
+        Public Property RuleNumber As Integer
+        Public Property Direction As String = String.Empty
+        Public Property Term As String = String.Empty
+        Public Property Bound As Decimal
+        Public Property Description As String = String.Empty
+        Public Property Effect As String = String.Empty
     End Class
 
     ''' <summary>
@@ -135,9 +150,10 @@ Namespace Models
     End Class
 
     ''' <summary>
-    ''' Jejak lengkap satu kali proses Fuzzy Mamdani (fuzzifikasi, aturan aktif, kurva agregasi, dan centroid).
+    ''' Jejak lengkap satu kali proses Fuzzy Mamdani (fuzzifikasi, aturan aktif Layer 1 &amp; Layer 2, kurva agregasi, dan centroid).
     ''' </summary>
     Public Class FuzzyMamdaniTraceResult
+        Public Property BaseScore As Decimal
         Public Property CrispScore As Decimal
         Public Property FuzzyTerm As String = String.Empty
         Public Property Predikat As String = "Belum Ada Data"
@@ -149,6 +165,8 @@ Namespace Models
         Public Property InputSosialLikert As Decimal
         Public Property InputMemberships As New Dictionary(Of String, Dictionary(Of String, Decimal))(StringComparer.OrdinalIgnoreCase)
         Public Property CategoryScores As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
+        Public Property CategoryTerms As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Public Property CombinationRulesFired As New List(Of FuzzyCombinationRuleFired)()
         Public Property OutputAggregation As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         Public Property ActiveRules As New List(Of FuzzyFiredRule)()
         Public Property CurvePoints As New List(Of FuzzyCurvePoint)()

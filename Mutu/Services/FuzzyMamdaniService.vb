@@ -130,8 +130,15 @@ Namespace Services
                 Dim root = doc.RootElement
                 Dim likert = root.GetProperty("input_likert")
 
+                Dim crispScore As Decimal = Decimal.Round(root.GetProperty("crisp_score").GetDecimal(), 2, MidpointRounding.AwayFromZero)
+                Dim baseScoreElem As JsonElement
+                Dim baseScore As Decimal = If(root.TryGetProperty("base_score", baseScoreElem),
+                                              Decimal.Round(baseScoreElem.GetDecimal(), 2, MidpointRounding.AwayFromZero),
+                                              crispScore)
+
                 Dim trace As New FuzzyMamdaniTraceResult With {
-                    .CrispScore = Decimal.Round(root.GetProperty("crisp_score").GetDecimal(), 2, MidpointRounding.AwayFromZero),
+                    .BaseScore = baseScore,
+                    .CrispScore = crispScore,
                     .FuzzyTerm = root.GetProperty("fuzzy_term").GetString(),
                     .Predikat = root.GetProperty("predikat").GetString(),
                     .HurufMutu = root.GetProperty("huruf_mutu").GetString(),
@@ -157,6 +164,20 @@ Namespace Services
                 If root.TryGetProperty("category_scores", catScoresElem) Then
                     For Each cProp In catScoresElem.EnumerateObject()
                         trace.CategoryScores(cProp.Name) = Decimal.Round(cProp.Value.GetDecimal(), 2, MidpointRounding.AwayFromZero)
+                    Next
+                End If
+
+                Dim catTermsElem As JsonElement
+                If root.TryGetProperty("category_terms", catTermsElem) Then
+                    For Each ctProp In catTermsElem.EnumerateObject()
+                        trace.CategoryTerms(ctProp.Name) = ctProp.Value.GetString()
+                    Next
+                End If
+
+                Dim comboElem As JsonElement
+                If root.TryGetProperty("combination_rules_fired", comboElem) Then
+                    For Each cr In comboElem.EnumerateArray()
+                        trace.CombinationRulesFired.Add(ParseCombinationRule(cr))
                     Next
                 End If
 
@@ -343,14 +364,36 @@ Namespace Services
                 End If
 
                 For Each elem In doc.RootElement.EnumerateArray()
+                    Dim crispScore As Decimal = Decimal.Round(elem.GetProperty("crisp_score").GetDecimal(), 2, MidpointRounding.AwayFromZero)
+                    Dim baseElem As JsonElement
+                    Dim baseScore As Decimal = If(elem.TryGetProperty("base_score", baseElem),
+                                                  Decimal.Round(baseElem.GetDecimal(), 2, MidpointRounding.AwayFromZero),
+                                                  crispScore)
+
                     Dim item As New FuzzyEdomEvaluationResult With {
                         .Id = If(elem.TryGetProperty("id", Nothing), elem.GetProperty("id").GetInt32(), 0),
-                        .CrispScore = Decimal.Round(elem.GetProperty("crisp_score").GetDecimal(), 2, MidpointRounding.AwayFromZero),
+                        .BaseScore = baseScore,
+                        .CrispScore = crispScore,
                         .FuzzyTerm = elem.GetProperty("fuzzy_term").GetString(),
                         .Predikat = elem.GetProperty("predikat").GetString(),
                         .HurufMutu = elem.GetProperty("huruf_mutu").GetString(),
                         .ActiveRulesCount = If(elem.TryGetProperty("active_rules_count", Nothing), elem.GetProperty("active_rules_count").GetInt32(), 0)
                     }
+
+                    Dim catTermsElem As JsonElement
+                    If elem.TryGetProperty("category_terms", catTermsElem) Then
+                        For Each ctProp In catTermsElem.EnumerateObject()
+                            item.CategoryTerms(ctProp.Name) = ctProp.Value.GetString()
+                        Next
+                    End If
+
+                    Dim comboElem As JsonElement
+                    If elem.TryGetProperty("combination_rules_fired", comboElem) Then
+                        For Each cr In comboElem.EnumerateArray()
+                            item.CombinationRulesFired.Add(ParseCombinationRule(cr))
+                        Next
+                    End If
+
                     results.Add(item)
                 Next
             End Using
@@ -450,15 +493,46 @@ Namespace Services
             Return $"{scale}|{p1}|{p2}|{p3}|{p4}"
         End Function
 
+        Private Shared Function ParseCombinationRule(elem As JsonElement) As FuzzyCombinationRuleFired
+            Dim dirElem As JsonElement
+            Dim termElem As JsonElement
+            Dim boundElem As JsonElement
+            Dim descElem As JsonElement
+            Dim effElem As JsonElement
+            Return New FuzzyCombinationRuleFired With {
+                .RuleNumber = elem.GetProperty("rule_number").GetInt32(),
+                .Direction = If(elem.TryGetProperty("direction", dirElem), dirElem.GetString(), String.Empty),
+                .Term = If(elem.TryGetProperty("term", termElem), termElem.GetString(), String.Empty),
+                .Bound = If(elem.TryGetProperty("bound", boundElem), Decimal.Round(boundElem.GetDecimal(), 2, MidpointRounding.AwayFromZero), 0D),
+                .Description = If(elem.TryGetProperty("description", descElem), descElem.GetString(), String.Empty),
+                .Effect = If(elem.TryGetProperty("effect", effElem), effElem.GetString(), String.Empty)
+            }
+        End Function
+
         Private Shared Function CloneWithId(source As FuzzyEdomEvaluationResult, id As Integer) As FuzzyEdomEvaluationResult
-            Return New FuzzyEdomEvaluationResult With {
+            Dim cloned As New FuzzyEdomEvaluationResult With {
                 .Id = id,
+                .BaseScore = source.BaseScore,
                 .CrispScore = source.CrispScore,
                 .FuzzyTerm = source.FuzzyTerm,
                 .Predikat = source.Predikat,
                 .HurufMutu = source.HurufMutu,
                 .ActiveRulesCount = source.ActiveRulesCount
             }
+            For Each kvp In source.CategoryTerms
+                cloned.CategoryTerms(kvp.Key) = kvp.Value
+            Next
+            For Each cr In source.CombinationRulesFired
+                cloned.CombinationRulesFired.Add(New FuzzyCombinationRuleFired With {
+                    .RuleNumber = cr.RuleNumber,
+                    .Direction = cr.Direction,
+                    .Term = cr.Term,
+                    .Bound = cr.Bound,
+                    .Description = cr.Description,
+                    .Effect = cr.Effect
+                })
+            Next
+            Return cloned
         End Function
 
     End Class

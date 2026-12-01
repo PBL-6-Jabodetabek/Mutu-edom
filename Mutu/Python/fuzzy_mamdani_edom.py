@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Per-Category Mamdani Fuzzy Inference System for Mutu (EDOM).
+"""Per-Category Mamdani Fuzzy Inference System (v2) for Mutu (EDOM).
 
-Implements the revised specification from:
+Implements the two-layer specification from:
+- instructions.md (v2, with combination rules)
 - design_input_output_pbl_fuzzy_edom.md (4 Likert [1..5] category inputs -> 4 fuzzy category outputs [20..100])
-- fuzzy_edom_rules.md (20-rule per-category Mamdani table: 4 categories x 5 fuzzy sets)
+- fuzzy_edom_rules.md (25 rules total: Layer 1 #1-#20 per-category Mamdani + Layer 2 #21-#25 combination rules)
 
-Each competency category (Pedagogik, Profesional, Kepribadian, Sosial) runs its own
-5-rule Mamdani inference + Centroid defuzzification on [20..100], and the final
-EDOM Total score is the average of the 4 defuzzified category outputs:
+Layer 1: Each competency category (Pedagogik, Profesional, Kepribadian, Sosial) runs its own
+5-rule Mamdani inference + Centroid defuzzification on [20..100], yielding base EDOM:
 
-    EDOM_Total = (z_ped + z_pro + z_kep + z_sos) / 4
+    z_base = (z_ped + z_pro + z_kep + z_sos) / 4
+
+Layer 2: 5 majority-based combination rules (#21-#25) over the 4 crisp category terms
+apply floor/cap bounds derived from GRADE_CUTOFFS without replacing Layer 1.
 
 Zero third-party dependencies (Python 3 standard library only) so the .NET WinForms
 application can execute it reliably on any machine with Python 3 installed.
@@ -22,7 +25,7 @@ CLI usage:
     Batch JSON mode (stdin -> stdout):
         python fuzzy_mamdani_edom.py --batch
         Input JSON:  [{"id": 1, "pedagogik": 4.5, "profesional": 4.2, "kepribadian": 4.8, "sosial": 4.0, "scale": 5}]
-        Output JSON: [{"id": 1, "crisp_score": 83.21, "category_scores": {...}, ...}]
+        Output JSON: [{"id": 1, "base_score": 83.21, "crisp_score": 83.21, "category_scores": {...}, ...}]
 """
 
 from __future__ import annotations
@@ -63,6 +66,8 @@ TERM_GRADES: Dict[str, str] = {
     "Kurang": "D",
     "Sangat_Kurang": "E",
 }
+
+TERM_RANK: Dict[str, int] = {term: idx for idx, term in enumerate(TERMS)}
 
 # Input membership functions on Likert scale [1.0, 5.0]
 INPUT_MF_PARAMS: Dict[str, Tuple[float, float, float]] = {
@@ -178,6 +183,57 @@ GRADE_CUTOFFS: Tuple[Tuple[float, str], ...] = (
 )
 
 
+# Layer 2 combination rules (#21 - #25): majority-based floors and caps over the 4 category terms.
+# Keep a per-rule `enabled` flag so #22-#25 can be switched off individually if not approved by the lecturer.
+COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
+    {
+        "rule_number": 21,
+        "level": "Sangat_Baik",
+        "direction": "floor",
+        "term": "Sangat_Baik",
+        "min_count": 3,
+        "description": "Minimal 3 kategori Sangat Baik -> EDOM minimal Sangat Baik (floor)",
+        "enabled": True,
+    },
+    {
+        "rule_number": 22,
+        "level": "Baik",
+        "direction": "floor",
+        "term": "Baik",
+        "min_count": 3,
+        "description": "Minimal 3 kategori Baik atau lebih -> EDOM minimal Baik (floor)",
+        "enabled": True,
+    },
+    {
+        "rule_number": 23,
+        "level": "Cukup",
+        "direction": "floor",
+        "term": "Cukup",
+        "min_count": 3,
+        "description": "Minimal 3 kategori Cukup atau lebih -> EDOM minimal Cukup (floor)",
+        "enabled": True,
+    },
+    {
+        "rule_number": 24,
+        "level": "Kurang",
+        "direction": "cap",
+        "term": "Kurang",
+        "min_count": 3,
+        "description": "Minimal 3 kategori Kurang atau lebih rendah -> EDOM maksimal Kurang (cap)",
+        "enabled": True,
+    },
+    {
+        "rule_number": 25,
+        "level": "Sangat_Kurang",
+        "direction": "cap",
+        "term": "Sangat_Kurang",
+        "min_count": 3,
+        "description": "Minimal 3 kategori Sangat Kurang -> EDOM maksimal Sangat Kurang (cap)",
+        "enabled": True,
+    },
+)
+
+
 def resolve_dominant_output_term(crisp_score: float) -> str:
     """Maps a crisp score to its linguistic term / grade using GRADE_CUTOFFS (half-open intervals)."""
     for lower_bound, term in GRADE_CUTOFFS:
@@ -186,14 +242,35 @@ def resolve_dominant_output_term(crisp_score: float) -> str:
     return "Sangat_Kurang"
 
 
+def get_term_lower_bound(term: str) -> float:
+    """Derives the inclusive lower bound of a linguistic term directly from GRADE_CUTOFFS."""
+    for lower_bound, cutoff_term in GRADE_CUTOFFS:
+        if cutoff_term == term:
+            return lower_bound
+    return OUTPUT_DOMAIN_MIN
+
+
+def get_term_upper_bound(term: str) -> float:
+    """Derives the inclusive upper bound of a linguistic term from GRADE_CUTOFFS (next cut-off minus 0.01)."""
+    rank = TERM_RANK[term]
+    if rank >= len(TERMS) - 1:
+        return OUTPUT_DOMAIN_MAX
+    next_term = TERMS[rank + 1]
+    next_lower = get_term_lower_bound(next_term)
+    return round_half_up(next_lower - 0.01, 2)
+
+
 class MamdaniEdomEngine:
-    """Per-category Mamdani Fuzzy Inference Engine (4 categories x 5 rules = 20 embedded rules)."""
+    """Two-layer Mamdani Fuzzy Inference Engine (20 Layer 1 per-category rules + 5 Layer 2 combination rules)."""
 
     def __init__(
         self,
         integration_step: float = DEFAULT_INTEGRATION_STEP,
+        combination_rules: Optional[Iterable[Dict[str, object]]] = None,
     ) -> None:
         self.rules: Dict[RuleKey, Tuple[int, str]] = dict(RULES)
+        source_combo = COMBINATION_RULES if combination_rules is None else combination_rules
+        self.combination_rules: List[Dict[str, object]] = [dict(r) for r in source_combo]
         self.step: float = float(integration_step)
 
         # Precompute output domain grid and output membership curves once for fast batch runs
@@ -316,9 +393,16 @@ class MamdaniEdomEngine:
             for cat in CATEGORIES
         }
 
-        # EDOM Total = average of the 4 defuzzified category outputs
+        # Layer 1 base EDOM = average of the 4 unrounded category centroids, rounded half-up to 2 decimals
         cat_sum_raw = sum(float(cat_results[cat]["crisp_raw"]) for cat in CATEGORIES)
-        crisp_score = round_half_up(cat_sum_raw / float(len(CATEGORIES)), 2)
+        base_score = round_half_up(cat_sum_raw / float(len(CATEGORIES)), 2)
+
+        # Layer 2: derive crisp category terms and evaluate combination rules (#21-#25)
+        category_terms: Dict[str, str] = {
+            cat.lower(): resolve_dominant_output_term(float(cat_results[cat]["crisp_score"]))
+            for cat in CATEGORIES
+        }
+        crisp_score, combination_rules_fired = self._apply_combination_rules(base_score, category_terms)
         dominant_term = resolve_dominant_output_term(crisp_score)
         active_rules_count = sum(int(cat_results[cat]["active_rules_count"]) for cat in CATEGORIES)
 
@@ -332,6 +416,7 @@ class MamdaniEdomEngine:
         }
 
         payload: Dict[str, object] = {
+            "base_score": base_score,
             "crisp_score": crisp_score,
             "fuzzy_term": dominant_term,
             "predikat": TERM_LABELS[dominant_term],
@@ -343,6 +428,8 @@ class MamdaniEdomEngine:
             "category_scores": {
                 cat.lower(): cat_results[cat]["crisp_score"] for cat in CATEGORIES
             },
+            "category_terms": category_terms,
+            "combination_rules_fired": combination_rules_fired,
             "output_aggregation": combined_output_agg,
         }
 
@@ -378,6 +465,7 @@ class MamdaniEdomEngine:
             payload["category_traces"] = {
                 cat.lower(): {
                     "crisp_score": cat_results[cat]["crisp_score"],
+                    "fuzzy_term": category_terms[cat.lower()],
                     "predikat": cat_results[cat]["predikat"],
                     "huruf_mutu": cat_results[cat]["huruf_mutu"],
                     "numerator": round_half_up(float(cat_results[cat]["numerator"]), 4),
@@ -391,13 +479,82 @@ class MamdaniEdomEngine:
             }
             payload["active_rules"] = all_fired
             payload["defuzzification"] = {
-                "method": "Centroid Per Kategori + Rata-rata 4 Kategori",
+                "method": "Centroid Per Kategori + Rata-rata 4 Kategori + Aturan Kombinasi Layer 2",
+                "base_score": base_score,
+                "adjusted_by_layer2": crisp_score != base_score,
                 "numerator": round_half_up(cat_sum_raw, 4),
                 "denominator": float(len(CATEGORIES)),
                 "curve_points": curve_points,
             }
 
         return payload
+
+    def _apply_combination_rules(
+        self,
+        base_score: float,
+        category_terms: Dict[str, str],
+    ) -> Tuple[float, List[Dict[str, object]]]:
+        """Evaluates Layer 2 combination rules (#21-#25) on crisp category terms."""
+        ranks = [TERM_RANK[t] for t in category_terms.values()]
+        fired_floors: List[Tuple[float, Dict[str, object]]] = []
+        fired_caps: List[Tuple[float, Dict[str, object]]] = []
+        fired_entries: List[Dict[str, object]] = []
+
+        for rule in self.combination_rules:
+            if not bool(rule.get("enabled", True)):
+                continue
+
+            direction = str(rule["direction"])
+            target_term = str(rule["term"])
+            target_rank = TERM_RANK[target_term]
+            min_count = int(rule.get("min_count", 3))
+
+            if direction == "floor":
+                matched = sum(1 for r in ranks if r >= target_rank)
+                if matched < min_count:
+                    continue
+                bound = get_term_lower_bound(target_term)
+                effect = f"floor >= {bound:.2f} ({TERM_LABELS[target_term]})"
+                entry = {
+                    "rule_number": int(rule["rule_number"]),
+                    "direction": direction,
+                    "term": target_term,
+                    "bound": bound,
+                    "description": str(rule["description"]),
+                    "effect": effect,
+                }
+                fired_floors.append((bound, entry))
+                fired_entries.append(entry)
+            elif direction == "cap":
+                matched = sum(1 for r in ranks if r <= target_rank)
+                if matched < min_count:
+                    continue
+                bound = get_term_upper_bound(target_term)
+                effect = f"cap <= {bound:.2f} ({TERM_LABELS[target_term]})"
+                entry = {
+                    "rule_number": int(rule["rule_number"]),
+                    "direction": direction,
+                    "term": target_term,
+                    "bound": bound,
+                    "description": str(rule["description"]),
+                    "effect": effect,
+                }
+                fired_caps.append((bound, entry))
+                fired_entries.append(entry)
+
+        # Floors and caps cannot fire together (each needs >=3 of 4 categories)
+        assert not (fired_floors and fired_caps), "Floor and cap combination rules cannot fire simultaneously."
+
+        final_score = base_score
+        if fired_floors:
+            highest_floor = max(bound for bound, _ in fired_floors)
+            final_score = max(base_score, highest_floor)
+        elif fired_caps:
+            lowest_cap = min(bound for bound, _ in fired_caps)
+            final_score = min(base_score, lowest_cap)
+
+        final_score = round_half_up(final_score, 2)
+        return final_score, fired_entries
 
     def evaluate_batch(self, items: Iterable[Dict[str, object]]) -> List[Dict[str, object]]:
         results: List[Dict[str, object]] = []
@@ -427,68 +584,114 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sos", type=float, help="Nilai Kompetensi Sosial")
     parser.add_argument("--scale", type=int, choices=(5, 100), default=5, help="Skala input: 5 (Likert 1-5) atau 100 (Indeks 20-100)")
     parser.add_argument("--trace", action="store_true", help="Sertakan derajat keanggotaan input, aturan aktif, rincian kategori, dan kurva agregasi")
-    parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 20 aturan & titik uji Mamdani per kategori")
+    parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 25 aturan (20 Layer 1 + 5 Layer 2) & seluruh titik uji referensi")
     return parser
 
 
 def run_self_test(engine: MamdaniEdomEngine) -> int:
-    assert len(engine.rules) == 20, f"Expected 20 rules, got {len(engine.rules)}"
+    total_rules = len(engine.rules) + len(engine.combination_rules)
+    assert len(engine.rules) == 20, f"Expected 20 Layer 1 rules, got {len(engine.rules)}"
+    assert len(engine.combination_rules) == 5, f"Expected 5 Layer 2 rules, got {len(engine.combination_rules)}"
+    assert total_rules == 25, f"Expected 25 total rules, got {total_rules}"
 
-    boundary_cases = [
-        ("Minimum (1,1,1,1)", (1.0, 1.0, 1.0, 1.0), 26.67, "Sangat Kurang"),
-        ("Kurang (2,2,2,2)", (2.0, 2.0, 2.0, 2.0), 40.00, "Kurang"),
-        ("Cukup (3,3,3,3)", (3.0, 3.0, 3.0, 3.0), 60.00, "Cukup"),
-        ("Baik (4,4,4,4)", (4.0, 4.0, 4.0, 4.0), 80.00, "Baik"),
-        ("Maksimum (5,5,5,5)", (5.0, 5.0, 5.0, 5.0), 93.33, "Sangat Baik"),
+    # 1. Single-category mean -> z* reference checks (instructions.md section 7)
+    single_cat_expected = [
+        (1.0, 26.67),
+        (1.5, 37.62),
+        (2.0, 40.00),
+        (2.5, 50.00),
+        (3.0, 60.00),
+        (3.5, 70.00),
+        (4.0, 80.00),
+        (4.5, 82.38),
+        (5.0, 93.33),
     ]
+    for likert, expected_z in single_cat_expected:
+        got = float(engine.evaluate_category("Pedagogik", likert)["crisp_score"])
+        assert abs(got - expected_z) <= 0.02, f"Single-category mean {likert}: expected {expected_z}, got {got}"
 
     # Cut-offs must equal the engine's score at the input crossover means (1.5, 2.5, 3.5, 4.5)
     for likert, (cutoff, _term) in zip(reversed(GRADE_CUTOFF_LIKERT), GRADE_CUTOFFS):
-        got = engine.evaluate_category("Pedagogik", likert)["crisp_score"]
-        assert abs(float(got) - cutoff) <= 0.02, f"Cut-off for mean {likert}: table {cutoff}, engine {got}"
+        got = float(engine.evaluate_category("Pedagogik", likert)["crisp_score"])
+        assert abs(got - cutoff) <= 0.02, f"Cut-off for mean {likert}: table {cutoff}, engine {got}"
+
+    # 2. Full-run reference table (all 16 rows from instructions.md section 7 + scale=100 sample)
+    full_run_cases = [
+        # (label, (ped, pro, kep, sos), scale, expected_base, expected_combo_rules, expected_final, expected_grade)
+        ("5, 5, 5, 1", (5.0, 5.0, 5.0, 1.0), 5, 76.67, [21, 22, 23], 82.38, "A"),
+        ("5, 5, 5, 2", (5.0, 5.0, 5.0, 2.0), 5, 80.00, [21, 22, 23], 82.38, "A"),
+        ("4.6, 4.6, 4.6, 1", (4.6, 4.6, 4.6, 1.0), 5, 69.30, [21, 22, 23], 82.38, "A"),
+        ("4.5, 4.5, 4.5, 1", (4.5, 4.5, 4.5, 1.0), 5, 68.45, [21, 22, 23], 82.38, "A"),
+        ("4.4, 4.4, 4.4, 5", (4.4, 4.4, 4.4, 5.0), 5, 84.46, [22, 23], 84.46, "A"),
+        ("4.0, 4.0, 4.0, 1", (4.0, 4.0, 4.0, 1.0), 5, 66.67, [22, 23], 70.00, "B"),
+        ("3.0, 3.0, 3.0, 5", (3.0, 3.0, 3.0, 5.0), 5, 68.33, [23], 68.33, "C"),
+        ("2.5, 2.5, 2.5, 1", (2.5, 2.5, 2.5, 1.0), 5, 44.17, [23], 50.00, "C"),
+        ("5, 5, 2, 2", (5.0, 5.0, 2.0, 2.0), 5, 66.67, [], 66.67, "C"),
+        ("2, 2, 2, 5", (2.0, 2.0, 2.0, 5.0), 5, 53.33, [24], 49.99, "D"),
+        ("1.2, 1.2, 1.2, 5", (1.2, 1.2, 1.2, 5.0), 5, 48.16, [24, 25], 37.61, "E"),
+        ("4.66, 4.63, 4.67, 4.67", (4.66, 4.63, 4.67, 4.67), 5, 84.31, [21, 22, 23], 84.31, "A"),
+        ("3.5, 4.0, 3.8, 3.2", (3.5, 4.0, 3.8, 3.2), 5, 72.50, [22, 23], 72.50, "B"),
+        ("1.8, 2.4, 2.0, 2.5", (1.8, 2.4, 2.0, 2.5), 5, 44.50, [24], 44.50, "D"),
+        ("5, 5, 5, 5", (5.0, 5.0, 5.0, 5.0), 5, 93.33, [21, 22, 23], 93.33, "A"),
+        ("1, 1, 1, 1", (1.0, 1.0, 1.0, 1.0), 5, 26.67, [24, 25], 26.67, "E"),
+        ("Sample kelas scale 100 (74.44, 78.75, 81.67, 75.00)", (74.44, 78.75, 81.67, 75.00), 100, 76.56, [22, 23], 76.56, "B"),
+    ]
 
     report = []
-    for label, (ped, pro, kep, sos), expected_score, expected_pred in boundary_cases:
-        res = engine.evaluate(ped, pro, kep, sos, scale=5)
-        assert abs(float(res["crisp_score"]) - expected_score) <= 0.02, (
-            f"{label}: expected {expected_score}, got {res['crisp_score']}"
-        )
-        assert res["predikat"] == expected_pred, (
-            f"{label}: expected predikat '{expected_pred}', got '{res['predikat']}'"
-        )
-        report.append({
-            "case": label,
-            "crisp_score": res["crisp_score"],
-            "category_scores": res["category_scores"],
-            "predikat": res["predikat"],
-            "huruf_mutu": res["huruf_mutu"],
-        })
-
-    # Reference full-run cases (instructions.md section 7)
-    mixed_cases = [
-        ("Sample kelas (74.44, 78.75, 81.67, 75.00)", (74.44, 78.75, 81.67, 75.00), 100, 76.56, "B"),
-        ("Mixed tinggi (4.66, 4.63, 4.67, 4.67)", (4.66, 4.63, 4.67, 4.67), 5, 84.31, "A"),
-        ("Mixed sedang (3.5, 4.0, 3.8, 3.2)", (3.5, 4.0, 3.8, 3.2), 5, 72.50, "B"),
-        ("Mixed rendah (1.8, 2.4, 2.0, 2.5)", (1.8, 2.4, 2.0, 2.5), 5, 44.50, "D"),
-    ]
-    for label, vals, scale, expected_score, expected_grade in mixed_cases:
+    for label, vals, scale, exp_base, exp_rules, exp_final, exp_grade in full_run_cases:
         res = engine.evaluate(*vals, scale=scale)
-        assert abs(float(res["crisp_score"]) - expected_score) <= 0.01, (
-            f"{label}: expected {expected_score}, got {res['crisp_score']}"
-        )
-        assert res["huruf_mutu"] == expected_grade, (
-            f"{label}: expected grade '{expected_grade}', got '{res['huruf_mutu']}'"
-        )
+        got_base = float(res["base_score"])
+        got_final = float(res["crisp_score"])
+        fired = res["combination_rules_fired"]
+        got_rules = [int(r["rule_number"]) for r in fired]
+
+        assert abs(got_base - exp_base) <= 0.02, f"{label}: expected base {exp_base}, got {got_base}"
+        assert got_rules == exp_rules, f"{label}: expected combo rules {exp_rules}, got {got_rules}"
+        assert abs(got_final - exp_final) <= 0.02, f"{label}: expected final {exp_final}, got {got_final}"
+        assert res["huruf_mutu"] == exp_grade, f"{label}: expected grade '{exp_grade}', got '{res['huruf_mutu']}'"
+
+        # Monotonicity invariant: floor never lowers base_score; cap never raises base_score
+        directions = {r["direction"] for r in fired}
+        if "floor" in directions:
+            assert got_final >= got_base, f"{label}: floor lowered score ({got_base} -> {got_final})"
+        if "cap" in directions:
+            assert got_final <= got_base, f"{label}: cap raised score ({got_base} -> {got_final})"
+
         report.append({
             "case": label,
-            "crisp_score": res["crisp_score"],
-            "category_scores": res["category_scores"],
+            "base_score": got_base,
+            "combination_rules": got_rules,
+            "crisp_score": got_final,
             "predikat": res["predikat"],
             "huruf_mutu": res["huruf_mutu"],
-            "active_rules": res["active_rules_count"],
         })
 
-    print(json.dumps({"status": "OK", "rules_loaded": len(engine.rules), "tests": report}, ensure_ascii=False, indent=2))
+    # 3. Verify per-rule enabled toggle: disabling #22-#25 leaves only #21 active
+    only_rule_21 = [
+        {**r, "enabled": (int(r["rule_number"]) == 21)}
+        for r in COMBINATION_RULES
+    ]
+    engine_r21 = MamdaniEdomEngine(combination_rules=only_rule_21)
+    r21_res = engine_r21.evaluate(5.0, 5.0, 5.0, 1.0, scale=5)
+    assert [int(r["rule_number"]) for r in r21_res["combination_rules_fired"]] == [21]
+    assert abs(float(r21_res["crisp_score"]) - 82.38) <= 0.01
+    r24_off = engine_r21.evaluate(2.0, 2.0, 2.0, 5.0, scale=5)
+    assert r24_off["combination_rules_fired"] == []
+    assert abs(float(r24_off["crisp_score"]) - 53.33) <= 0.01
+
+    print(
+        json.dumps(
+            {
+                "status": "OK",
+                "rules_loaded": total_rules,
+                "layer1_rules": len(engine.rules),
+                "layer2_rules": len(engine.combination_rules),
+                "tests": report,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0
 
 
