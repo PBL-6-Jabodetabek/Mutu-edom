@@ -44,6 +44,10 @@ Namespace Models
         Public Property SkorProfesional As Decimal?
         Public Property SkorKepribadian As Decimal?
         Public Property SkorSosial As Decimal?
+        Public Property LikertPedagogik As Decimal?
+        Public Property LikertProfesional As Decimal?
+        Public Property LikertKepribadian As Decimal?
+        Public Property LikertSosial As Decimal?
         Public Property NilaiEdom As Decimal?
         Public Property Predikat As String = "Belum Ada Data"
         Public Property HurufMutu As String = "-"
@@ -144,6 +148,7 @@ Namespace Models
         Public Property InputKepribadianLikert As Decimal
         Public Property InputSosialLikert As Decimal
         Public Property InputMemberships As New Dictionary(Of String, Dictionary(Of String, Decimal))(StringComparer.OrdinalIgnoreCase)
+        Public Property CategoryScores As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         Public Property OutputAggregation As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         Public Property ActiveRules As New List(Of FuzzyFiredRule)()
         Public Property CurvePoints As New List(Of FuzzyCurvePoint)()

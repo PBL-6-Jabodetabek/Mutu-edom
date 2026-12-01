@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Mamdani Fuzzy Inference System for Mutu (EDOM).
+"""Per-Category Mamdani Fuzzy Inference System for Mutu (EDOM).
 
-Implements the exact specification from:
-- design_input_output_pbl_fuzzy_edom.md (4 Likert [1..5] inputs, 1 EDOM [20..100] output)
-- fuzzy_edom_rules.md (complete 625-rule Mamdani table: 5^4 combinations)
+Implements the revised specification from:
+- design_input_output_pbl_fuzzy_edom.md (4 Likert [1..5] category inputs -> 4 fuzzy category outputs [20..100])
+- fuzzy_edom_rules.md (20-rule per-category Mamdani table: 4 categories x 5 fuzzy sets)
+
+Each competency category (Pedagogik, Profesional, Kepribadian, Sosial) runs its own
+5-rule Mamdani inference + Centroid defuzzification on [20..100], and the final
+EDOM Total score is the average of the 4 defuzzified category outputs:
+
+    EDOM_Total = (z_ped + z_pro + z_kep + z_sos) / 4
 
 Zero third-party dependencies (Python 3 standard library only) so the .NET WinForms
 application can execute it reliably on any machine with Python 3 installed.
@@ -11,23 +17,28 @@ application can execute it reliably on any machine with Python 3 installed.
 CLI usage:
     Single evaluation:
         python fuzzy_mamdani_edom.py --ped 4.5 --pro 4.2 --kep 4.8 --sos 4.0
-        python fuzzy_mamdani_edom.py --ped 90 --pro 84 --kep 96 --sos 80 --scale 100
+        python fuzzy_mamdani_edom.py --ped 74.44 --pro 78.75 --kep 81.67 --sos 75.00 --scale 100 --trace
 
     Batch JSON mode (stdin -> stdout):
         python fuzzy_mamdani_edom.py --batch
         Input JSON:  [{"id": 1, "pedagogik": 4.5, "profesional": 4.2, "kepribadian": 4.8, "sosial": 4.0, "scale": 5}]
-        Output JSON: [{"id": 1, "crisp_score": 84.12, ...}]
+        Output JSON: [{"id": 1, "crisp_score": 83.21, "category_scores": {...}, ...}]
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from decimal import Decimal, ROUND_HALF_UP
-from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
+
+CATEGORIES: Tuple[str, ...] = (
+    "Pedagogik",
+    "Profesional",
+    "Kepribadian",
+    "Sosial",
+)
 
 TERMS: Tuple[str, ...] = (
     "Sangat_Kurang",
@@ -62,7 +73,7 @@ INPUT_MF_PARAMS: Dict[str, Tuple[float, float, float]] = {
     "Sangat_Baik": (4.0, 5.0, 5.0),    # Segitiga Kiri
 }
 
-# Output membership functions on EDOM scale [20.0, 100.0]
+# Output membership functions on EDOM scale [20.0, 100.0] (shared by all 4 category outputs)
 OUTPUT_MF_PARAMS: Dict[str, Tuple[float, float, float]] = {
     "Sangat_Kurang": (20.0, 20.0, 40.0),   # Segitiga Kanan
     "Kurang": (20.0, 40.0, 60.0),          # Segitiga
@@ -75,11 +86,35 @@ OUTPUT_DOMAIN_MIN: float = 20.0
 OUTPUT_DOMAIN_MAX: float = 100.0
 DEFAULT_INTEGRATION_STEP: float = 0.05
 
-RULE_ROW_PATTERN = re.compile(
-    r"^\|\s*#(\d+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|\s*(\w+)\s*\|$"
-)
+RuleKey = Tuple[str, str]  # (Category, InputTerm)
 
-RuleKey = Tuple[str, str, str, str]
+# 20 per-category Mamdani rules (4 categories x 5 fuzzy sets)
+RULES: Dict[RuleKey, Tuple[int, str]] = {
+    # A. Pedagogik (#1 - #5)
+    ("Pedagogik", "Sangat_Kurang"):   (1, "Sangat_Kurang"),
+    ("Pedagogik", "Kurang"):          (2, "Kurang"),
+    ("Pedagogik", "Cukup"):           (3, "Cukup"),
+    ("Pedagogik", "Baik"):            (4, "Baik"),
+    ("Pedagogik", "Sangat_Baik"):     (5, "Sangat_Baik"),
+    # B. Profesional (#6 - #10)
+    ("Profesional", "Sangat_Kurang"): (6, "Sangat_Kurang"),
+    ("Profesional", "Kurang"):        (7, "Kurang"),
+    ("Profesional", "Cukup"):         (8, "Cukup"),
+    ("Profesional", "Baik"):          (9, "Baik"),
+    ("Profesional", "Sangat_Baik"):   (10, "Sangat_Baik"),
+    # C. Kepribadian (#11 - #15)
+    ("Kepribadian", "Sangat_Kurang"): (11, "Sangat_Kurang"),
+    ("Kepribadian", "Kurang"):        (12, "Kurang"),
+    ("Kepribadian", "Cukup"):         (13, "Cukup"),
+    ("Kepribadian", "Baik"):          (14, "Baik"),
+    ("Kepribadian", "Sangat_Baik"):   (15, "Sangat_Baik"),
+    # D. Sosial (#16 - #20)
+    ("Sosial", "Sangat_Kurang"):      (16, "Sangat_Kurang"),
+    ("Sosial", "Kurang"):             (17, "Kurang"),
+    ("Sosial", "Cukup"):              (18, "Cukup"),
+    ("Sosial", "Baik"):               (19, "Baik"),
+    ("Sosial", "Sangat_Baik"):        (20, "Sangat_Baik"),
+}
 
 
 def trimf(x: float, a: float, b: float, c: float) -> float:
@@ -120,62 +155,6 @@ def normalize_input_to_likert(raw_value: float, scale: int = 5) -> float:
     return clamp(float(likert), 1.0, 5.0)
 
 
-def find_default_rules_path() -> Path:
-    script_dir = Path(__file__).resolve().parent
-    candidates = [
-        script_dir / "fuzzy_edom_rules.md",
-        script_dir.parent / "fuzzy_edom_rules.md",
-        script_dir.parent.parent / "fuzzy_edom_rules.md",
-        Path.cwd() / "fuzzy_edom_rules.md",
-    ]
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    raise FileNotFoundError(
-        "Berkas aturan fuzzy_edom_rules.md tidak ditemukan. "
-        "Pastikan fuzzy_edom_rules.md tersedia di direktori proyek atau berikan argumen --rules."
-    )
-
-
-def load_rules(rules_path: Optional[Path] = None) -> Dict[RuleKey, Tuple[int, str]]:
-    """Parses and validates all 625 Mamdani rules from fuzzy_edom_rules.md."""
-    path = rules_path if rules_path is not None else find_default_rules_path()
-    if not path.is_file():
-        raise FileNotFoundError(f"Berkas aturan tidak ditemukan: {path}")
-
-    valid_terms = set(TERMS)
-    rules: Dict[RuleKey, Tuple[int, str]] = {}
-
-    with path.open("r", encoding="utf-8") as fh:
-        for line_no, raw_line in enumerate(fh, start=1):
-            line = raw_line.strip()
-            match = RULE_ROW_PATTERN.match(line)
-            if not match:
-                continue
-
-            rule_no_str, ped, pro, kep, sos, out_term = match.groups()
-            for token in (ped, pro, kep, sos, out_term):
-                if token not in valid_terms:
-                    raise ValueError(
-                        f"Kategori fuzzy tidak dikenal '{token}' pada {path}:{line_no}"
-                    )
-
-            key: RuleKey = (ped, pro, kep, sos)
-            if key in rules:
-                raise ValueError(
-                    f"Aturan duplikat ditemukan untuk kombinasi {key} pada {path}:{line_no}"
-                )
-            rules[key] = (int(rule_no_str), out_term)
-
-    expected = len(TERMS) ** 4  # 625
-    if len(rules) != expected:
-        raise ValueError(
-            f"Jumlah aturan tidak lengkap di {path}: ditemukan {len(rules)}, seharusnya {expected}."
-        )
-
-    return rules
-
-
 def fuzzify_input(likert_value: float) -> Dict[str, float]:
     """Computes membership degrees for all 5 linguistic terms on Likert [1..5]."""
     x = clamp(float(likert_value), 1.0, 5.0)
@@ -185,30 +164,36 @@ def fuzzify_input(likert_value: float) -> Dict[str, float]:
     }
 
 
+# Grade cut-offs on the crisp score (z*).
+# Derived from the INPUT crossover points: the score the centroid produces when a
+# category's Likert mean sits exactly where two neighbouring input sets cross at 0.5
+# (mean = 1.5, 2.5, 3.5, 4.5). Because the output sets are half triangles at the edges,
+# the centroid range is 26.67..93.33, so the crossovers fall at these scores, not 30/50/70/90.
+GRADE_CUTOFF_LIKERT: Tuple[float, ...] = (1.5, 2.5, 3.5, 4.5)
+GRADE_CUTOFFS: Tuple[Tuple[float, str], ...] = (
+    (82.38, "Sangat_Baik"),   # A  : z* >= 82.38
+    (70.00, "Baik"),          # B  : 70.00 <= z* < 82.38
+    (50.00, "Cukup"),         # C  : 50.00 <= z* < 70.00
+    (37.62, "Kurang"),        # D  : 37.62 <= z* < 50.00
+)
+
+
 def resolve_dominant_output_term(crisp_score: float) -> str:
-    """Determines the output linguistic term with highest membership at crisp_score."""
-    best_term = "Sangat_Kurang"
-    best_mu = -1.0
-    for term in TERMS:
-        a, b, c = OUTPUT_MF_PARAMS[term]
-        mu = trimf(crisp_score, a, b, c)
-        # On exact tie at crossover boundaries (30, 50, 70, 90), prefer the higher term
-        if mu >= best_mu:
-            best_mu = mu
-            best_term = term
-    return best_term
+    """Maps a crisp score to its linguistic term / grade using GRADE_CUTOFFS (half-open intervals)."""
+    for lower_bound, term in GRADE_CUTOFFS:
+        if crisp_score >= lower_bound:
+            return term
+    return "Sangat_Kurang"
 
 
 class MamdaniEdomEngine:
-    """Mamdani Fuzzy Inference Engine for 4-pillar EDOM evaluation."""
+    """Per-category Mamdani Fuzzy Inference Engine (4 categories x 5 rules = 20 embedded rules)."""
 
     def __init__(
         self,
-        rules_path: Optional[Path] = None,
         integration_step: float = DEFAULT_INTEGRATION_STEP,
     ) -> None:
-        self.rules_path: Path = rules_path if rules_path is not None else find_default_rules_path()
-        self.rules: Dict[RuleKey, Tuple[int, str]] = load_rules(self.rules_path)
+        self.rules: Dict[RuleKey, Tuple[int, str]] = dict(RULES)
         self.step: float = float(integration_step)
 
         # Precompute output domain grid and output membership curves once for fast batch runs
@@ -223,61 +208,41 @@ class MamdaniEdomEngine:
             for term, (a, b, c) in OUTPUT_MF_PARAMS.items()
         }
 
-    def evaluate(
+    def evaluate_category(
         self,
-        pedagogik: float,
-        profesional: float,
-        kepribadian: float,
-        sosial: float,
-        scale: int = 5,
+        category: str,
+        likert_value: float,
         include_trace: bool = False,
     ) -> Dict[str, object]:
-        ped = normalize_input_to_likert(pedagogik, scale)
-        pro = normalize_input_to_likert(profesional, scale)
-        kep = normalize_input_to_likert(kepribadian, scale)
-        sos = normalize_input_to_likert(sosial, scale)
-
-        # 1. Fuzzification
-        mu_ped = fuzzify_input(ped)
-        mu_pro = fuzzify_input(pro)
-        mu_kep = fuzzify_input(kep)
-        mu_sos = fuzzify_input(sos)
-
-        active_ped = [(t, v) for t, v in mu_ped.items() if v > 0.0]
-        active_pro = [(t, v) for t, v in mu_pro.items() if v > 0.0]
-        active_kep = [(t, v) for t, v in mu_kep.items() if v > 0.0]
-        active_sos = [(t, v) for t, v in mu_sos.items() if v > 0.0]
-
-        # 2. Inference (Mamdani MIN implication) + Aggregation (MAX composition)
+        """Runs 5-rule Mamdani inference + Centroid defuzzification for a single category."""
+        mu_in = fuzzify_input(likert_value)
         output_agg: Dict[str, float] = {term: 0.0 for term in TERMS}
-        active_rules_count = 0
         fired_rules: List[Dict[str, object]] = []
 
-        for t_ped, v_ped in active_ped:
-            for t_pro, v_pro in active_pro:
-                m1 = v_ped if v_ped < v_pro else v_pro
-                for t_kep, v_kep in active_kep:
-                    m2 = m1 if m1 < v_kep else v_kep
-                    for t_sos, v_sos in active_sos:
-                        alpha = m2 if m2 < v_sos else v_sos
-                        if alpha <= 0.0:
-                            continue
-                        active_rules_count += 1
-                        rule_no, out_term = self.rules[(t_ped, t_pro, t_kep, t_sos)]
-                        if alpha > output_agg[out_term]:
-                            output_agg[out_term] = alpha
-                        if include_trace:
-                            fired_rules.append({
-                                "rule_number": rule_no,
-                                "pedagogik": TERM_LABELS[t_ped],
-                                "profesional": TERM_LABELS[t_pro],
-                                "kepribadian": TERM_LABELS[t_kep],
-                                "sosial": TERM_LABELS[t_sos],
-                                "output": TERM_LABELS[out_term],
-                                "alpha": round_half_up(alpha, 4),
-                            })
+        for in_term in TERMS:
+            alpha = mu_in[in_term]
+            if alpha <= 0.0:
+                continue
+            rule_no, out_term = self.rules[(category, in_term)]
+            if alpha > output_agg[out_term]:
+                output_agg[out_term] = alpha
 
-        # 3. Defuzzification (Centroid / Center of Area via trapezoidal integration)
+            if include_trace:
+                cat_key = category.lower()
+                fired_rules.append({
+                    "rule_number": rule_no,
+                    "category": category,
+                    "input_term": TERM_LABELS[in_term],
+                    "pedagogik": TERM_LABELS[in_term] if cat_key == "pedagogik" else "-",
+                    "profesional": TERM_LABELS[in_term] if cat_key == "profesional" else "-",
+                    "kepribadian": TERM_LABELS[in_term] if cat_key == "kepribadian" else "-",
+                    "sosial": TERM_LABELS[in_term] if cat_key == "sosial" else "-",
+                    "output": f"{category}: {TERM_LABELS[out_term]}",
+                    "output_term": TERM_LABELS[out_term],
+                    "alpha": round_half_up(alpha, 4),
+                })
+
+        # Defuzzification (Centroid / Center of Area via trapezoidal integration)
         active_outputs = [
             (alpha, self._output_curves[term])
             for term, alpha in output_agg.items()
@@ -313,6 +278,59 @@ class MamdaniEdomEngine:
         crisp_score = round_half_up(crisp_raw, 2)
         dominant_term = resolve_dominant_output_term(crisp_score)
 
+        return {
+            "category": category,
+            "likert": round_half_up(likert_value, 4),
+            "crisp_raw": crisp_raw,
+            "crisp_score": crisp_score,
+            "fuzzy_term": dominant_term,
+            "predikat": TERM_LABELS[dominant_term],
+            "huruf_mutu": TERM_GRADES[dominant_term],
+            "input_memberships": mu_in,
+            "output_aggregation": output_agg,
+            "fired_rules": fired_rules,
+            "active_rules_count": sum(1 for v in mu_in.values() if v > 0.0),
+            "numerator": numerator,
+            "denominator": denominator,
+            "mu_agg": mu_agg,
+        }
+
+    def evaluate(
+        self,
+        pedagogik: float,
+        profesional: float,
+        kepribadian: float,
+        sosial: float,
+        scale: int = 5,
+        include_trace: bool = False,
+    ) -> Dict[str, object]:
+        inputs_by_cat: Dict[str, float] = {
+            "Pedagogik": normalize_input_to_likert(pedagogik, scale),
+            "Profesional": normalize_input_to_likert(profesional, scale),
+            "Kepribadian": normalize_input_to_likert(kepribadian, scale),
+            "Sosial": normalize_input_to_likert(sosial, scale),
+        }
+
+        cat_results: Dict[str, Dict[str, object]] = {
+            cat: self.evaluate_category(cat, inputs_by_cat[cat], include_trace=include_trace)
+            for cat in CATEGORIES
+        }
+
+        # EDOM Total = average of the 4 defuzzified category outputs
+        cat_sum_raw = sum(float(cat_results[cat]["crisp_raw"]) for cat in CATEGORIES)
+        crisp_score = round_half_up(cat_sum_raw / float(len(CATEGORIES)), 2)
+        dominant_term = resolve_dominant_output_term(crisp_score)
+        active_rules_count = sum(int(cat_results[cat]["active_rules_count"]) for cat in CATEGORIES)
+
+        # Combined output aggregation (average alpha per term across the 4 categories for overview display)
+        combined_output_agg: Dict[str, float] = {
+            term: round_half_up(
+                sum(float(cat_results[cat]["output_aggregation"][term]) for cat in CATEGORIES) / 4.0,
+                4,
+            )
+            for term in TERMS
+        }
+
         payload: Dict[str, object] = {
             "crisp_score": crisp_score,
             "fuzzy_term": dominant_term,
@@ -320,38 +338,62 @@ class MamdaniEdomEngine:
             "huruf_mutu": TERM_GRADES[dominant_term],
             "active_rules_count": active_rules_count,
             "input_likert": {
-                "pedagogik": round_half_up(ped, 4),
-                "profesional": round_half_up(pro, 4),
-                "kepribadian": round_half_up(kep, 4),
-                "sosial": round_half_up(sos, 4),
+                cat.lower(): cat_results[cat]["likert"] for cat in CATEGORIES
             },
-            "output_aggregation": {
-                term: round_half_up(val, 4) for term, val in output_agg.items()
+            "category_scores": {
+                cat.lower(): cat_results[cat]["crisp_score"] for cat in CATEGORIES
             },
+            "output_aggregation": combined_output_agg,
         }
 
         if include_trace:
-            fired_rules.sort(key=lambda r: (-float(r["alpha"]), int(r["rule_number"])))
-            # Downsample aggregated output curve every 0.5 units (161 points) for crisp plotting
+            all_fired: List[Dict[str, object]] = []
+            for cat in CATEGORIES:
+                all_fired.extend(cat_results[cat]["fired_rules"])
+            all_fired.sort(key=lambda r: (int(r["rule_number"]), -float(r["alpha"])))
+
+            # Combine normalized per-category output curves (equal area weight per category)
+            # so the plotted combined curve reflects the average of the 4 category centroids
+            z_grid = self._z_grid
+            n = len(z_grid)
+            combined_mu = [0.0] * n
+            for i in range(n):
+                combined_mu[i] = sum(float(cat_results[cat]["mu_agg"][i]) for cat in CATEGORIES) / 4.0
+
             stride = max(1, int(round(0.5 / self.step)))
             curve_points = [
-                [round_half_up(z_grid[i], 2), round_half_up(mu_agg[i], 4)]
+                [round_half_up(z_grid[i], 2), round_half_up(combined_mu[i], 4)]
                 for i in range(0, n, stride)
             ]
             if curve_points[-1][0] != OUTPUT_DOMAIN_MAX:
-                curve_points.append([OUTPUT_DOMAIN_MAX, round_half_up(mu_agg[-1], 4)])
+                curve_points.append([OUTPUT_DOMAIN_MAX, round_half_up(combined_mu[-1], 4)])
 
             payload["input_memberships"] = {
-                "pedagogik": {t: round_half_up(v, 4) for t, v in mu_ped.items()},
-                "profesional": {t: round_half_up(v, 4) for t, v in mu_pro.items()},
-                "kepribadian": {t: round_half_up(v, 4) for t, v in mu_kep.items()},
-                "sosial": {t: round_half_up(v, 4) for t, v in mu_sos.items()},
+                cat.lower(): {
+                    t: round_half_up(v, 4)
+                    for t, v in cat_results[cat]["input_memberships"].items()
+                }
+                for cat in CATEGORIES
             }
-            payload["active_rules"] = fired_rules
+            payload["category_traces"] = {
+                cat.lower(): {
+                    "crisp_score": cat_results[cat]["crisp_score"],
+                    "predikat": cat_results[cat]["predikat"],
+                    "huruf_mutu": cat_results[cat]["huruf_mutu"],
+                    "numerator": round_half_up(float(cat_results[cat]["numerator"]), 4),
+                    "denominator": round_half_up(float(cat_results[cat]["denominator"]), 4),
+                    "output_aggregation": {
+                        t: round_half_up(v, 4)
+                        for t, v in cat_results[cat]["output_aggregation"].items()
+                    },
+                }
+                for cat in CATEGORIES
+            }
+            payload["active_rules"] = all_fired
             payload["defuzzification"] = {
-                "method": "Centroid (Center of Area)",
-                "numerator": round_half_up(numerator, 4),
-                "denominator": round_half_up(denominator, 4),
+                "method": "Centroid Per Kategori + Rata-rata 4 Kategori",
+                "numerator": round_half_up(cat_sum_raw, 4),
+                "denominator": float(len(CATEGORIES)),
                 "curve_points": curve_points,
             }
 
@@ -376,22 +418,21 @@ class MamdaniEdomEngine:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Mamdani Fuzzy Inference Engine untuk Evaluasi Dosen Oleh Mahasiswa (Mutu EDOM)."
+        description="Per-Category Mamdani Fuzzy Inference Engine untuk Evaluasi Dosen Oleh Mahasiswa (Mutu EDOM)."
     )
-    parser.add_argument("--rules", type=str, default=None, help="Path ke fuzzy_edom_rules.md")
     parser.add_argument("--batch", action="store_true", help="Baca array JSON dari stdin dan tulis hasil JSON ke stdout")
     parser.add_argument("--ped", type=float, help="Nilai Kompetensi Pedagogik")
     parser.add_argument("--pro", type=float, help="Nilai Kompetensi Profesional")
     parser.add_argument("--kep", type=float, help="Nilai Kompetensi Kepribadian")
     parser.add_argument("--sos", type=float, help="Nilai Kompetensi Sosial")
     parser.add_argument("--scale", type=int, choices=(5, 100), default=5, help="Skala input: 5 (Likert 1-5) atau 100 (Indeks 20-100)")
-    parser.add_argument("--trace", action="store_true", help="Sertakan derajat keanggotaan input, aturan aktif, dan kurva agregasi untuk visualisasi")
-    parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 625 aturan & titik uji Mamdani")
+    parser.add_argument("--trace", action="store_true", help="Sertakan derajat keanggotaan input, aturan aktif, rincian kategori, dan kurva agregasi")
+    parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 20 aturan & titik uji Mamdani per kategori")
     return parser
 
 
 def run_self_test(engine: MamdaniEdomEngine) -> int:
-    assert len(engine.rules) == 625, f"Expected 625 rules, got {len(engine.rules)}"
+    assert len(engine.rules) == 20, f"Expected 20 rules, got {len(engine.rules)}"
 
     boundary_cases = [
         ("Minimum (1,1,1,1)", (1.0, 1.0, 1.0, 1.0), 26.67, "Sangat Kurang"),
@@ -400,6 +441,11 @@ def run_self_test(engine: MamdaniEdomEngine) -> int:
         ("Baik (4,4,4,4)", (4.0, 4.0, 4.0, 4.0), 80.00, "Baik"),
         ("Maksimum (5,5,5,5)", (5.0, 5.0, 5.0, 5.0), 93.33, "Sangat Baik"),
     ]
+
+    # Cut-offs must equal the engine's score at the input crossover means (1.5, 2.5, 3.5, 4.5)
+    for likert, (cutoff, _term) in zip(reversed(GRADE_CUTOFF_LIKERT), GRADE_CUTOFFS):
+        got = engine.evaluate_category("Pedagogik", likert)["crisp_score"]
+        assert abs(float(got) - cutoff) <= 0.02, f"Cut-off for mean {likert}: table {cutoff}, engine {got}"
 
     report = []
     for label, (ped, pro, kep, sos), expected_score, expected_pred in boundary_cases:
@@ -410,20 +456,37 @@ def run_self_test(engine: MamdaniEdomEngine) -> int:
         assert res["predikat"] == expected_pred, (
             f"{label}: expected predikat '{expected_pred}', got '{res['predikat']}'"
         )
-        report.append({"case": label, "crisp_score": res["crisp_score"], "predikat": res["predikat"], "huruf_mutu": res["huruf_mutu"]})
+        report.append({
+            "case": label,
+            "crisp_score": res["crisp_score"],
+            "category_scores": res["category_scores"],
+            "predikat": res["predikat"],
+            "huruf_mutu": res["huruf_mutu"],
+        })
 
-    # Mixed realistic cases
+    # Reference full-run cases (instructions.md section 7)
     mixed_cases = [
-        ("Mixed tinggi (4.66, 4.63, 4.67, 4.67)", (4.66, 4.63, 4.67, 4.67)),
-        ("Mixed sedang (3.5, 4.0, 3.8, 3.2)", (3.5, 4.0, 3.8, 3.2)),
-        ("Mixed rendah (1.8, 2.4, 2.0, 2.5)", (1.8, 2.4, 2.0, 2.5)),
-        ("Scale 100 (92, 88, 94, 90)", (92.0, 88.0, 94.0, 90.0)),
+        ("Sample kelas (74.44, 78.75, 81.67, 75.00)", (74.44, 78.75, 81.67, 75.00), 100, 76.56, "B"),
+        ("Mixed tinggi (4.66, 4.63, 4.67, 4.67)", (4.66, 4.63, 4.67, 4.67), 5, 84.31, "A"),
+        ("Mixed sedang (3.5, 4.0, 3.8, 3.2)", (3.5, 4.0, 3.8, 3.2), 5, 72.50, "B"),
+        ("Mixed rendah (1.8, 2.4, 2.0, 2.5)", (1.8, 2.4, 2.0, 2.5), 5, 44.50, "D"),
     ]
-    for label, vals in mixed_cases:
-        scale = 100 if "Scale 100" in label else 5
+    for label, vals, scale, expected_score, expected_grade in mixed_cases:
         res = engine.evaluate(*vals, scale=scale)
-        assert OUTPUT_DOMAIN_MIN <= float(res["crisp_score"]) <= OUTPUT_DOMAIN_MAX
-        report.append({"case": label, "crisp_score": res["crisp_score"], "predikat": res["predikat"], "huruf_mutu": res["huruf_mutu"], "active_rules": res["active_rules_count"]})
+        assert abs(float(res["crisp_score"]) - expected_score) <= 0.01, (
+            f"{label}: expected {expected_score}, got {res['crisp_score']}"
+        )
+        assert res["huruf_mutu"] == expected_grade, (
+            f"{label}: expected grade '{expected_grade}', got '{res['huruf_mutu']}'"
+        )
+        report.append({
+            "case": label,
+            "crisp_score": res["crisp_score"],
+            "category_scores": res["category_scores"],
+            "predikat": res["predikat"],
+            "huruf_mutu": res["huruf_mutu"],
+            "active_rules": res["active_rules_count"],
+        })
 
     print(json.dumps({"status": "OK", "rules_loaded": len(engine.rules), "tests": report}, ensure_ascii=False, indent=2))
     return 0
@@ -433,8 +496,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
-    rules_path = Path(args.rules) if args.rules else None
-    engine = MamdaniEdomEngine(rules_path=rules_path)
+    engine = MamdaniEdomEngine()
 
     if args.self_test:
         return run_self_test(engine)

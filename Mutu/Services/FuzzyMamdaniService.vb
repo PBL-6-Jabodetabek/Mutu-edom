@@ -72,17 +72,16 @@ Namespace Services
                                                             sosial As Decimal,
                                                             Optional scale As Integer = 5) As Task(Of FuzzyMamdaniTraceResult)
             Dim scriptPath As String = FindRequiredFilePath("fuzzy_mamdani_edom.py")
-            Dim rulesPath As String = FindRequiredFilePath("fuzzy_edom_rules.md")
             Dim pyCommand As Tuple(Of String, String) = ResolvePythonExecutable()
 
             Dim normalizedScale As Integer = If(scale = 100, 100, 5)
-            Dim pedStr As String = pedagogik.ToString("0.####", CultureInfo.InvariantCulture)
-            Dim proStr As String = profesional.ToString("0.####", CultureInfo.InvariantCulture)
-            Dim kepStr As String = kepribadian.ToString("0.####", CultureInfo.InvariantCulture)
-            Dim sosStr As String = sosial.ToString("0.####", CultureInfo.InvariantCulture)
+            Dim pedStr As String = pedagogik.ToString("0.########", CultureInfo.InvariantCulture)
+            Dim proStr As String = profesional.ToString("0.########", CultureInfo.InvariantCulture)
+            Dim kepStr As String = kepribadian.ToString("0.########", CultureInfo.InvariantCulture)
+            Dim sosStr As String = sosial.ToString("0.########", CultureInfo.InvariantCulture)
 
             Dim argPrefix As String = If(String.IsNullOrEmpty(pyCommand.Item2), String.Empty, pyCommand.Item2 & " ")
-            Dim arguments As String = $"{argPrefix}""{scriptPath}"" --rules ""{rulesPath}"" --ped {pedStr} --pro {proStr} --kep {kepStr} --sos {sosStr} --scale {normalizedScale} --trace"
+            Dim arguments As String = $"{argPrefix}""{scriptPath}"" --ped {pedStr} --pro {proStr} --kep {kepStr} --sos {sosStr} --scale {normalizedScale} --trace"
 
             Dim psi As New ProcessStartInfo With {
                 .FileName = pyCommand.Item1,
@@ -151,6 +150,13 @@ Namespace Services
                             termMap(tProp.Name) = tProp.Value.GetDecimal()
                         Next
                         trace.InputMemberships(varProp.Name) = termMap
+                    Next
+                End If
+
+                Dim catScoresElem As JsonElement
+                If root.TryGetProperty("category_scores", catScoresElem) Then
+                    For Each cProp In catScoresElem.EnumerateObject()
+                        trace.CategoryScores(cProp.Name) = Decimal.Round(cProp.Value.GetDecimal(), 2, MidpointRounding.AwayFromZero)
                     Next
                 End If
 
@@ -259,7 +265,6 @@ Namespace Services
 
         Private Shared Async Function InvokePythonBatchAsync(requests As List(Of FuzzyPillarInput)) As Task(Of List(Of FuzzyEdomEvaluationResult))
             Dim scriptPath As String = FindRequiredFilePath("fuzzy_mamdani_edom.py")
-            Dim rulesPath As String = FindRequiredFilePath("fuzzy_edom_rules.md")
             Dim pyCommand As Tuple(Of String, String) = ResolvePythonExecutable()
 
             Dim payloadBuilder As New List(Of Dictionary(Of String, Object))(requests.Count)
@@ -276,7 +281,7 @@ Namespace Services
 
             Dim jsonInput As String = JsonSerializer.Serialize(payloadBuilder)
             Dim argPrefix As String = If(String.IsNullOrEmpty(pyCommand.Item2), String.Empty, pyCommand.Item2 & " ")
-            Dim arguments As String = $"{argPrefix}""{scriptPath}"" --rules ""{rulesPath}"" --batch"
+            Dim arguments As String = $"{argPrefix}""{scriptPath}"" --batch"
 
             Dim psi As New ProcessStartInfo With {
                 .FileName = pyCommand.Item1,
@@ -438,10 +443,10 @@ Namespace Services
         End Function
 
         Private Shared Function BuildCacheKey(ped As Decimal, pro As Decimal, kep As Decimal, sos As Decimal, scale As Integer) As String
-            Dim p1 As String = Decimal.Round(ped, 4, MidpointRounding.AwayFromZero).ToString("0.0000", CultureInfo.InvariantCulture)
-            Dim p2 As String = Decimal.Round(pro, 4, MidpointRounding.AwayFromZero).ToString("0.0000", CultureInfo.InvariantCulture)
-            Dim p3 As String = Decimal.Round(kep, 4, MidpointRounding.AwayFromZero).ToString("0.0000", CultureInfo.InvariantCulture)
-            Dim p4 As String = Decimal.Round(sos, 4, MidpointRounding.AwayFromZero).ToString("0.0000", CultureInfo.InvariantCulture)
+            Dim p1 As String = Decimal.Round(ped, 8, MidpointRounding.AwayFromZero).ToString("0.00000000", CultureInfo.InvariantCulture)
+            Dim p2 As String = Decimal.Round(pro, 8, MidpointRounding.AwayFromZero).ToString("0.00000000", CultureInfo.InvariantCulture)
+            Dim p3 As String = Decimal.Round(kep, 8, MidpointRounding.AwayFromZero).ToString("0.00000000", CultureInfo.InvariantCulture)
+            Dim p4 As String = Decimal.Round(sos, 8, MidpointRounding.AwayFromZero).ToString("0.00000000", CultureInfo.InvariantCulture)
             Return $"{scale}|{p1}|{p2}|{p3}|{p4}"
         End Function
 

@@ -17,17 +17,18 @@ Namespace Services
         Public Const StandarMinimumMutu As Decimal = 70.00D
 
         ''' <summary>
-        ''' Mengklasifikasikan skor skala 20–100 ke predikat mutu sesuai titik potong himpunan output Fuzzy Mamdani:
-        ''' Sangat Baik [80,100,100] (&gt;=90), Baik [60,80,100] (70–89.99), Cukup [40,60,80] (50–69.99),
-        ''' Kurang [20,40,60] (30–49.99), Sangat Kurang [20,20,40] (&lt;30).
+        ''' Mengklasifikasikan skor EDOM hasil Centroid Fuzzy Mamdani (rentang 26.67-93.33) sesuai titik crossover
+        ''' himpunan input Likert (1.5, 2.5, 3.5, 4.5):
+        ''' Sangat Baik (&gt;= 82.38), Baik (70.00 - 82.37), Cukup (50.00 - 69.99),
+        ''' Kurang (37.62 - 49.99), Sangat Kurang (&lt; 37.62).
         ''' </summary>
         Public Shared Function ResolvePredicate(score As Decimal?) As String
             If Not score.HasValue Then Return "Belum Ada Data"
             Dim value As Decimal = score.Value
-            If value >= 90.00D Then Return "Sangat Baik"
+            If value >= 82.38D Then Return "Sangat Baik"
             If value >= StandarMinimumMutu Then Return "Baik"
             If value >= 50.00D Then Return "Cukup"
-            If value >= 30.00D Then Return "Kurang"
+            If value >= 37.62D Then Return "Kurang"
             Return "Sangat Kurang"
         End Function
 
