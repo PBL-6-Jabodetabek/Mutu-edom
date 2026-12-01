@@ -1,631 +1,90 @@
-# Fuzzy Inference Rules - EDOM
+# Fuzzy Inference Rules — EDOM (v2: Per Kategori + Aturan Kombinasi)
 
-Total Rules: **625** ($5^4$ combinations of `Pedagogik`, `Profesional`, `Kepribadian`, and `Sosial`).
+Total Rules: **25** (**Layer 1:** 20 aturan Mamdani per kategori `#1–#20`, **Layer 2:** 5 aturan kombinasi mayoritas `#21–#25`).
 
-| Rule | Pedagogik | Profesional | Kepribadian | Sosial | EDOM (Output) |
-| :---: | :--- | :--- | :--- | :--- | :--- |
-| #1 | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang |
-| #2 | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Kurang | Sangat_Kurang |
-| #3 | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Cukup | Kurang |
-| #4 | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Baik | Kurang |
-| #5 | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Kurang |
-| #6 | Sangat_Kurang | Sangat_Kurang | Kurang | Sangat_Kurang | Sangat_Kurang |
-| #7 | Sangat_Kurang | Sangat_Kurang | Kurang | Kurang | Kurang |
-| #8 | Sangat_Kurang | Sangat_Kurang | Kurang | Cukup | Kurang |
-| #9 | Sangat_Kurang | Sangat_Kurang | Kurang | Baik | Kurang |
-| #10 | Sangat_Kurang | Sangat_Kurang | Kurang | Sangat_Baik | Kurang |
-| #11 | Sangat_Kurang | Sangat_Kurang | Cukup | Sangat_Kurang | Kurang |
-| #12 | Sangat_Kurang | Sangat_Kurang | Cukup | Kurang | Kurang |
-| #13 | Sangat_Kurang | Sangat_Kurang | Cukup | Cukup | Kurang |
-| #14 | Sangat_Kurang | Sangat_Kurang | Cukup | Baik | Kurang |
-| #15 | Sangat_Kurang | Sangat_Kurang | Cukup | Sangat_Baik | Cukup |
-| #16 | Sangat_Kurang | Sangat_Kurang | Baik | Sangat_Kurang | Kurang |
-| #17 | Sangat_Kurang | Sangat_Kurang | Baik | Kurang | Kurang |
-| #18 | Sangat_Kurang | Sangat_Kurang | Baik | Cukup | Kurang |
-| #19 | Sangat_Kurang | Sangat_Kurang | Baik | Baik | Cukup |
-| #20 | Sangat_Kurang | Sangat_Kurang | Baik | Sangat_Baik | Cukup |
-| #21 | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Kurang |
-| #22 | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Kurang | Kurang |
-| #23 | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Cukup | Cukup |
-| #24 | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Baik | Cukup |
-| #25 | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Cukup |
-| #26 | Sangat_Kurang | Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang |
-| #27 | Sangat_Kurang | Kurang | Sangat_Kurang | Kurang | Kurang |
-| #28 | Sangat_Kurang | Kurang | Sangat_Kurang | Cukup | Kurang |
-| #29 | Sangat_Kurang | Kurang | Sangat_Kurang | Baik | Kurang |
-| #30 | Sangat_Kurang | Kurang | Sangat_Kurang | Sangat_Baik | Kurang |
-| #31 | Sangat_Kurang | Kurang | Kurang | Sangat_Kurang | Kurang |
-| #32 | Sangat_Kurang | Kurang | Kurang | Kurang | Kurang |
-| #33 | Sangat_Kurang | Kurang | Kurang | Cukup | Kurang |
-| #34 | Sangat_Kurang | Kurang | Kurang | Baik | Kurang |
-| #35 | Sangat_Kurang | Kurang | Kurang | Sangat_Baik | Cukup |
-| #36 | Sangat_Kurang | Kurang | Cukup | Sangat_Kurang | Kurang |
-| #37 | Sangat_Kurang | Kurang | Cukup | Kurang | Kurang |
-| #38 | Sangat_Kurang | Kurang | Cukup | Cukup | Kurang |
-| #39 | Sangat_Kurang | Kurang | Cukup | Baik | Cukup |
-| #40 | Sangat_Kurang | Kurang | Cukup | Sangat_Baik | Cukup |
-| #41 | Sangat_Kurang | Kurang | Baik | Sangat_Kurang | Kurang |
-| #42 | Sangat_Kurang | Kurang | Baik | Kurang | Kurang |
-| #43 | Sangat_Kurang | Kurang | Baik | Cukup | Cukup |
-| #44 | Sangat_Kurang | Kurang | Baik | Baik | Cukup |
-| #45 | Sangat_Kurang | Kurang | Baik | Sangat_Baik | Cukup |
-| #46 | Sangat_Kurang | Kurang | Sangat_Baik | Sangat_Kurang | Kurang |
-| #47 | Sangat_Kurang | Kurang | Sangat_Baik | Kurang | Cukup |
-| #48 | Sangat_Kurang | Kurang | Sangat_Baik | Cukup | Cukup |
-| #49 | Sangat_Kurang | Kurang | Sangat_Baik | Baik | Cukup |
-| #50 | Sangat_Kurang | Kurang | Sangat_Baik | Sangat_Baik | Cukup |
-| #51 | Sangat_Kurang | Cukup | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #52 | Sangat_Kurang | Cukup | Sangat_Kurang | Kurang | Kurang |
-| #53 | Sangat_Kurang | Cukup | Sangat_Kurang | Cukup | Kurang |
-| #54 | Sangat_Kurang | Cukup | Sangat_Kurang | Baik | Kurang |
-| #55 | Sangat_Kurang | Cukup | Sangat_Kurang | Sangat_Baik | Cukup |
-| #56 | Sangat_Kurang | Cukup | Kurang | Sangat_Kurang | Kurang |
-| #57 | Sangat_Kurang | Cukup | Kurang | Kurang | Kurang |
-| #58 | Sangat_Kurang | Cukup | Kurang | Cukup | Kurang |
-| #59 | Sangat_Kurang | Cukup | Kurang | Baik | Cukup |
-| #60 | Sangat_Kurang | Cukup | Kurang | Sangat_Baik | Cukup |
-| #61 | Sangat_Kurang | Cukup | Cukup | Sangat_Kurang | Kurang |
-| #62 | Sangat_Kurang | Cukup | Cukup | Kurang | Kurang |
-| #63 | Sangat_Kurang | Cukup | Cukup | Cukup | Cukup |
-| #64 | Sangat_Kurang | Cukup | Cukup | Baik | Cukup |
-| #65 | Sangat_Kurang | Cukup | Cukup | Sangat_Baik | Cukup |
-| #66 | Sangat_Kurang | Cukup | Baik | Sangat_Kurang | Kurang |
-| #67 | Sangat_Kurang | Cukup | Baik | Kurang | Cukup |
-| #68 | Sangat_Kurang | Cukup | Baik | Cukup | Cukup |
-| #69 | Sangat_Kurang | Cukup | Baik | Baik | Cukup |
-| #70 | Sangat_Kurang | Cukup | Baik | Sangat_Baik | Cukup |
-| #71 | Sangat_Kurang | Cukup | Sangat_Baik | Sangat_Kurang | Cukup |
-| #72 | Sangat_Kurang | Cukup | Sangat_Baik | Kurang | Cukup |
-| #73 | Sangat_Kurang | Cukup | Sangat_Baik | Cukup | Cukup |
-| #74 | Sangat_Kurang | Cukup | Sangat_Baik | Baik | Cukup |
-| #75 | Sangat_Kurang | Cukup | Sangat_Baik | Sangat_Baik | Baik |
-| #76 | Sangat_Kurang | Baik | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #77 | Sangat_Kurang | Baik | Sangat_Kurang | Kurang | Kurang |
-| #78 | Sangat_Kurang | Baik | Sangat_Kurang | Cukup | Kurang |
-| #79 | Sangat_Kurang | Baik | Sangat_Kurang | Baik | Cukup |
-| #80 | Sangat_Kurang | Baik | Sangat_Kurang | Sangat_Baik | Cukup |
-| #81 | Sangat_Kurang | Baik | Kurang | Sangat_Kurang | Kurang |
-| #82 | Sangat_Kurang | Baik | Kurang | Kurang | Kurang |
-| #83 | Sangat_Kurang | Baik | Kurang | Cukup | Cukup |
-| #84 | Sangat_Kurang | Baik | Kurang | Baik | Cukup |
-| #85 | Sangat_Kurang | Baik | Kurang | Sangat_Baik | Cukup |
-| #86 | Sangat_Kurang | Baik | Cukup | Sangat_Kurang | Kurang |
-| #87 | Sangat_Kurang | Baik | Cukup | Kurang | Cukup |
-| #88 | Sangat_Kurang | Baik | Cukup | Cukup | Cukup |
-| #89 | Sangat_Kurang | Baik | Cukup | Baik | Cukup |
-| #90 | Sangat_Kurang | Baik | Cukup | Sangat_Baik | Cukup |
-| #91 | Sangat_Kurang | Baik | Baik | Sangat_Kurang | Cukup |
-| #92 | Sangat_Kurang | Baik | Baik | Kurang | Cukup |
-| #93 | Sangat_Kurang | Baik | Baik | Cukup | Cukup |
-| #94 | Sangat_Kurang | Baik | Baik | Baik | Cukup |
-| #95 | Sangat_Kurang | Baik | Baik | Sangat_Baik | Baik |
-| #96 | Sangat_Kurang | Baik | Sangat_Baik | Sangat_Kurang | Cukup |
-| #97 | Sangat_Kurang | Baik | Sangat_Baik | Kurang | Cukup |
-| #98 | Sangat_Kurang | Baik | Sangat_Baik | Cukup | Cukup |
-| #99 | Sangat_Kurang | Baik | Sangat_Baik | Baik | Baik |
-| #100 | Sangat_Kurang | Baik | Sangat_Baik | Sangat_Baik | Baik |
-| #101 | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #102 | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Kurang | Kurang |
-| #103 | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Cukup | Cukup |
-| #104 | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Baik | Cukup |
-| #105 | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Cukup |
-| #106 | Sangat_Kurang | Sangat_Baik | Kurang | Sangat_Kurang | Kurang |
-| #107 | Sangat_Kurang | Sangat_Baik | Kurang | Kurang | Cukup |
-| #108 | Sangat_Kurang | Sangat_Baik | Kurang | Cukup | Cukup |
-| #109 | Sangat_Kurang | Sangat_Baik | Kurang | Baik | Cukup |
-| #110 | Sangat_Kurang | Sangat_Baik | Kurang | Sangat_Baik | Cukup |
-| #111 | Sangat_Kurang | Sangat_Baik | Cukup | Sangat_Kurang | Cukup |
-| #112 | Sangat_Kurang | Sangat_Baik | Cukup | Kurang | Cukup |
-| #113 | Sangat_Kurang | Sangat_Baik | Cukup | Cukup | Cukup |
-| #114 | Sangat_Kurang | Sangat_Baik | Cukup | Baik | Cukup |
-| #115 | Sangat_Kurang | Sangat_Baik | Cukup | Sangat_Baik | Baik |
-| #116 | Sangat_Kurang | Sangat_Baik | Baik | Sangat_Kurang | Cukup |
-| #117 | Sangat_Kurang | Sangat_Baik | Baik | Kurang | Cukup |
-| #118 | Sangat_Kurang | Sangat_Baik | Baik | Cukup | Cukup |
-| #119 | Sangat_Kurang | Sangat_Baik | Baik | Baik | Baik |
-| #120 | Sangat_Kurang | Sangat_Baik | Baik | Sangat_Baik | Baik |
-| #121 | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Cukup |
-| #122 | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Kurang | Cukup |
-| #123 | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Cukup | Baik |
-| #124 | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Baik | Baik |
-| #125 | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Sangat_Baik | Baik |
-| #126 | Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang |
-| #127 | Kurang | Sangat_Kurang | Sangat_Kurang | Kurang | Kurang |
-| #128 | Kurang | Sangat_Kurang | Sangat_Kurang | Cukup | Kurang |
-| #129 | Kurang | Sangat_Kurang | Sangat_Kurang | Baik | Kurang |
-| #130 | Kurang | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Kurang |
-| #131 | Kurang | Sangat_Kurang | Kurang | Sangat_Kurang | Kurang |
-| #132 | Kurang | Sangat_Kurang | Kurang | Kurang | Kurang |
-| #133 | Kurang | Sangat_Kurang | Kurang | Cukup | Kurang |
-| #134 | Kurang | Sangat_Kurang | Kurang | Baik | Kurang |
-| #135 | Kurang | Sangat_Kurang | Kurang | Sangat_Baik | Cukup |
-| #136 | Kurang | Sangat_Kurang | Cukup | Sangat_Kurang | Kurang |
-| #137 | Kurang | Sangat_Kurang | Cukup | Kurang | Kurang |
-| #138 | Kurang | Sangat_Kurang | Cukup | Cukup | Kurang |
-| #139 | Kurang | Sangat_Kurang | Cukup | Baik | Cukup |
-| #140 | Kurang | Sangat_Kurang | Cukup | Sangat_Baik | Cukup |
-| #141 | Kurang | Sangat_Kurang | Baik | Sangat_Kurang | Kurang |
-| #142 | Kurang | Sangat_Kurang | Baik | Kurang | Kurang |
-| #143 | Kurang | Sangat_Kurang | Baik | Cukup | Cukup |
-| #144 | Kurang | Sangat_Kurang | Baik | Baik | Cukup |
-| #145 | Kurang | Sangat_Kurang | Baik | Sangat_Baik | Cukup |
-| #146 | Kurang | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Kurang |
-| #147 | Kurang | Sangat_Kurang | Sangat_Baik | Kurang | Cukup |
-| #148 | Kurang | Sangat_Kurang | Sangat_Baik | Cukup | Cukup |
-| #149 | Kurang | Sangat_Kurang | Sangat_Baik | Baik | Cukup |
-| #150 | Kurang | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Cukup |
-| #151 | Kurang | Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #152 | Kurang | Kurang | Sangat_Kurang | Kurang | Kurang |
-| #153 | Kurang | Kurang | Sangat_Kurang | Cukup | Kurang |
-| #154 | Kurang | Kurang | Sangat_Kurang | Baik | Kurang |
-| #155 | Kurang | Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #156 | Kurang | Kurang | Kurang | Sangat_Kurang | Kurang |
-| #157 | Kurang | Kurang | Kurang | Kurang | Kurang |
-| #158 | Kurang | Kurang | Kurang | Cukup | Kurang |
-| #159 | Kurang | Kurang | Kurang | Baik | Cukup |
-| #160 | Kurang | Kurang | Kurang | Sangat_Baik | Cukup |
-| #161 | Kurang | Kurang | Cukup | Sangat_Kurang | Kurang |
-| #162 | Kurang | Kurang | Cukup | Kurang | Kurang |
-| #163 | Kurang | Kurang | Cukup | Cukup | Cukup |
-| #164 | Kurang | Kurang | Cukup | Baik | Cukup |
-| #165 | Kurang | Kurang | Cukup | Sangat_Baik | Cukup |
-| #166 | Kurang | Kurang | Baik | Sangat_Kurang | Kurang |
-| #167 | Kurang | Kurang | Baik | Kurang | Cukup |
-| #168 | Kurang | Kurang | Baik | Cukup | Cukup |
-| #169 | Kurang | Kurang | Baik | Baik | Cukup |
-| #170 | Kurang | Kurang | Baik | Sangat_Baik | Cukup |
-| #171 | Kurang | Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #172 | Kurang | Kurang | Sangat_Baik | Kurang | Cukup |
-| #173 | Kurang | Kurang | Sangat_Baik | Cukup | Cukup |
-| #174 | Kurang | Kurang | Sangat_Baik | Baik | Cukup |
-| #175 | Kurang | Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #176 | Kurang | Cukup | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #177 | Kurang | Cukup | Sangat_Kurang | Kurang | Kurang |
-| #178 | Kurang | Cukup | Sangat_Kurang | Cukup | Kurang |
-| #179 | Kurang | Cukup | Sangat_Kurang | Baik | Cukup |
-| #180 | Kurang | Cukup | Sangat_Kurang | Sangat_Baik | Cukup |
-| #181 | Kurang | Cukup | Kurang | Sangat_Kurang | Kurang |
-| #182 | Kurang | Cukup | Kurang | Kurang | Kurang |
-| #183 | Kurang | Cukup | Kurang | Cukup | Cukup |
-| #184 | Kurang | Cukup | Kurang | Baik | Cukup |
-| #185 | Kurang | Cukup | Kurang | Sangat_Baik | Cukup |
-| #186 | Kurang | Cukup | Cukup | Sangat_Kurang | Kurang |
-| #187 | Kurang | Cukup | Cukup | Kurang | Cukup |
-| #188 | Kurang | Cukup | Cukup | Cukup | Cukup |
-| #189 | Kurang | Cukup | Cukup | Baik | Cukup |
-| #190 | Kurang | Cukup | Cukup | Sangat_Baik | Cukup |
-| #191 | Kurang | Cukup | Baik | Sangat_Kurang | Cukup |
-| #192 | Kurang | Cukup | Baik | Kurang | Cukup |
-| #193 | Kurang | Cukup | Baik | Cukup | Cukup |
-| #194 | Kurang | Cukup | Baik | Baik | Cukup |
-| #195 | Kurang | Cukup | Baik | Sangat_Baik | Baik |
-| #196 | Kurang | Cukup | Sangat_Baik | Sangat_Kurang | Cukup |
-| #197 | Kurang | Cukup | Sangat_Baik | Kurang | Cukup |
-| #198 | Kurang | Cukup | Sangat_Baik | Cukup | Cukup |
-| #199 | Kurang | Cukup | Sangat_Baik | Baik | Baik |
-| #200 | Kurang | Cukup | Sangat_Baik | Sangat_Baik | Baik |
-| #201 | Kurang | Baik | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #202 | Kurang | Baik | Sangat_Kurang | Kurang | Kurang |
-| #203 | Kurang | Baik | Sangat_Kurang | Cukup | Cukup |
-| #204 | Kurang | Baik | Sangat_Kurang | Baik | Cukup |
-| #205 | Kurang | Baik | Sangat_Kurang | Sangat_Baik | Cukup |
-| #206 | Kurang | Baik | Kurang | Sangat_Kurang | Kurang |
-| #207 | Kurang | Baik | Kurang | Kurang | Cukup |
-| #208 | Kurang | Baik | Kurang | Cukup | Cukup |
-| #209 | Kurang | Baik | Kurang | Baik | Cukup |
-| #210 | Kurang | Baik | Kurang | Sangat_Baik | Cukup |
-| #211 | Kurang | Baik | Cukup | Sangat_Kurang | Cukup |
-| #212 | Kurang | Baik | Cukup | Kurang | Cukup |
-| #213 | Kurang | Baik | Cukup | Cukup | Cukup |
-| #214 | Kurang | Baik | Cukup | Baik | Cukup |
-| #215 | Kurang | Baik | Cukup | Sangat_Baik | Baik |
-| #216 | Kurang | Baik | Baik | Sangat_Kurang | Cukup |
-| #217 | Kurang | Baik | Baik | Kurang | Cukup |
-| #218 | Kurang | Baik | Baik | Cukup | Cukup |
-| #219 | Kurang | Baik | Baik | Baik | Baik |
-| #220 | Kurang | Baik | Baik | Sangat_Baik | Baik |
-| #221 | Kurang | Baik | Sangat_Baik | Sangat_Kurang | Cukup |
-| #222 | Kurang | Baik | Sangat_Baik | Kurang | Cukup |
-| #223 | Kurang | Baik | Sangat_Baik | Cukup | Baik |
-| #224 | Kurang | Baik | Sangat_Baik | Baik | Baik |
-| #225 | Kurang | Baik | Sangat_Baik | Sangat_Baik | Baik |
-| #226 | Kurang | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #227 | Kurang | Sangat_Baik | Sangat_Kurang | Kurang | Cukup |
-| #228 | Kurang | Sangat_Baik | Sangat_Kurang | Cukup | Cukup |
-| #229 | Kurang | Sangat_Baik | Sangat_Kurang | Baik | Cukup |
-| #230 | Kurang | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Cukup |
-| #231 | Kurang | Sangat_Baik | Kurang | Sangat_Kurang | Cukup |
-| #232 | Kurang | Sangat_Baik | Kurang | Kurang | Cukup |
-| #233 | Kurang | Sangat_Baik | Kurang | Cukup | Cukup |
-| #234 | Kurang | Sangat_Baik | Kurang | Baik | Cukup |
-| #235 | Kurang | Sangat_Baik | Kurang | Sangat_Baik | Baik |
-| #236 | Kurang | Sangat_Baik | Cukup | Sangat_Kurang | Cukup |
-| #237 | Kurang | Sangat_Baik | Cukup | Kurang | Cukup |
-| #238 | Kurang | Sangat_Baik | Cukup | Cukup | Cukup |
-| #239 | Kurang | Sangat_Baik | Cukup | Baik | Baik |
-| #240 | Kurang | Sangat_Baik | Cukup | Sangat_Baik | Baik |
-| #241 | Kurang | Sangat_Baik | Baik | Sangat_Kurang | Cukup |
-| #242 | Kurang | Sangat_Baik | Baik | Kurang | Cukup |
-| #243 | Kurang | Sangat_Baik | Baik | Cukup | Baik |
-| #244 | Kurang | Sangat_Baik | Baik | Baik | Baik |
-| #245 | Kurang | Sangat_Baik | Baik | Sangat_Baik | Baik |
-| #246 | Kurang | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Cukup |
-| #247 | Kurang | Sangat_Baik | Sangat_Baik | Kurang | Baik |
-| #248 | Kurang | Sangat_Baik | Sangat_Baik | Cukup | Baik |
-| #249 | Kurang | Sangat_Baik | Sangat_Baik | Baik | Baik |
-| #250 | Kurang | Sangat_Baik | Sangat_Baik | Sangat_Baik | Baik |
-| #251 | Cukup | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #252 | Cukup | Sangat_Kurang | Sangat_Kurang | Kurang | Kurang |
-| #253 | Cukup | Sangat_Kurang | Sangat_Kurang | Cukup | Kurang |
-| #254 | Cukup | Sangat_Kurang | Sangat_Kurang | Baik | Kurang |
-| #255 | Cukup | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #256 | Cukup | Sangat_Kurang | Kurang | Sangat_Kurang | Kurang |
-| #257 | Cukup | Sangat_Kurang | Kurang | Kurang | Kurang |
-| #258 | Cukup | Sangat_Kurang | Kurang | Cukup | Kurang |
-| #259 | Cukup | Sangat_Kurang | Kurang | Baik | Cukup |
-| #260 | Cukup | Sangat_Kurang | Kurang | Sangat_Baik | Cukup |
-| #261 | Cukup | Sangat_Kurang | Cukup | Sangat_Kurang | Kurang |
-| #262 | Cukup | Sangat_Kurang | Cukup | Kurang | Kurang |
-| #263 | Cukup | Sangat_Kurang | Cukup | Cukup | Cukup |
-| #264 | Cukup | Sangat_Kurang | Cukup | Baik | Cukup |
-| #265 | Cukup | Sangat_Kurang | Cukup | Sangat_Baik | Cukup |
-| #266 | Cukup | Sangat_Kurang | Baik | Sangat_Kurang | Kurang |
-| #267 | Cukup | Sangat_Kurang | Baik | Kurang | Cukup |
-| #268 | Cukup | Sangat_Kurang | Baik | Cukup | Cukup |
-| #269 | Cukup | Sangat_Kurang | Baik | Baik | Cukup |
-| #270 | Cukup | Sangat_Kurang | Baik | Sangat_Baik | Cukup |
-| #271 | Cukup | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #272 | Cukup | Sangat_Kurang | Sangat_Baik | Kurang | Cukup |
-| #273 | Cukup | Sangat_Kurang | Sangat_Baik | Cukup | Cukup |
-| #274 | Cukup | Sangat_Kurang | Sangat_Baik | Baik | Cukup |
-| #275 | Cukup | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #276 | Cukup | Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #277 | Cukup | Kurang | Sangat_Kurang | Kurang | Kurang |
-| #278 | Cukup | Kurang | Sangat_Kurang | Cukup | Kurang |
-| #279 | Cukup | Kurang | Sangat_Kurang | Baik | Cukup |
-| #280 | Cukup | Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #281 | Cukup | Kurang | Kurang | Sangat_Kurang | Kurang |
-| #282 | Cukup | Kurang | Kurang | Kurang | Kurang |
-| #283 | Cukup | Kurang | Kurang | Cukup | Cukup |
-| #284 | Cukup | Kurang | Kurang | Baik | Cukup |
-| #285 | Cukup | Kurang | Kurang | Sangat_Baik | Cukup |
-| #286 | Cukup | Kurang | Cukup | Sangat_Kurang | Kurang |
-| #287 | Cukup | Kurang | Cukup | Kurang | Cukup |
-| #288 | Cukup | Kurang | Cukup | Cukup | Cukup |
-| #289 | Cukup | Kurang | Cukup | Baik | Cukup |
-| #290 | Cukup | Kurang | Cukup | Sangat_Baik | Cukup |
-| #291 | Cukup | Kurang | Baik | Sangat_Kurang | Cukup |
-| #292 | Cukup | Kurang | Baik | Kurang | Cukup |
-| #293 | Cukup | Kurang | Baik | Cukup | Cukup |
-| #294 | Cukup | Kurang | Baik | Baik | Cukup |
-| #295 | Cukup | Kurang | Baik | Sangat_Baik | Baik |
-| #296 | Cukup | Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #297 | Cukup | Kurang | Sangat_Baik | Kurang | Cukup |
-| #298 | Cukup | Kurang | Sangat_Baik | Cukup | Cukup |
-| #299 | Cukup | Kurang | Sangat_Baik | Baik | Baik |
-| #300 | Cukup | Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #301 | Cukup | Cukup | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #302 | Cukup | Cukup | Sangat_Kurang | Kurang | Kurang |
-| #303 | Cukup | Cukup | Sangat_Kurang | Cukup | Cukup |
-| #304 | Cukup | Cukup | Sangat_Kurang | Baik | Cukup |
-| #305 | Cukup | Cukup | Sangat_Kurang | Sangat_Baik | Cukup |
-| #306 | Cukup | Cukup | Kurang | Sangat_Kurang | Kurang |
-| #307 | Cukup | Cukup | Kurang | Kurang | Cukup |
-| #308 | Cukup | Cukup | Kurang | Cukup | Cukup |
-| #309 | Cukup | Cukup | Kurang | Baik | Cukup |
-| #310 | Cukup | Cukup | Kurang | Sangat_Baik | Cukup |
-| #311 | Cukup | Cukup | Cukup | Sangat_Kurang | Cukup |
-| #312 | Cukup | Cukup | Cukup | Kurang | Cukup |
-| #313 | Cukup | Cukup | Cukup | Cukup | Cukup |
-| #314 | Cukup | Cukup | Cukup | Baik | Cukup |
-| #315 | Cukup | Cukup | Cukup | Sangat_Baik | Baik |
-| #316 | Cukup | Cukup | Baik | Sangat_Kurang | Cukup |
-| #317 | Cukup | Cukup | Baik | Kurang | Cukup |
-| #318 | Cukup | Cukup | Baik | Cukup | Cukup |
-| #319 | Cukup | Cukup | Baik | Baik | Baik |
-| #320 | Cukup | Cukup | Baik | Sangat_Baik | Baik |
-| #321 | Cukup | Cukup | Sangat_Baik | Sangat_Kurang | Cukup |
-| #322 | Cukup | Cukup | Sangat_Baik | Kurang | Cukup |
-| #323 | Cukup | Cukup | Sangat_Baik | Cukup | Baik |
-| #324 | Cukup | Cukup | Sangat_Baik | Baik | Baik |
-| #325 | Cukup | Cukup | Sangat_Baik | Sangat_Baik | Baik |
-| #326 | Cukup | Baik | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #327 | Cukup | Baik | Sangat_Kurang | Kurang | Cukup |
-| #328 | Cukup | Baik | Sangat_Kurang | Cukup | Cukup |
-| #329 | Cukup | Baik | Sangat_Kurang | Baik | Cukup |
-| #330 | Cukup | Baik | Sangat_Kurang | Sangat_Baik | Cukup |
-| #331 | Cukup | Baik | Kurang | Sangat_Kurang | Cukup |
-| #332 | Cukup | Baik | Kurang | Kurang | Cukup |
-| #333 | Cukup | Baik | Kurang | Cukup | Cukup |
-| #334 | Cukup | Baik | Kurang | Baik | Cukup |
-| #335 | Cukup | Baik | Kurang | Sangat_Baik | Baik |
-| #336 | Cukup | Baik | Cukup | Sangat_Kurang | Cukup |
-| #337 | Cukup | Baik | Cukup | Kurang | Cukup |
-| #338 | Cukup | Baik | Cukup | Cukup | Cukup |
-| #339 | Cukup | Baik | Cukup | Baik | Baik |
-| #340 | Cukup | Baik | Cukup | Sangat_Baik | Baik |
-| #341 | Cukup | Baik | Baik | Sangat_Kurang | Cukup |
-| #342 | Cukup | Baik | Baik | Kurang | Cukup |
-| #343 | Cukup | Baik | Baik | Cukup | Baik |
-| #344 | Cukup | Baik | Baik | Baik | Baik |
-| #345 | Cukup | Baik | Baik | Sangat_Baik | Baik |
-| #346 | Cukup | Baik | Sangat_Baik | Sangat_Kurang | Cukup |
-| #347 | Cukup | Baik | Sangat_Baik | Kurang | Baik |
-| #348 | Cukup | Baik | Sangat_Baik | Cukup | Baik |
-| #349 | Cukup | Baik | Sangat_Baik | Baik | Baik |
-| #350 | Cukup | Baik | Sangat_Baik | Sangat_Baik | Baik |
-| #351 | Cukup | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Cukup |
-| #352 | Cukup | Sangat_Baik | Sangat_Kurang | Kurang | Cukup |
-| #353 | Cukup | Sangat_Baik | Sangat_Kurang | Cukup | Cukup |
-| #354 | Cukup | Sangat_Baik | Sangat_Kurang | Baik | Cukup |
-| #355 | Cukup | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Baik |
-| #356 | Cukup | Sangat_Baik | Kurang | Sangat_Kurang | Cukup |
-| #357 | Cukup | Sangat_Baik | Kurang | Kurang | Cukup |
-| #358 | Cukup | Sangat_Baik | Kurang | Cukup | Cukup |
-| #359 | Cukup | Sangat_Baik | Kurang | Baik | Baik |
-| #360 | Cukup | Sangat_Baik | Kurang | Sangat_Baik | Baik |
-| #361 | Cukup | Sangat_Baik | Cukup | Sangat_Kurang | Cukup |
-| #362 | Cukup | Sangat_Baik | Cukup | Kurang | Cukup |
-| #363 | Cukup | Sangat_Baik | Cukup | Cukup | Baik |
-| #364 | Cukup | Sangat_Baik | Cukup | Baik | Baik |
-| #365 | Cukup | Sangat_Baik | Cukup | Sangat_Baik | Baik |
-| #366 | Cukup | Sangat_Baik | Baik | Sangat_Kurang | Cukup |
-| #367 | Cukup | Sangat_Baik | Baik | Kurang | Baik |
-| #368 | Cukup | Sangat_Baik | Baik | Cukup | Baik |
-| #369 | Cukup | Sangat_Baik | Baik | Baik | Baik |
-| #370 | Cukup | Sangat_Baik | Baik | Sangat_Baik | Baik |
-| #371 | Cukup | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Baik |
-| #372 | Cukup | Sangat_Baik | Sangat_Baik | Kurang | Baik |
-| #373 | Cukup | Sangat_Baik | Sangat_Baik | Cukup | Baik |
-| #374 | Cukup | Sangat_Baik | Sangat_Baik | Baik | Baik |
-| #375 | Cukup | Sangat_Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik |
-| #376 | Baik | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #377 | Baik | Sangat_Kurang | Sangat_Kurang | Kurang | Kurang |
-| #378 | Baik | Sangat_Kurang | Sangat_Kurang | Cukup | Kurang |
-| #379 | Baik | Sangat_Kurang | Sangat_Kurang | Baik | Cukup |
-| #380 | Baik | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #381 | Baik | Sangat_Kurang | Kurang | Sangat_Kurang | Kurang |
-| #382 | Baik | Sangat_Kurang | Kurang | Kurang | Kurang |
-| #383 | Baik | Sangat_Kurang | Kurang | Cukup | Cukup |
-| #384 | Baik | Sangat_Kurang | Kurang | Baik | Cukup |
-| #385 | Baik | Sangat_Kurang | Kurang | Sangat_Baik | Cukup |
-| #386 | Baik | Sangat_Kurang | Cukup | Sangat_Kurang | Kurang |
-| #387 | Baik | Sangat_Kurang | Cukup | Kurang | Cukup |
-| #388 | Baik | Sangat_Kurang | Cukup | Cukup | Cukup |
-| #389 | Baik | Sangat_Kurang | Cukup | Baik | Cukup |
-| #390 | Baik | Sangat_Kurang | Cukup | Sangat_Baik | Cukup |
-| #391 | Baik | Sangat_Kurang | Baik | Sangat_Kurang | Cukup |
-| #392 | Baik | Sangat_Kurang | Baik | Kurang | Cukup |
-| #393 | Baik | Sangat_Kurang | Baik | Cukup | Cukup |
-| #394 | Baik | Sangat_Kurang | Baik | Baik | Cukup |
-| #395 | Baik | Sangat_Kurang | Baik | Sangat_Baik | Baik |
-| #396 | Baik | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #397 | Baik | Sangat_Kurang | Sangat_Baik | Kurang | Cukup |
-| #398 | Baik | Sangat_Kurang | Sangat_Baik | Cukup | Cukup |
-| #399 | Baik | Sangat_Kurang | Sangat_Baik | Baik | Baik |
-| #400 | Baik | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #401 | Baik | Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #402 | Baik | Kurang | Sangat_Kurang | Kurang | Kurang |
-| #403 | Baik | Kurang | Sangat_Kurang | Cukup | Cukup |
-| #404 | Baik | Kurang | Sangat_Kurang | Baik | Cukup |
-| #405 | Baik | Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #406 | Baik | Kurang | Kurang | Sangat_Kurang | Kurang |
-| #407 | Baik | Kurang | Kurang | Kurang | Cukup |
-| #408 | Baik | Kurang | Kurang | Cukup | Cukup |
-| #409 | Baik | Kurang | Kurang | Baik | Cukup |
-| #410 | Baik | Kurang | Kurang | Sangat_Baik | Cukup |
-| #411 | Baik | Kurang | Cukup | Sangat_Kurang | Cukup |
-| #412 | Baik | Kurang | Cukup | Kurang | Cukup |
-| #413 | Baik | Kurang | Cukup | Cukup | Cukup |
-| #414 | Baik | Kurang | Cukup | Baik | Cukup |
-| #415 | Baik | Kurang | Cukup | Sangat_Baik | Baik |
-| #416 | Baik | Kurang | Baik | Sangat_Kurang | Cukup |
-| #417 | Baik | Kurang | Baik | Kurang | Cukup |
-| #418 | Baik | Kurang | Baik | Cukup | Cukup |
-| #419 | Baik | Kurang | Baik | Baik | Baik |
-| #420 | Baik | Kurang | Baik | Sangat_Baik | Baik |
-| #421 | Baik | Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #422 | Baik | Kurang | Sangat_Baik | Kurang | Cukup |
-| #423 | Baik | Kurang | Sangat_Baik | Cukup | Baik |
-| #424 | Baik | Kurang | Sangat_Baik | Baik | Baik |
-| #425 | Baik | Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #426 | Baik | Cukup | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #427 | Baik | Cukup | Sangat_Kurang | Kurang | Cukup |
-| #428 | Baik | Cukup | Sangat_Kurang | Cukup | Cukup |
-| #429 | Baik | Cukup | Sangat_Kurang | Baik | Cukup |
-| #430 | Baik | Cukup | Sangat_Kurang | Sangat_Baik | Cukup |
-| #431 | Baik | Cukup | Kurang | Sangat_Kurang | Cukup |
-| #432 | Baik | Cukup | Kurang | Kurang | Cukup |
-| #433 | Baik | Cukup | Kurang | Cukup | Cukup |
-| #434 | Baik | Cukup | Kurang | Baik | Cukup |
-| #435 | Baik | Cukup | Kurang | Sangat_Baik | Baik |
-| #436 | Baik | Cukup | Cukup | Sangat_Kurang | Cukup |
-| #437 | Baik | Cukup | Cukup | Kurang | Cukup |
-| #438 | Baik | Cukup | Cukup | Cukup | Cukup |
-| #439 | Baik | Cukup | Cukup | Baik | Baik |
-| #440 | Baik | Cukup | Cukup | Sangat_Baik | Baik |
-| #441 | Baik | Cukup | Baik | Sangat_Kurang | Cukup |
-| #442 | Baik | Cukup | Baik | Kurang | Cukup |
-| #443 | Baik | Cukup | Baik | Cukup | Baik |
-| #444 | Baik | Cukup | Baik | Baik | Baik |
-| #445 | Baik | Cukup | Baik | Sangat_Baik | Baik |
-| #446 | Baik | Cukup | Sangat_Baik | Sangat_Kurang | Cukup |
-| #447 | Baik | Cukup | Sangat_Baik | Kurang | Baik |
-| #448 | Baik | Cukup | Sangat_Baik | Cukup | Baik |
-| #449 | Baik | Cukup | Sangat_Baik | Baik | Baik |
-| #450 | Baik | Cukup | Sangat_Baik | Sangat_Baik | Baik |
-| #451 | Baik | Baik | Sangat_Kurang | Sangat_Kurang | Cukup |
-| #452 | Baik | Baik | Sangat_Kurang | Kurang | Cukup |
-| #453 | Baik | Baik | Sangat_Kurang | Cukup | Cukup |
-| #454 | Baik | Baik | Sangat_Kurang | Baik | Cukup |
-| #455 | Baik | Baik | Sangat_Kurang | Sangat_Baik | Baik |
-| #456 | Baik | Baik | Kurang | Sangat_Kurang | Cukup |
-| #457 | Baik | Baik | Kurang | Kurang | Cukup |
-| #458 | Baik | Baik | Kurang | Cukup | Cukup |
-| #459 | Baik | Baik | Kurang | Baik | Baik |
-| #460 | Baik | Baik | Kurang | Sangat_Baik | Baik |
-| #461 | Baik | Baik | Cukup | Sangat_Kurang | Cukup |
-| #462 | Baik | Baik | Cukup | Kurang | Cukup |
-| #463 | Baik | Baik | Cukup | Cukup | Baik |
-| #464 | Baik | Baik | Cukup | Baik | Baik |
-| #465 | Baik | Baik | Cukup | Sangat_Baik | Baik |
-| #466 | Baik | Baik | Baik | Sangat_Kurang | Cukup |
-| #467 | Baik | Baik | Baik | Kurang | Baik |
-| #468 | Baik | Baik | Baik | Cukup | Baik |
-| #469 | Baik | Baik | Baik | Baik | Baik |
-| #470 | Baik | Baik | Baik | Sangat_Baik | Baik |
-| #471 | Baik | Baik | Sangat_Baik | Sangat_Kurang | Baik |
-| #472 | Baik | Baik | Sangat_Baik | Kurang | Baik |
-| #473 | Baik | Baik | Sangat_Baik | Cukup | Baik |
-| #474 | Baik | Baik | Sangat_Baik | Baik | Baik |
-| #475 | Baik | Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik |
-| #476 | Baik | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Cukup |
-| #477 | Baik | Sangat_Baik | Sangat_Kurang | Kurang | Cukup |
-| #478 | Baik | Sangat_Baik | Sangat_Kurang | Cukup | Cukup |
-| #479 | Baik | Sangat_Baik | Sangat_Kurang | Baik | Baik |
-| #480 | Baik | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Baik |
-| #481 | Baik | Sangat_Baik | Kurang | Sangat_Kurang | Cukup |
-| #482 | Baik | Sangat_Baik | Kurang | Kurang | Cukup |
-| #483 | Baik | Sangat_Baik | Kurang | Cukup | Baik |
-| #484 | Baik | Sangat_Baik | Kurang | Baik | Baik |
-| #485 | Baik | Sangat_Baik | Kurang | Sangat_Baik | Baik |
-| #486 | Baik | Sangat_Baik | Cukup | Sangat_Kurang | Cukup |
-| #487 | Baik | Sangat_Baik | Cukup | Kurang | Baik |
-| #488 | Baik | Sangat_Baik | Cukup | Cukup | Baik |
-| #489 | Baik | Sangat_Baik | Cukup | Baik | Baik |
-| #490 | Baik | Sangat_Baik | Cukup | Sangat_Baik | Baik |
-| #491 | Baik | Sangat_Baik | Baik | Sangat_Kurang | Baik |
-| #492 | Baik | Sangat_Baik | Baik | Kurang | Baik |
-| #493 | Baik | Sangat_Baik | Baik | Cukup | Baik |
-| #494 | Baik | Sangat_Baik | Baik | Baik | Baik |
-| #495 | Baik | Sangat_Baik | Baik | Sangat_Baik | Sangat_Baik |
-| #496 | Baik | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Baik |
-| #497 | Baik | Sangat_Baik | Sangat_Baik | Kurang | Baik |
-| #498 | Baik | Sangat_Baik | Sangat_Baik | Cukup | Baik |
-| #499 | Baik | Sangat_Baik | Sangat_Baik | Baik | Sangat_Baik |
-| #500 | Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik |
-| #501 | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #502 | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Kurang | Kurang |
-| #503 | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Cukup | Cukup |
-| #504 | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Baik | Cukup |
-| #505 | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #506 | Sangat_Baik | Sangat_Kurang | Kurang | Sangat_Kurang | Kurang |
-| #507 | Sangat_Baik | Sangat_Kurang | Kurang | Kurang | Cukup |
-| #508 | Sangat_Baik | Sangat_Kurang | Kurang | Cukup | Cukup |
-| #509 | Sangat_Baik | Sangat_Kurang | Kurang | Baik | Cukup |
-| #510 | Sangat_Baik | Sangat_Kurang | Kurang | Sangat_Baik | Cukup |
-| #511 | Sangat_Baik | Sangat_Kurang | Cukup | Sangat_Kurang | Cukup |
-| #512 | Sangat_Baik | Sangat_Kurang | Cukup | Kurang | Cukup |
-| #513 | Sangat_Baik | Sangat_Kurang | Cukup | Cukup | Cukup |
-| #514 | Sangat_Baik | Sangat_Kurang | Cukup | Baik | Cukup |
-| #515 | Sangat_Baik | Sangat_Kurang | Cukup | Sangat_Baik | Baik |
-| #516 | Sangat_Baik | Sangat_Kurang | Baik | Sangat_Kurang | Cukup |
-| #517 | Sangat_Baik | Sangat_Kurang | Baik | Kurang | Cukup |
-| #518 | Sangat_Baik | Sangat_Kurang | Baik | Cukup | Cukup |
-| #519 | Sangat_Baik | Sangat_Kurang | Baik | Baik | Baik |
-| #520 | Sangat_Baik | Sangat_Kurang | Baik | Sangat_Baik | Baik |
-| #521 | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #522 | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Kurang | Cukup |
-| #523 | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Cukup | Baik |
-| #524 | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Baik | Baik |
-| #525 | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #526 | Sangat_Baik | Kurang | Sangat_Kurang | Sangat_Kurang | Kurang |
-| #527 | Sangat_Baik | Kurang | Sangat_Kurang | Kurang | Cukup |
-| #528 | Sangat_Baik | Kurang | Sangat_Kurang | Cukup | Cukup |
-| #529 | Sangat_Baik | Kurang | Sangat_Kurang | Baik | Cukup |
-| #530 | Sangat_Baik | Kurang | Sangat_Kurang | Sangat_Baik | Cukup |
-| #531 | Sangat_Baik | Kurang | Kurang | Sangat_Kurang | Cukup |
-| #532 | Sangat_Baik | Kurang | Kurang | Kurang | Cukup |
-| #533 | Sangat_Baik | Kurang | Kurang | Cukup | Cukup |
-| #534 | Sangat_Baik | Kurang | Kurang | Baik | Cukup |
-| #535 | Sangat_Baik | Kurang | Kurang | Sangat_Baik | Baik |
-| #536 | Sangat_Baik | Kurang | Cukup | Sangat_Kurang | Cukup |
-| #537 | Sangat_Baik | Kurang | Cukup | Kurang | Cukup |
-| #538 | Sangat_Baik | Kurang | Cukup | Cukup | Cukup |
-| #539 | Sangat_Baik | Kurang | Cukup | Baik | Baik |
-| #540 | Sangat_Baik | Kurang | Cukup | Sangat_Baik | Baik |
-| #541 | Sangat_Baik | Kurang | Baik | Sangat_Kurang | Cukup |
-| #542 | Sangat_Baik | Kurang | Baik | Kurang | Cukup |
-| #543 | Sangat_Baik | Kurang | Baik | Cukup | Baik |
-| #544 | Sangat_Baik | Kurang | Baik | Baik | Baik |
-| #545 | Sangat_Baik | Kurang | Baik | Sangat_Baik | Baik |
-| #546 | Sangat_Baik | Kurang | Sangat_Baik | Sangat_Kurang | Cukup |
-| #547 | Sangat_Baik | Kurang | Sangat_Baik | Kurang | Baik |
-| #548 | Sangat_Baik | Kurang | Sangat_Baik | Cukup | Baik |
-| #549 | Sangat_Baik | Kurang | Sangat_Baik | Baik | Baik |
-| #550 | Sangat_Baik | Kurang | Sangat_Baik | Sangat_Baik | Baik |
-| #551 | Sangat_Baik | Cukup | Sangat_Kurang | Sangat_Kurang | Cukup |
-| #552 | Sangat_Baik | Cukup | Sangat_Kurang | Kurang | Cukup |
-| #553 | Sangat_Baik | Cukup | Sangat_Kurang | Cukup | Cukup |
-| #554 | Sangat_Baik | Cukup | Sangat_Kurang | Baik | Cukup |
-| #555 | Sangat_Baik | Cukup | Sangat_Kurang | Sangat_Baik | Baik |
-| #556 | Sangat_Baik | Cukup | Kurang | Sangat_Kurang | Cukup |
-| #557 | Sangat_Baik | Cukup | Kurang | Kurang | Cukup |
-| #558 | Sangat_Baik | Cukup | Kurang | Cukup | Cukup |
-| #559 | Sangat_Baik | Cukup | Kurang | Baik | Baik |
-| #560 | Sangat_Baik | Cukup | Kurang | Sangat_Baik | Baik |
-| #561 | Sangat_Baik | Cukup | Cukup | Sangat_Kurang | Cukup |
-| #562 | Sangat_Baik | Cukup | Cukup | Kurang | Cukup |
-| #563 | Sangat_Baik | Cukup | Cukup | Cukup | Baik |
-| #564 | Sangat_Baik | Cukup | Cukup | Baik | Baik |
-| #565 | Sangat_Baik | Cukup | Cukup | Sangat_Baik | Baik |
-| #566 | Sangat_Baik | Cukup | Baik | Sangat_Kurang | Cukup |
-| #567 | Sangat_Baik | Cukup | Baik | Kurang | Baik |
-| #568 | Sangat_Baik | Cukup | Baik | Cukup | Baik |
-| #569 | Sangat_Baik | Cukup | Baik | Baik | Baik |
-| #570 | Sangat_Baik | Cukup | Baik | Sangat_Baik | Baik |
-| #571 | Sangat_Baik | Cukup | Sangat_Baik | Sangat_Kurang | Baik |
-| #572 | Sangat_Baik | Cukup | Sangat_Baik | Kurang | Baik |
-| #573 | Sangat_Baik | Cukup | Sangat_Baik | Cukup | Baik |
-| #574 | Sangat_Baik | Cukup | Sangat_Baik | Baik | Baik |
-| #575 | Sangat_Baik | Cukup | Sangat_Baik | Sangat_Baik | Sangat_Baik |
-| #576 | Sangat_Baik | Baik | Sangat_Kurang | Sangat_Kurang | Cukup |
-| #577 | Sangat_Baik | Baik | Sangat_Kurang | Kurang | Cukup |
-| #578 | Sangat_Baik | Baik | Sangat_Kurang | Cukup | Cukup |
-| #579 | Sangat_Baik | Baik | Sangat_Kurang | Baik | Baik |
-| #580 | Sangat_Baik | Baik | Sangat_Kurang | Sangat_Baik | Baik |
-| #581 | Sangat_Baik | Baik | Kurang | Sangat_Kurang | Cukup |
-| #582 | Sangat_Baik | Baik | Kurang | Kurang | Cukup |
-| #583 | Sangat_Baik | Baik | Kurang | Cukup | Baik |
-| #584 | Sangat_Baik | Baik | Kurang | Baik | Baik |
-| #585 | Sangat_Baik | Baik | Kurang | Sangat_Baik | Baik |
-| #586 | Sangat_Baik | Baik | Cukup | Sangat_Kurang | Cukup |
-| #587 | Sangat_Baik | Baik | Cukup | Kurang | Baik |
-| #588 | Sangat_Baik | Baik | Cukup | Cukup | Baik |
-| #589 | Sangat_Baik | Baik | Cukup | Baik | Baik |
-| #590 | Sangat_Baik | Baik | Cukup | Sangat_Baik | Baik |
-| #591 | Sangat_Baik | Baik | Baik | Sangat_Kurang | Baik |
-| #592 | Sangat_Baik | Baik | Baik | Kurang | Baik |
-| #593 | Sangat_Baik | Baik | Baik | Cukup | Baik |
-| #594 | Sangat_Baik | Baik | Baik | Baik | Baik |
-| #595 | Sangat_Baik | Baik | Baik | Sangat_Baik | Sangat_Baik |
-| #596 | Sangat_Baik | Baik | Sangat_Baik | Sangat_Kurang | Baik |
-| #597 | Sangat_Baik | Baik | Sangat_Baik | Kurang | Baik |
-| #598 | Sangat_Baik | Baik | Sangat_Baik | Cukup | Baik |
-| #599 | Sangat_Baik | Baik | Sangat_Baik | Baik | Sangat_Baik |
-| #600 | Sangat_Baik | Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik |
-| #601 | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Sangat_Kurang | Cukup |
-| #602 | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Kurang | Cukup |
-| #603 | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Cukup | Baik |
-| #604 | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Baik | Baik |
-| #605 | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Sangat_Baik | Baik |
-| #606 | Sangat_Baik | Sangat_Baik | Kurang | Sangat_Kurang | Cukup |
-| #607 | Sangat_Baik | Sangat_Baik | Kurang | Kurang | Baik |
-| #608 | Sangat_Baik | Sangat_Baik | Kurang | Cukup | Baik |
-| #609 | Sangat_Baik | Sangat_Baik | Kurang | Baik | Baik |
-| #610 | Sangat_Baik | Sangat_Baik | Kurang | Sangat_Baik | Baik |
-| #611 | Sangat_Baik | Sangat_Baik | Cukup | Sangat_Kurang | Baik |
-| #612 | Sangat_Baik | Sangat_Baik | Cukup | Kurang | Baik |
-| #613 | Sangat_Baik | Sangat_Baik | Cukup | Cukup | Baik |
-| #614 | Sangat_Baik | Sangat_Baik | Cukup | Baik | Baik |
-| #615 | Sangat_Baik | Sangat_Baik | Cukup | Sangat_Baik | Sangat_Baik |
-| #616 | Sangat_Baik | Sangat_Baik | Baik | Sangat_Kurang | Baik |
-| #617 | Sangat_Baik | Sangat_Baik | Baik | Kurang | Baik |
-| #618 | Sangat_Baik | Sangat_Baik | Baik | Cukup | Baik |
-| #619 | Sangat_Baik | Sangat_Baik | Baik | Baik | Sangat_Baik |
-| #620 | Sangat_Baik | Sangat_Baik | Baik | Sangat_Baik | Sangat_Baik |
-| #621 | Sangat_Baik | Sangat_Baik | Sangat_Baik | Sangat_Kurang | Baik |
-| #622 | Sangat_Baik | Sangat_Baik | Sangat_Baik | Kurang | Baik |
-| #623 | Sangat_Baik | Sangat_Baik | Sangat_Baik | Cukup | Sangat_Baik |
-| #624 | Sangat_Baik | Sangat_Baik | Sangat_Baik | Baik | Sangat_Baik |
-| #625 | Sangat_Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik | Sangat_Baik |
+1. **Layer 1 (`#1–#20`)**: 4 modul Mamdani independen (masing-masing 5 aturan). Setiap kategori menerima rata-rata Likert mentah (`1–5`) dan menghasilkan skor crisp kategori $z^*_k \in [26.67, 93.33]$ via Mamdani (`min`/`max`) + Centroid (`[20, 100]`), lalu menghasilkan skor dasar:
+   $$\bar{z} = \frac{z^*_{\text{Pedagogik}} + z^*_{\text{Profesional}} + z^*_{\text{Kepribadian}} + z^*_{\text{Sosial}}}{4}$$
+2. **Layer 2 (`#21–#25`)**: 5 aturan eksplisit berbasis mayoritas ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1 untuk menerapkan batas bawah (*floor*) atau batas atas (*cap*) yang tidak dapat diekspresikan oleh rata-rata biasa.
+
+---
+
+## Layer 1 — Daftar 20 Aturan Inferensi Mamdani Per Kategori (`#1–#20`)
+
+| Rule | Kategori | Kondisi Input (IF) | Konsekuen Output (THEN) |
+| :---: | :--- | :--- | :--- |
+| #1 | Pedagogik | Input_Pedagogik IS `Sangat_Kurang` | Output_Pedagogik IS `Sangat_Kurang` |
+| #2 | Pedagogik | Input_Pedagogik IS `Kurang` | Output_Pedagogik IS `Kurang` |
+| #3 | Pedagogik | Input_Pedagogik IS `Cukup` | Output_Pedagogik IS `Cukup` |
+| #4 | Pedagogik | Input_Pedagogik IS `Baik` | Output_Pedagogik IS `Baik` |
+| #5 | Pedagogik | Input_Pedagogik IS `Sangat_Baik` | Output_Pedagogik IS `Sangat_Baik` |
+| #6 | Profesional | Input_Profesional IS `Sangat_Kurang` | Output_Profesional IS `Sangat_Kurang` |
+| #7 | Profesional | Input_Profesional IS `Kurang` | Output_Profesional IS `Kurang` |
+| #8 | Profesional | Input_Profesional IS `Cukup` | Output_Profesional IS `Cukup` |
+| #9 | Profesional | Input_Profesional IS `Baik` | Output_Profesional IS `Baik` |
+| #10 | Profesional | Input_Profesional IS `Sangat_Baik` | Output_Profesional IS `Sangat_Baik` |
+| #11 | Kepribadian | Input_Kepribadian IS `Sangat_Kurang` | Output_Kepribadian IS `Sangat_Kurang` |
+| #12 | Kepribadian | Input_Kepribadian IS `Kurang` | Output_Kepribadian IS `Kurang` |
+| #13 | Kepribadian | Input_Kepribadian IS `Cukup` | Output_Kepribadian IS `Cukup` |
+| #14 | Kepribadian | Input_Kepribadian IS `Baik` | Output_Kepribadian IS `Baik` |
+| #15 | Kepribadian | Input_Kepribadian IS `Sangat_Baik` | Output_Kepribadian IS `Sangat_Baik` |
+| #16 | Sosial | Input_Sosial IS `Sangat_Kurang` | Output_Sosial IS `Sangat_Kurang` |
+| #17 | Sosial | Input_Sosial IS `Kurang` | Output_Sosial IS `Kurang` |
+| #18 | Sosial | Input_Sosial IS `Cukup` | Output_Sosial IS `Cukup` |
+| #19 | Sosial | Input_Sosial IS `Baik` | Output_Sosial IS `Baik` |
+| #20 | Sosial | Input_Sosial IS `Sangat_Baik` | Output_Sosial IS `Sangat_Baik` |
+
+---
+
+## Layer 2 — Daftar 5 Aturan Kombinasi Mayoritas (`#21–#25`)
+
+Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^*_k$ pada tabel batas terkalibrasi (`Sangat_Baik >= 82.38`, `Baik >= 70.00`, `Cukup >= 50.00`, `Kurang >= 37.62`, `Sangat_Kurang < 37.62`). Definisikan jumlah kategori per tingkat:
+
+- `n(Sangat_Baik)`: jumlah kategori berpredikat `Sangat_Baik`
+- `n(>= Baik)`, `n(>= Cukup)`: jumlah kategori minimal pada tingkat tersebut
+- `n(<= Kurang)`, `n(<= Sangat_Kurang)`: jumlah kategori maksimal pada tingkat tersebut
+
+| Rule | Kondisi (IF) | Konsekuen (THEN) | Batas Skor | Status |
+| :---: | :--- | :--- | :---: | :--- |
+| #21 | `n(Sangat_Baik) >= 3` (minimal 3 kategori `Sangat_Baik`) | EDOM minimal `Sangat_Baik` (*floor*) | `>= 82.38` | **Wajib (arahan dosen)** |
+| #22 | `n(>= Baik) >= 3` (minimal 3 kategori `Baik` atau lebih) | EDOM minimal `Baik` (*floor*) | `>= 70.00` | Usulan (konfirmasi dosen) |
+| #23 | `n(>= Cukup) >= 3` (minimal 3 kategori `Cukup` atau lebih) | EDOM minimal `Cukup` (*floor*) | `>= 50.00` | Usulan (konfirmasi dosen) |
+| #24 | `n(<= Kurang) >= 3` (minimal 3 kategori `Kurang` atau lebih rendah) | EDOM maksimal `Kurang` (*cap*) | `<= 49.99` | Usulan (konfirmasi dosen) |
+| #25 | `n(<= Sangat_Kurang) >= 3` (minimal 3 kategori `Sangat_Kurang`) | EDOM maksimal `Sangat_Kurang` (*cap*) | `<= 37.61` | Usulan (konfirmasi dosen) |
+
+### Mekanisme & Alasan Bentuk Floor / Cap
+- **Mengapa *floor* dan *cap* (bukan *exact-match*)**: Aturan `#21` menerapkan arahan *"jika 3 kategori Sangat Baik, hasil akhir Sangat Baik apapun kategori ke-4"*, dan `#22–#25` memperluas logika mayoritas yang sama pada tingkat lain. Penggunaan *floor*/*cap* menjamin aturan tidak pernah menurunkan dosen yang skor dasarnya sudah lebih tinggi dan tidak pernah menaikkan dosen yang skor dasarnya sudah lebih rendah.
+- **Evaluasi**:
+  1. Hitung skor dasar $\bar{z}$ dan keempat term kategori dari $z^*_k$.
+  2. Kumpulkan seluruh *floor* dan *cap* yang terpicu; ambil *floor* tertinggi atau *cap* terendah (keduanya tidak pernah terpicu bersamaan karena masing-masing butuh 3 dari 4 kategori).
+  3. Sesuaikan skor ke dalam rentang aturan yang terpicu:
+     - *Floor* ($F$): $z_{\text{final}} = \max(\bar{z}, \text{lower\_bound}(F))$ dengan batas bawah `Sangat_Baik = 82.38`, `Baik = 70.00`, `Cukup = 50.00`.
+     - *Cap* ($C$): $z_{\text{final}} = \min(\bar{z}, \text{upper\_bound}(C))$ dengan batas atas `Kurang = 49.99`, `Sangat_Kurang = 37.61` ($\text{batas bawah term berikutnya} - 0.01$).
+  4. Jika tidak ada aturan kombinasi yang terpicu, $z_{\text{final}} = \bar{z}$.
+  5. Turunkan Predikat & Huruf Mutu akhir dari $z_{\text{final}}$ agar skor dan huruf mutu selalu konsisten.
+- **Deskripsi Teknis Jujur**: Layer 1 adalah inferensi fuzzy Mamdani; Layer 2 adalah basis aturan hierarkis berbasis kondisi jumlah (*count-based*) atas term linguistik crisp hasil Layer 1 (bukan atas derajat keanggotaan fuzzy).
+- **Catatan Dampak**: Pada data realistis (rata-rata kategori sekitar `3.4–5.0`), aturan kombinasi hanya mengubah huruf mutu pada sekitar `~1%` kasus (umumnya naik). Aturan `#24` dan `#25` dapat **menurunkan** huruf mutu (misalnya `(2, 2, 2, 5)` turun dari `C / 53.33` menjadi `D / 49.99`), sehingga implementasi menyimpan flag `enabled` per aturan agar `#22–#25` dapat diaktifkan/dinonaktifkan sesuai konfirmasi dosen.
+
+---
+
+## Tabel Skenario Referensi & Verifikasi (16 Kasus Uji)
+
+Masukan `(Pedagogik, Profesional, Kepribadian, Sosial)` pada skala Likert `1–5`:
+
+| Input `(Ped, Pro, Kep, Sos)` | Base $\bar{z}$ (Grade) | Aturan Layer 2 Terpicu | Final EDOM ($z_{\text{final}}$) | Final Grade |
+| :--- | :---: | :--- | :---: | :---: |
+| `5, 5, 5, 1` | `76.67` (B) | `#21, #22, #23` | **`82.38`** | **`A`** |
+| `5, 5, 5, 2` | `80.00` (B) | `#21, #22, #23` | **`82.38`** | **`A`** |
+| `4.6, 4.6, 4.6, 1` | `69.30` (C) | `#21, #22, #23` | **`82.38`** | **`A`** |
+| `4.5, 4.5, 4.5, 1` | `68.45` (C) | `#21, #22, #23` | **`82.38`** | **`A`** |
+| `4.4, 4.4, 4.4, 5` | `84.46` (A) | `#22, #23` | **`84.46`** | **`A`** |
+| `4.0, 4.0, 4.0, 1` | `66.67` (C) | `#22, #23` | **`70.00`** | **`B`** |
+| `3.0, 3.0, 3.0, 5` | `68.33` (C) | `#23` | **`68.33`** | **`C`** |
+| `2.5, 2.5, 2.5, 1` | `44.17` (D) | `#23` | **`50.00`** | **`C`** |
+| `5, 5, 2, 2` | `66.67` (C) | *(tidak ada)* | **`66.67`** | **`C`** |
+| `2, 2, 2, 5` | `53.33` (C) | `#24` | **`49.99`** | **`D`** |
+| `1.2, 1.2, 1.2, 5` | `48.16` (D) | `#24, #25` | **`37.61`** | **`E`** |
+| `4.66, 4.63, 4.67, 4.67` | `84.31` (A) | `#21, #22, #23` | **`84.31`** | **`A`** |
+| `3.5, 4.0, 3.8, 3.2` | `72.50` (B) | `#22, #23` | **`72.50`** | **`B`** |
+| `1.8, 2.4, 2.0, 2.5` | `44.50` (D) | `#24` | **`44.50`** | **`D`** |
+| `5, 5, 5, 5` | `93.33` (A) | `#21, #22, #23` | **`93.33`** | **`A`** |
+| `1, 1, 1, 1` | `26.67` (E) | `#24, #25` | **`26.67`** | **`E`** |
