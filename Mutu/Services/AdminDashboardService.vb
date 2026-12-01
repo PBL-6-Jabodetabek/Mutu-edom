@@ -246,6 +246,18 @@ Namespace Services
                 End Using
 
                 If fuzzyBatchByClassId.Count > 0 Then
+                    Dim likertByClass = Await LoadClassLikertMeansAsync(conn, fuzzyBatchByClassId.Keys)
+                    For Each kvp In likertByClass
+                        fuzzyBatchByClassId(kvp.Key) = New FuzzyPillarInput With {
+                            .Id = kvp.Key,
+                            .Pedagogik = kvp.Value.Item1,
+                            .Profesional = kvp.Value.Item2,
+                            .Kepribadian = kvp.Value.Item3,
+                            .Sosial = kvp.Value.Item4,
+                            .Scale = 5
+                        }
+                    Next
+
                     Dim fuzzyResults = Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatchByClassId.Values)
 
                     For Each row In summary.MonitoringKelas
@@ -348,6 +360,20 @@ Namespace Services
                 End Using
 
                 kpi.TotalKelasWajib = classRows.Count
+
+                If fuzzyBatch.Count > 0 Then
+                    Dim likertByClass = Await LoadClassLikertMeansAsync(conn, fuzzyBatch.Select(Function(x) x.Id))
+                    For Each item In fuzzyBatch
+                        Dim likert As Tuple(Of Decimal, Decimal, Decimal, Decimal) = Nothing
+                        If likertByClass.TryGetValue(item.Id, likert) Then
+                            item.Pedagogik = likert.Item1
+                            item.Profesional = likert.Item2
+                            item.Kepribadian = likert.Item3
+                            item.Sosial = likert.Item4
+                            item.Scale = 5
+                        End If
+                    Next
+                End If
 
                 Dim fuzzyResults As Dictionary(Of Integer, FuzzyEdomEvaluationResult) =
                     If(fuzzyBatch.Count > 0, Await FuzzyMamdaniService.EvaluateBatchAsync(fuzzyBatch), New Dictionary(Of Integer, FuzzyEdomEvaluationResult)())
@@ -475,6 +501,20 @@ Namespace Services
                         End While
                     End Using
                 End Using
+
+                If fuzzyBatch.Count > 0 Then
+                    Dim likertByClass = Await LoadClassLikertMeansAsync(conn, fuzzyBatch.Select(Function(x) x.Id))
+                    For Each item In fuzzyBatch
+                        Dim likert As Tuple(Of Decimal, Decimal, Decimal, Decimal) = Nothing
+                        If likertByClass.TryGetValue(item.Id, likert) Then
+                            item.Pedagogik = likert.Item1
+                            item.Profesional = likert.Item2
+                            item.Kepribadian = likert.Item3
+                            item.Sosial = likert.Item4
+                            item.Scale = 5
+                        End If
+                    Next
+                End If
             End Using
 
             If fuzzyBatch.Count > 0 Then
@@ -576,6 +616,48 @@ Namespace Services
             End Using
 
             Return Tuple.Create(Of Decimal?, Decimal?, Decimal?, Decimal?)(Nothing, Nothing, Nothing, Nothing)
+        End Function
+
+        ''' <summary>
+        ''' Mengambil rata-rata skor Likert mentah (skala 1–5, presisi 8 desimal tanpa pembulatan 2 desimal)
+        ''' per kategori kompetensi langsung dari jawaban_evaluasi untuk input --scale 5 mesin Fuzzy Mamdani.
+        ''' </summary>
+        Friend Shared Async Function LoadClassLikertMeansAsync(conn As NpgsqlConnection,
+                                                               classIds As IEnumerable(Of Integer)) As Task(Of Dictionary(Of Integer, Tuple(Of Decimal, Decimal, Decimal, Decimal)))
+            Dim map As New Dictionary(Of Integer, Tuple(Of Decimal, Decimal, Decimal, Decimal))()
+            If classIds Is Nothing Then Return map
+
+            Dim idArray As Integer() = classIds.Where(Function(id) id > 0).Distinct().ToArray()
+            If idArray.Length = 0 Then Return map
+
+            Const sql As String =
+                "SELECT j.id_kelas, " &
+                "       ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Pedagogik' THEN j.skor_likert::numeric END), 8) AS likert_ped, " &
+                "       ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Profesional' THEN j.skor_likert::numeric END), 8) AS likert_pro, " &
+                "       ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Kepribadian' THEN j.skor_likert::numeric END), 8) AS likert_kep, " &
+                "       ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Sosial' THEN j.skor_likert::numeric END), 8) AS likert_sos " &
+                "FROM jawaban_evaluasi j " &
+                "INNER JOIN pertanyaan_evaluasi p ON p.id_pertanyaan = j.id_pertanyaan " &
+                "WHERE j.id_kelas = ANY(@ids) " &
+                "GROUP BY j.id_kelas;"
+
+            Using cmd As New NpgsqlCommand(sql, conn)
+                cmd.Parameters.AddWithValue("@ids", idArray)
+                Using reader = Await cmd.ExecuteReaderAsync()
+                    While Await reader.ReadAsync()
+                        If Not reader.IsDBNull(1) AndAlso Not reader.IsDBNull(2) AndAlso
+                           Not reader.IsDBNull(3) AndAlso Not reader.IsDBNull(4) Then
+                            map(reader.GetInt32(0)) = Tuple.Create(
+                                reader.GetDecimal(1),
+                                reader.GetDecimal(2),
+                                reader.GetDecimal(3),
+                                reader.GetDecimal(4))
+                        End If
+                    End While
+                End Using
+            End Using
+
+            Return map
         End Function
 
         Private Shared Async Function QueryPillarScoresAsync(conn As NpgsqlConnection,

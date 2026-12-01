@@ -16,10 +16,10 @@ Namespace Services
         Public Shared Function ResolveGradeLetter(score As Decimal?) As String
             If Not score.HasValue Then Return "-"
             Dim v As Decimal = score.Value
-            If v >= 90.00D Then Return "A"
+            If v >= 82.38D Then Return "A"
             If v >= 70.00D Then Return "B"
             If v >= 50.00D Then Return "C"
-            If v >= 30.00D Then Return "D"
+            If v >= 37.62D Then Return "D"
             Return "E"
         End Function
 
@@ -34,6 +34,8 @@ Namespace Services
             If dosenId <= 0 AndAlso String.IsNullOrWhiteSpace(nipClean) Then
                 Throw New InvalidOperationException("Identitas dosen pada sesi login tidak ditemukan.")
             End If
+
+            Dim overallLikert As Tuple(Of Decimal, Decimal, Decimal, Decimal) = Nothing
 
             Using conn As New NpgsqlConnection(DbConnectionHelper.GetConnectionString())
                 Await conn.OpenAsync()
@@ -89,6 +91,47 @@ Namespace Services
                         End While
                     End Using
                 End Using
+
+                Dim likertByClass = Await AdminDashboardService.LoadClassLikertMeansAsync(conn, data.Courses.Select(Function(c) c.IdKelas))
+                For Each c In data.Courses
+                    Dim likert As Tuple(Of Decimal, Decimal, Decimal, Decimal) = Nothing
+                    If likertByClass.TryGetValue(c.IdKelas, likert) Then
+                        c.LikertPedagogik = likert.Item1
+                        c.LikertProfesional = likert.Item2
+                        c.LikertKepribadian = likert.Item3
+                        c.LikertSosial = likert.Item4
+                    End If
+                Next
+
+                Const overallLikertSql As String =
+                    "SELECT " &
+                    "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Pedagogik' THEN j.skor_likert::numeric END), 8), " &
+                    "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Profesional' THEN j.skor_likert::numeric END), 8), " &
+                    "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Kepribadian' THEN j.skor_likert::numeric END), 8), " &
+                    "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Sosial' THEN j.skor_likert::numeric END), 8) " &
+                    "FROM kelas_kuliah k " &
+                    "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
+                    "INNER JOIN jawaban_evaluasi j ON j.id_kelas = k.id_kelas " &
+                    "INNER JOIN pertanyaan_evaluasi p ON p.id_pertanyaan = j.id_pertanyaan " &
+                    "WHERE k.id_dosen = @dosenId " &
+                    "  AND (@semId = 0 OR k.id_semester = @semId) " &
+                    "  AND mk.is_wajib_edom = TRUE;"
+
+                Using aggCmd As New NpgsqlCommand(overallLikertSql, conn)
+                    aggCmd.Parameters.AddWithValue("@dosenId", data.Profile.IdDosen)
+                    aggCmd.Parameters.AddWithValue("@semId", targetSemId)
+                    Using reader = Await aggCmd.ExecuteReaderAsync()
+                        If Await reader.ReadAsync() AndAlso
+                           Not reader.IsDBNull(0) AndAlso Not reader.IsDBNull(1) AndAlso
+                           Not reader.IsDBNull(2) AndAlso Not reader.IsDBNull(3) Then
+                            overallLikert = Tuple.Create(
+                                reader.GetDecimal(0),
+                                reader.GetDecimal(1),
+                                reader.GetDecimal(2),
+                                reader.GetDecimal(3))
+                        End If
+                    End Using
+                End Using
             End Using
 
             data.TotalResponden = data.Courses.Sum(Function(c) c.JumlahResponden)
@@ -98,8 +141,18 @@ Namespace Services
             ' Evaluasi skor akhir EDOM setiap kelas & indeks keseluruhan dosen via mesin Python Fuzzy Mamdani
             Dim fuzzyBatch As New List(Of FuzzyPillarInput)()
             For Each c In data.Courses
-                If c.SkorPedagogik.HasValue AndAlso c.SkorProfesional.HasValue AndAlso
-                   c.SkorKepribadian.HasValue AndAlso c.SkorSosial.HasValue Then
+                If c.LikertPedagogik.HasValue AndAlso c.LikertProfesional.HasValue AndAlso
+                   c.LikertKepribadian.HasValue AndAlso c.LikertSosial.HasValue Then
+                    fuzzyBatch.Add(New FuzzyPillarInput With {
+                        .Id = c.IdKelas,
+                        .Pedagogik = c.LikertPedagogik.Value,
+                        .Profesional = c.LikertProfesional.Value,
+                        .Kepribadian = c.LikertKepribadian.Value,
+                        .Sosial = c.LikertSosial.Value,
+                        .Scale = 5
+                    })
+                ElseIf c.SkorPedagogik.HasValue AndAlso c.SkorProfesional.HasValue AndAlso
+                       c.SkorKepribadian.HasValue AndAlso c.SkorSosial.HasValue Then
                     fuzzyBatch.Add(New FuzzyPillarInput With {
                         .Id = c.IdKelas,
                         .Pedagogik = c.SkorPedagogik.Value,
@@ -115,9 +168,18 @@ Namespace Services
             Dim aggPro As Decimal = If(data.PillarScores.Count > 1, data.PillarScores(1).IndeksSkor, 0D)
             Dim aggKep As Decimal = If(data.PillarScores.Count > 2, data.PillarScores(2).IndeksSkor, 0D)
             Dim aggSos As Decimal = If(data.PillarScores.Count > 3, data.PillarScores(3).IndeksSkor, 0D)
-            Dim hasAllAggPillars As Boolean = (aggPed > 0D AndAlso aggPro > 0D AndAlso aggKep > 0D AndAlso aggSos > 0D)
+            Dim hasAllAggPillars As Boolean = (overallLikert IsNot Nothing) OrElse (aggPed > 0D AndAlso aggPro > 0D AndAlso aggKep > 0D AndAlso aggSos > 0D)
 
-            If hasAllAggPillars Then
+            If overallLikert IsNot Nothing Then
+                fuzzyBatch.Add(New FuzzyPillarInput With {
+                    .Id = -1,
+                    .Pedagogik = overallLikert.Item1,
+                    .Profesional = overallLikert.Item2,
+                    .Kepribadian = overallLikert.Item3,
+                    .Sosial = overallLikert.Item4,
+                    .Scale = 5
+                })
+            ElseIf hasAllAggPillars Then
                 fuzzyBatch.Add(New FuzzyPillarInput With {
                     .Id = -1,
                     .Pedagogik = aggPed,
@@ -227,14 +289,34 @@ Namespace Services
                         }
                     End Using
                 End Using
+
+                Dim likertByClass = Await AdminDashboardService.LoadClassLikertMeansAsync(conn, {idKelas})
+                Dim rawLikert As Tuple(Of Decimal, Decimal, Decimal, Decimal) = Nothing
+                If likertByClass.TryGetValue(idKelas, rawLikert) Then
+                    detail.ClassSummary.LikertPedagogik = rawLikert.Item1
+                    detail.ClassSummary.LikertProfesional = rawLikert.Item2
+                    detail.ClassSummary.LikertKepribadian = rawLikert.Item3
+                    detail.ClassSummary.LikertSosial = rawLikert.Item4
+                End If
             End Using
 
             detail.Indicators = Await AdminDashboardService.GetClassIndicatorDetailsAsync(idKelas)
             detail.PillarScores = BuildPillarSummariesFromIndicators(detail.Indicators)
 
             Dim cs = detail.ClassSummary
-            If cs.SkorPedagogik.HasValue AndAlso cs.SkorProfesional.HasValue AndAlso
-               cs.SkorKepribadian.HasValue AndAlso cs.SkorSosial.HasValue Then
+            If cs.LikertPedagogik.HasValue AndAlso cs.LikertProfesional.HasValue AndAlso
+               cs.LikertKepribadian.HasValue AndAlso cs.LikertSosial.HasValue Then
+                Dim fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(
+                    cs.LikertPedagogik.Value,
+                    cs.LikertProfesional.Value,
+                    cs.LikertKepribadian.Value,
+                    cs.LikertSosial.Value,
+                    scale:=5)
+                cs.NilaiEdom = fuzzyRes.CrispScore
+                cs.Predikat = fuzzyRes.Predikat
+                cs.HurufMutu = fuzzyRes.HurufMutu
+            ElseIf cs.SkorPedagogik.HasValue AndAlso cs.SkorProfesional.HasValue AndAlso
+                   cs.SkorKepribadian.HasValue AndAlso cs.SkorSosial.HasValue Then
                 Dim fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(
                     cs.SkorPedagogik.Value,
                     cs.SkorProfesional.Value,

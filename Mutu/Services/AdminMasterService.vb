@@ -76,18 +76,29 @@ Namespace Services
                 "       COUNT(DISTINCT k.id_matkul) AS jml_matkul, " &
                 "       ROUND(AVG(v.nilai_edom_rata_rata)::numeric, 2) AS avg_edom, " &
                 "       COUNT(*) OVER() AS total_rows, " &
-                "       ROUND(AVG(v.skor_pedagogik)::numeric, 2) AS avg_ped, " &
-                "       ROUND(AVG(v.skor_profesional)::numeric, 2) AS avg_pro, " &
-                "       ROUND(AVG(v.skor_kepribadian)::numeric, 2) AS avg_kep, " &
-                "       ROUND(AVG(v.skor_sosial)::numeric, 2) AS avg_sos " &
+                "       dl.likert_ped, dl.likert_pro, dl.likert_kep, dl.likert_sos " &
                 "FROM dosen d " &
                 "LEFT JOIN program_studi ps ON ps.id_prodi = d.id_prodi " &
                 "LEFT JOIN kelas_kuliah k ON k.id_dosen = d.id_dosen AND (@semId = 0 OR k.id_semester = @semId) " &
                 "LEFT JOIN vw_rekap_kompetensi_kelas v ON v.id_kelas = k.id_kelas " &
+                "LEFT JOIN (" &
+                "    SELECT k2.id_dosen, " &
+                "           ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Pedagogik' THEN j.skor_likert::numeric END), 8) AS likert_ped, " &
+                "           ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Profesional' THEN j.skor_likert::numeric END), 8) AS likert_pro, " &
+                "           ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Kepribadian' THEN j.skor_likert::numeric END), 8) AS likert_kep, " &
+                "           ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Sosial' THEN j.skor_likert::numeric END), 8) AS likert_sos " &
+                "    FROM kelas_kuliah k2 " &
+                "    INNER JOIN mata_kuliah mk2 ON mk2.id_matkul = k2.id_matkul " &
+                "    INNER JOIN jawaban_evaluasi j ON j.id_kelas = k2.id_kelas " &
+                "    INNER JOIN pertanyaan_evaluasi p ON p.id_pertanyaan = j.id_pertanyaan " &
+                "    WHERE mk2.is_wajib_edom = TRUE " &
+                "      AND (@semId = 0 OR k2.id_semester = @semId) " &
+                "    GROUP BY k2.id_dosen" &
+                ") dl ON dl.id_dosen = d.id_dosen " &
                 "WHERE (@prodiId = 0 OR d.id_prodi = @prodiId) " &
                 "  AND (@status = '' OR LOWER(d.status_keaktifan) = LOWER(@status)) " &
                 "  AND (@q = '' OR d.nama_lengkap ILIKE '%' || @q || '%' OR d.nip ILIKE '%' || @q || '%' OR COALESCE(d.nidn, '') ILIKE '%' || @q || '%') " &
-                "GROUP BY d.id_dosen, d.id_user, d.nip, d.nidn, d.nama_lengkap, d.id_prodi, ps.kode_prodi, ps.nama_prodi, d.ikatan_kerja, d.jabatan_fungsional, d.status_keaktifan, d.created_at " &
+                "GROUP BY d.id_dosen, d.id_user, d.nip, d.nidn, d.nama_lengkap, d.id_prodi, ps.kode_prodi, ps.nama_prodi, d.ikatan_kerja, d.jabatan_fungsional, d.status_keaktifan, d.created_at, dl.likert_ped, dl.likert_pro, dl.likert_kep, dl.likert_sos " &
                 "ORDER BY d.nama_lengkap ASC " &
                 "LIMIT @limit OFFSET @offset;"
 
@@ -116,7 +127,7 @@ Namespace Services
                                     .Profesional = reader.GetDecimal(17),
                                     .Kepribadian = reader.GetDecimal(18),
                                     .Sosial = reader.GetDecimal(19),
-                                    .Scale = 100
+                                    .Scale = 5
                                 })
                             End If
 
@@ -292,6 +303,31 @@ Namespace Services
                         End While
                     End Using
                 End Using
+
+                If items.Count > 0 Then
+                    Dim likertByClass = Await AdminDashboardService.LoadClassLikertMeansAsync(conn, items.Select(Function(x) x.IdKelas))
+                    If likertByClass.Count > 0 Then
+                        Dim batchInputs As New List(Of FuzzyPillarInput)()
+                        For Each kvp In likertByClass
+                            batchInputs.Add(New FuzzyPillarInput With {
+                                .Id = kvp.Key,
+                                .Pedagogik = kvp.Value.Item1,
+                                .Profesional = kvp.Value.Item2,
+                                .Kepribadian = kvp.Value.Item3,
+                                .Sosial = kvp.Value.Item4,
+                                .Scale = 5
+                            })
+                        Next
+
+                        Dim fuzzyResults = Await FuzzyMamdaniService.EvaluateBatchAsync(batchInputs)
+                        For Each item In items
+                            Dim res As FuzzyEdomEvaluationResult = Nothing
+                            If fuzzyResults.TryGetValue(item.IdKelas, res) Then
+                                item.SkorEdom = res.CrispScore
+                            End If
+                        Next
+                    End If
+                End If
             End Using
             Return items
         End Function
