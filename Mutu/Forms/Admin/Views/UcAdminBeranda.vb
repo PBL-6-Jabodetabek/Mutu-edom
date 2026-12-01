@@ -14,10 +14,12 @@ Namespace Forms.Admin.Views
     Public Class UcAdminBeranda
         Implements IAdminModuleView
 
+        Private Const PageSize As Integer = 10
         Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
 
         Private ReadOnly _searchDebounceTimer As New Timer() With {.Interval = 320}
         Private _currentRows As New List(Of KelasMonitoringRow)()
+        Private _currentPage As Integer = 1
         Private _isBindingFilters As Boolean = False
         Private _filtersLoaded As Boolean = False
 
@@ -153,7 +155,9 @@ Namespace Forms.Admin.Views
                 Dim summary As AdminDashboardSummary = Await AdminDashboardService.GetDashboardSummaryAsync(
                     Nothing,
                     txtSearch.Text,
-                    selectedProdi)
+                    selectedProdi,
+                    _currentPage,
+                    PageSize)
 
                 BindKpiCards(summary)
                 BindPillarCards(summary.PillarScores)
@@ -251,16 +255,18 @@ Namespace Forms.Admin.Views
                 lblEmptyState.Visible = True
                 dgvMonitoring.Visible = False
                 lblMonitoringCount.Text = "Menampilkan 0 dari 0 Kelas Perkuliahan"
+                paginationBar.Visible = False
                 Return
             End If
 
             lblEmptyState.Visible = False
             dgvMonitoring.Visible = True
 
+            Dim startNumber As Integer = ((_currentPage - 1) * PageSize) + 1
             For idx As Integer = 0 To _currentRows.Count - 1
                 Dim item As KelasMonitoringRow = _currentRows(idx)
                 Dim rowIdx As Integer = dgvMonitoring.Rows.Add(
-                    (idx + 1).ToString(),
+                    (startNumber + idx).ToString(),
                     $"{item.NamaDosen}{Environment.NewLine}NIP: {item.NipDosen}",
                     $"{item.NamaMatkul}{Environment.NewLine}{item.NamaKelas}",
                     $"{item.JumlahMengisi} / {item.JumlahPeserta} ({item.PersentasePartisipasi.ToString("0.#", CultureInfo.InvariantCulture)}%)",
@@ -281,7 +287,13 @@ Namespace Forms.Admin.Views
                     ThemeColors.PrimaryIndigo)
             Next
 
-            lblMonitoringCount.Text = $"Menampilkan {_currentRows.Count} dari {totalMatching.ToString("N0", IdCulture)} Kelas Perkuliahan"
+            Dim endNumber As Integer = startNumber + _currentRows.Count - 1
+            lblMonitoringCount.Text = $"Menampilkan {startNumber} - {endNumber} dari {totalMatching.ToString("N0", IdCulture)} Kelas Perkuliahan"
+
+            paginationBar.Visible = (totalMatching > PageSize)
+            If paginationBar.Visible Then
+                paginationBar.UpdateState(_currentPage, PageSize, totalMatching, "Kelas Perkuliahan")
+            End If
         End Sub
 
         Private Sub pnlPeriodeCard_Resize(sender As Object, e As EventArgs) Handles pnlPeriodeCard.Resize
@@ -298,17 +310,25 @@ Namespace Forms.Admin.Views
             If e.KeyCode = Keys.Enter Then
                 e.SuppressKeyPress = True
                 _searchDebounceTimer.Stop()
+                _currentPage = 1
                 Await LoadDashboardDataAsync()
             End If
         End Sub
 
         Private Async Sub OnSearchDebounceTick(sender As Object, e As EventArgs)
             _searchDebounceTimer.Stop()
+            _currentPage = 1
             Await LoadDashboardDataAsync()
         End Sub
 
         Private Async Sub cboProdi_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboProdi.SelectedIndexChanged
             If _isBindingFilters Then Return
+            _currentPage = 1
+            Await LoadDashboardDataAsync()
+        End Sub
+
+        Private Async Sub paginationBar_PageChanged(sender As Object, newPage As Integer) Handles paginationBar.PageChanged
+            _currentPage = newPage
             Await LoadDashboardDataAsync()
         End Sub
 

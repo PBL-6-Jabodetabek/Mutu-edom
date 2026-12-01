@@ -217,7 +217,7 @@ Namespace Forms.Admin.Views
             pnlTableCard.Location = New Point(28, 236)
             pnlTableCard.Name = "pnlTableCard"
             pnlTableCard.Padding = New Padding(1)
-            pnlTableCard.Size = New Size(1052, 574)
+            pnlTableCard.Size = New Size(1052, 744)
             '
             ' pnlTableHeader
             '

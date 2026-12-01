@@ -56,6 +56,7 @@ Namespace Forms.Admin.Views
             pnlMonitoringBody = New Panel()
             dgvMonitoring = New Mutu.Controls.StyledDataGridView()
             lblEmptyState = New Label()
+            paginationBar = New Mutu.Controls.PaginationBarControl()
             pnlMonitoringFooter = New Panel()
             lblMonitoringCount = New Label()
             lnkBukaRekap = New LinkLabel()
@@ -385,6 +386,7 @@ Namespace Forms.Admin.Views
             pnlMonitoringCard.BorderColor = Color.FromArgb(226, 232, 240)
             pnlMonitoringCard.BorderWidth = 1.0F
             pnlMonitoringCard.Controls.Add(pnlMonitoringBody)
+            pnlMonitoringCard.Controls.Add(paginationBar)
             pnlMonitoringCard.Controls.Add(pnlMonitoringFooter)
             pnlMonitoringCard.Controls.Add(pnlMonitoringHeader)
             pnlMonitoringCard.CornerRadius = 12
@@ -393,7 +395,7 @@ Namespace Forms.Admin.Views
             pnlMonitoringCard.Location = New Point(28, 422)
             pnlMonitoringCard.Name = "pnlMonitoringCard"
             pnlMonitoringCard.Padding = New Padding(1)
-            pnlMonitoringCard.Size = New Size(1052, 412)
+            pnlMonitoringCard.Size = New Size(1052, 690)
             pnlMonitoringCard.TabIndex = 2
             '
             ' pnlMonitoringHeader
@@ -485,6 +487,15 @@ Namespace Forms.Admin.Views
             lblEmptyState.Text = "Belum ada kelas perkuliahan pada semester atau filter yang dipilih."
             lblEmptyState.TextAlign = ContentAlignment.MiddleCenter
             lblEmptyState.Visible = False
+            '
+            ' paginationBar
+            '
+            paginationBar.Dock = DockStyle.Bottom
+            paginationBar.EntitySuffix = "Kelas Perkuliahan"
+            paginationBar.Location = New Point(1, 590)
+            paginationBar.Name = "paginationBar"
+            paginationBar.Size = New Size(1050, 52)
+            paginationBar.Visible = False
             '
             ' pnlMonitoringFooter
             '
@@ -583,6 +594,7 @@ Namespace Forms.Admin.Views
         Friend WithEvents pnlMonitoringBody As Panel
         Friend WithEvents dgvMonitoring As Mutu.Controls.StyledDataGridView
         Friend WithEvents lblEmptyState As Label
+        Friend WithEvents paginationBar As Mutu.Controls.PaginationBarControl
         Friend WithEvents pnlMonitoringFooter As Panel
         Friend WithEvents lblMonitoringCount As Label
         Friend WithEvents lnkBukaRekap As LinkLabel

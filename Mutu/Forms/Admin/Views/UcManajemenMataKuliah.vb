@@ -14,7 +14,7 @@ Namespace Forms.Admin.Views
     Public Class UcManajemenMataKuliah
         Implements IAdminModuleView
 
-        Private Const PageSize As Integer = 7
+        Private Const PageSize As Integer = 10
         Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
 
         Private ReadOnly _searchDebounce As New Timer() With {.Interval = 320}
