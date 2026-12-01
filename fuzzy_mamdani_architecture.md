@@ -108,7 +108,7 @@ Because adjacent triangles overlap by 1 Likert unit, any non-integer input activ
 - Only combinations of active terms ($\mu > 0$) are evaluated-at most $2^4 = 16$ rules per evaluation.
 - **Implication (AND = `min`)**: For each fired rule $k$,
   $$\alpha_k = \min\left(\mu_{\text{Ped}}, \mu_{\text{Pro}}, \mu_{\text{Kep}}, \mu_{\text{Sos}}\right)$$
-- **Aggregation (OR = `max`)**: For each output category $t \in \{\text{Sangat\_Kurang}, \dots, \text{Sangat\_Baik}\}$,
+- **Aggregation (OR = `max`)**: For each output category $t \in \{\text{Sangat Kurang}, \dots, \text{Sangat Baik}\}$,
   $$\alpha_t = \max_{\text{rule } k \to t} \alpha_k$$
 
 ### Stage 3: Defuzzification (Centroid / Center of Area)
