@@ -74,7 +74,9 @@ Namespace Services
 
         Public Shared Async Function GetDashboardSummaryAsync(Optional idSemester As Integer? = Nothing,
                                                               Optional searchQuery As String = "",
-                                                              Optional idProdi As Integer? = Nothing) As Task(Of AdminDashboardSummary)
+                                                              Optional idProdi As Integer? = Nothing,
+                                                              Optional monitoringPage As Integer = 1,
+                                                              Optional monitoringPageSize As Integer = 10) As Task(Of AdminDashboardSummary)
             Dim summary As New AdminDashboardSummary()
             Dim activeSem As SemesterRecord = Await GetActiveSemesterAsync()
             Dim targetSemesterId As Integer = If(idSemester.HasValue, idSemester.Value, If(activeSem IsNot Nothing, activeSem.IdSemester, 0))
@@ -132,9 +134,12 @@ Namespace Services
                 ' 2. Agregasi 4 Pilar Kompetensi Jurusan (NUMERIC)
                 summary.PillarScores = Await QueryPillarScoresAsync(conn, targetSemesterId, Nothing)
 
-                ' 3. Tabel Pemantauan Real-Time (Top 5 untuk Beranda) + evaluasi Fuzzy Mamdani
+                ' 3. Tabel Pemantauan Real-Time (paginasi 10 per halaman untuk Beranda) + evaluasi Fuzzy Mamdani
                 Dim normalizedSearch As String = If(searchQuery, String.Empty).Trim()
                 Dim prodiFilter As Integer = If(idProdi.HasValue, idProdi.Value, 0)
+                Dim safePage As Integer = Math.Max(1, monitoringPage)
+                Dim safePageSize As Integer = Math.Max(1, monitoringPageSize)
+                Dim offset As Integer = (safePage - 1) * safePageSize
 
                 Const monitorSql As String =
                     "SELECT k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, COALESCE(ki.nama_kelas, k.nama_kelas) AS nama_kelas_tampil, ps.nama_prodi, " &
@@ -158,7 +163,7 @@ Namespace Services
                     "GROUP BY k.id_kelas, d.nama_lengkap, d.nip, mk.nama_matkul, ki.nama_kelas, k.nama_kelas, ps.nama_prodi, " &
                     "         v.nilai_edom_rata_rata, v.skor_pedagogik, v.skor_profesional, v.skor_kepribadian, v.skor_sosial " &
                     "ORDER BY (CASE WHEN COUNT(DISTINCT pk.id_mahasiswa) > 0 AND COUNT(DISTINCT mes.id_mahasiswa) >= COUNT(DISTINCT pk.id_mahasiswa) THEN 0 ELSE 1 END), COALESCE(v.nilai_edom_rata_rata, 0) DESC, nama_kelas_tampil ASC " &
-                    "LIMIT 5;"
+                    "LIMIT @limit OFFSET @offset;"
 
                 Dim fuzzyBatchByClassId As New Dictionary(Of Integer, FuzzyPillarInput)()
                 Dim semesterRatedClassIds As New HashSet(Of Integer)()
@@ -167,6 +172,8 @@ Namespace Services
                     cmd.Parameters.AddWithValue("@semId", targetSemesterId)
                     cmd.Parameters.AddWithValue("@prodiId", prodiFilter)
                     cmd.Parameters.AddWithValue("@q", normalizedSearch)
+                    cmd.Parameters.AddWithValue("@limit", safePageSize)
+                    cmd.Parameters.AddWithValue("@offset", offset)
 
                     Using reader = Await cmd.ExecuteReaderAsync()
                         While Await reader.ReadAsync()

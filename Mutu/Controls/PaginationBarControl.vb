@@ -20,7 +20,7 @@ Namespace Controls
         Private _currentPage As Integer = 1
         Private _totalPages As Integer = 1
         Private _totalItems As Integer = 0
-        Private _pageSize As Integer = 7
+        Private _pageSize As Integer = 10
         Private _entitySuffix As String = "Data"
 
         Public Event PageChanged As EventHandler(Of Integer)
@@ -157,6 +157,14 @@ Namespace Controls
                 ctl.Dispose()
             Next
             _flowButtons.Controls.Clear()
+
+            If _totalPages <= 1 Then
+                _flowButtons.Visible = False
+                _flowButtons.ResumeLayout(True)
+                Return
+            End If
+
+            _flowButtons.Visible = True
 
             Dim btnPrev = CreateNavButton("← Sebelumnya", _currentPage > 1, Sub() GoToPage(_currentPage - 1))
             btnPrev.Width = 102

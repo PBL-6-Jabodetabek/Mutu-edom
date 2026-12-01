@@ -106,7 +106,7 @@ Namespace Models
         Public Property Items As New List(Of T)()
         Public Property TotalCount As Integer
         Public Property Page As Integer = 1
-        Public Property PageSize As Integer = 7
+        Public Property PageSize As Integer = 10
         Public Property LastUpdatedUtc As DateTimeOffset? = DateTimeOffset.UtcNow
 
         Public ReadOnly Property TotalPages As Integer
