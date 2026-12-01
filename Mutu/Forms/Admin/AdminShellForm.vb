@@ -6,7 +6,7 @@ Imports Mutu.Services
 Namespace Forms.Admin
 
     ''' <summary>
-    ''' Shell utama Portal Admin / Unit Penjaminan Mutu (UPM) dengan sidebar Deep Indigo 6 modul
+    ''' Shell utama Portal Admin dengan sidebar Deep Indigo 6 modul
     ''' dan header dinamis per modul.
     ''' </summary>
     Public Class AdminShellForm

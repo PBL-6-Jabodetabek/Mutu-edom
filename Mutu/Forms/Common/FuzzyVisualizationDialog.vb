@@ -13,7 +13,6 @@ Namespace Forms.Common
     ''' 1) Grafik fuzzifikasi 4 variabel input (Likert 1-5),
     ''' 2) Grafik agregasi output &amp; defuzzifikasi Centroid (EDOM 20-100),
     ''' 3) Tabel aturan Mamdani aktif yang terpicu dari 625 aturan.
-    ''' Mendukung simulasi langsung nilai 4 pilar untuk demonstrasi akademik.
     ''' </summary>
     Public Class FuzzyVisualizationDialog
 
@@ -81,7 +80,7 @@ Namespace Forms.Common
 
         Private Sub ConfigureModeControls()
             If _allowSimulation Then
-                lblInputPrompt.Text = "Simulasi What-If Admin UPM (Likert 1.00 - 5.00, tidak mengubah data di database):"
+                lblInputPrompt.Text = "Simulasi What-If Admin (Likert 1.00 - 5.00, tidak mengubah data di database):"
                 btnRecalculate.Text = "Hitung Simulasi"
                 Return
             End If
@@ -98,13 +97,13 @@ Namespace Forms.Common
             btnRecalculate.Visible = False
             btnResetClass.Visible = False
 
-            lblInputPrompt.Text = "Input Resmi 4 Pilar Kelas (Skala Likert 1.00 - 5.00, Hanya Baca):"
+            lblInputPrompt.Text = "Input 4 Poin Edom (Skala Likert 1.00 - 5.00, Hanya Baca):"
             _lblReadOnlySummary = New Label With {
                 .AutoSize = True,
                 .Font = New Font("Consolas", 9.25!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
                 .Location = New Point(24, 31),
-                .Text = "Memuat nilai 4 pilar kompetensi...",
+                .Text = "Memuat nilai kompetensi...",
                 .UseMnemonic = False
             }
             pnlInputBar.Controls.Add(_lblReadOnlySummary)

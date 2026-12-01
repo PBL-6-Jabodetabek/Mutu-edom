@@ -1,6 +1,6 @@
 # Mutu - Evaluasi Dosen Oleh Mahasiswa (EDOM)
 
-**Mutu** is a Windows desktop application built with **.NET 8 Windows Forms (VB.NET)**, **PostgreSQL**, and a **Python 3 Mamdani Fuzzy Inference Engine** for managing university lecturer evaluations (*Evaluasi Dosen Oleh Mahasiswa / EDOM*) and academic quality assurance (UPM).
+**Mutu** is a Windows desktop application built with **.NET 8 Windows Forms (VB.NET)**, **PostgreSQL**, and a **Python 3 Mamdani Fuzzy Inference Engine** for managing university lecturer evaluations (*Evaluasi Dosen Oleh Mahasiswa / EDOM*) and department administrator.
 
 Instead of relying on flat arithmetic averages that can mask critical teaching weaknesses, Mutu evaluates 27 Likert-scale indicators grouped into 4 competency pillars (**Pedagogik**, **Profesional**, **Kepribadian**, **Sosial**) using a complete **625-rule Mamdani Fuzzy Inference System** while enforcing **100% student anonymity by database design**.
 
@@ -17,7 +17,7 @@ Instead of relying on flat arithmetic averages that can mask critical teaching w
 - **Teaching Performance Dashboard**: Mamdani EDOM index (`20–100`), student participation rate, highest-performing pillar, 4-pillar competency cards, searchable course summary table, and CSV/XLS export.
 - **27-Indicator Breakdown**: Drill down in-window to inspect response distributions (`1–5`), item averages, indices, and grouped pillar banners, plus **Print / PDF preview** and a read-only **Grafik Fuzzy** comparison window.
 
-### 3. Portal Admin (UPM)
+### 3. Portal Admin
 - **Beranda Administrator**: Jurusan KPIs, 4-pillar competency aggregation, active period monitor, and real-time class monitoring table.
 - **Master Data Management**: Full CRUD management for **Dosen**, **Mahasiswa**, **Mata Kuliah**, and **Kelas Perkuliahan** with live search, filtering, 10-row pagination (shown automatically when records exceed 10), and XLS/CSV export.
 - **Rekapitulasi EDOM & Fuzzy Simulator**: Cross-semester Mamdani evaluation recap, 27-indicator class drill-down, and an interactive **Visualisasi Fuzzy Mamdani** window where admins can adjust the 4 pillar inputs live to inspect fuzzification curves, fired rules, and Centroid defuzzification.
@@ -167,7 +167,7 @@ If you ran the seeders in Step 3:
 
 | Role | Username | Default Seeded Password | Source |
 | :--- | :--- | :--- | :--- |
-| **Admin (UPM)** | `admin@jabodetabek.ac.id` | *(see `001_seed_instrumen_edom.sql` / reset via DB if customized)* | `001_seed_instrumen_edom.sql` |
+| **Admin** | `admin@jabodetabek.ac.id` | *(see `001_seed_instrumen_edom.sql` / reset via DB if customized)* | `001_seed_instrumen_edom.sql` |
 | **Dosen** | Any seeded lecturer `NIP` | `Dosen#123` | `007_seed_users.sql` |
 | **Mahasiswa** | Any seeded student `NIM` | `Mahasiswa#123` | `007_seed_users.sql` |
 

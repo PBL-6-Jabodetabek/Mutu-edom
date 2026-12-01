@@ -10,7 +10,7 @@ In a conventional EDOM scoring system, a lecturer's final score is typically cal
 
 $$\text{Conventional Score} = \frac{\text{Pedagogik} + \text{Profesional} + \text{Kepribadian} + \text{Sosial}}{4} \times 20$$
 
-While simple, flat averaging has three practical shortcomings for academic quality assurance (UPM):
+While simple, flat averaging has three practical shortcomings for academic quality assurance:
 
 1. **Likert ratings are inherently subjective ("fuzzy")**
    - Student survey responses on a 1–5 Likert scale (`Sangat Kurang` to `Sangat Baik`) do not have sharp real-world boundaries. A pillar average of `3.72` is neither purely *Cukup* nor purely *Baik*; it belongs partially to both. Fuzzification models this smooth transition instead of forcing brittle cutoffs.

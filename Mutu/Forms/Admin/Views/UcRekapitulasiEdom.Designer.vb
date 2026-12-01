@@ -374,7 +374,7 @@ Namespace Forms.Admin.Views
             lblTableSub.ForeColor = Color.FromArgb(100, 116, 139)
             lblTableSub.Location = New Point(20, 37)
             lblTableSub.Name = "lblTableSub"
-            lblTableSub.Text = "Data resmi evaluasi akhir semester untuk pelaporan UPM dan akreditasi jurusan."
+            lblTableSub.Text = "Data resmi evaluasi akhir semester untuk pelaporan dan akreditasi jurusan."
             lblTableSub.UseMnemonic = False
             '
             ' lblTableSummary

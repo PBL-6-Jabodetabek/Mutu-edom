@@ -85,7 +85,7 @@ Namespace Forms.Auth
 
         Select Case normalizedRole
             Case "admin"
-                ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (ADMIN UPM).")
+                ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (ADMIN).")
                 OpenPortalForm(New Forms.Admin.AdminShellForm())
             Case "mahasiswa"
                 ShowSuccessFeedback($"Berhasil masuk sebagai {session.DisplayName} (MAHASISWA).")
