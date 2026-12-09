@@ -101,7 +101,7 @@ Namespace Forms.Admin.Views
             kpiIndeksMutu.Margin = New Padding(0, 0, 10, 0)
             kpiIndeksMutu.Name = "kpiIndeksMutu"
             kpiIndeksMutu.SubtitleText = "Inferensi Fuzzy Mamdani"
-            kpiIndeksMutu.TitleText = "INDEKS MUTU JURUSAN"
+            kpiIndeksMutu.TitleText = "NILAI EDOM JURUSAN"
             kpiIndeksMutu.ValueText = "0.00 / 100"
             '
             ' kpiSebaranPredikat

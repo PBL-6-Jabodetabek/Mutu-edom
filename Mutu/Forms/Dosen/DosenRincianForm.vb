@@ -136,14 +136,13 @@ Namespace Forms.Dosen
             dgvIndikator.AutoGenerateColumns = False
 
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 4, .MinimumWidth = 38})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndikator", .HeaderText = "Indikator Penilaian Perkuliahan", .FillWeight = 58, .MinimumWidth = 360})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndikator", .HeaderText = "Indikator Penilaian Perkuliahan", .FillWeight = 67, .MinimumWidth = 360})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF1", .HeaderText = "1", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF2", .HeaderText = "2", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF3", .HeaderText = "3", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF4", .HeaderText = "4", .FillWeight = 4, .MinimumWidth = 36})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF5", .HeaderText = "5", .FillWeight = 4, .MinimumWidth = 36})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAvg", .HeaderText = "Rata-rata", .FillWeight = 9, .MinimumWidth = 76})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndeks", .HeaderText = "Indeks", .FillWeight = 9, .MinimumWidth = 74})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAvg", .HeaderText = "Likert", .FillWeight = 9, .MinimumWidth = 76})
 
             dgvIndikator.DefaultCellStyle.WrapMode = DataGridViewTriState.True
             dgvIndikator.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
@@ -152,13 +151,12 @@ Namespace Forms.Dosen
             dgvIndikator.Columns("colNo").DefaultCellStyle.Font = New Font("Consolas", 8.75!, FontStyle.Regular)
             dgvIndikator.Columns("colNo").DefaultCellStyle.ForeColor = ThemeColors.TextMuted
 
-            For Each cName In {"colF1", "colF2", "colF3", "colF4", "colF5", "colAvg", "colIndeks"}
+            For Each cName In {"colF1", "colF2", "colF3", "colF4", "colF5", "colAvg"}
                 dgvIndikator.Columns(cName).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
                 dgvIndikator.Columns(cName).DefaultCellStyle.Font = New Font("Consolas", 8.75!, FontStyle.Regular)
             Next
             dgvIndikator.Columns("colF5").DefaultCellStyle.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
             dgvIndikator.Columns("colAvg").DefaultCellStyle.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
-            dgvIndikator.Columns("colIndeks").DefaultCellStyle.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
         End Sub
 
         Private Async Function LoadDetailAsync() As Task
@@ -273,10 +271,10 @@ Namespace Forms.Dosen
 
                 Dim pSummary = _detail.PillarScores.FirstOrDefault(Function(ps) String.Equals(ps.KodePilar, grp.Code, StringComparison.OrdinalIgnoreCase))
                 Dim avgSuffix As String = If(pSummary IsNot Nothing,
-                                             $" (Rata-rata: {pSummary.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)})",
+                                             $" (Likert: {pSummary.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture)} | Skor Akhir: {pSummary.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)})",
                                              String.Empty)
 
-                Dim hdrIdx As Integer = dgvIndikator.Rows.Add($"{grp.Banner}{avgSuffix}", "", "", "", "", "", "", "", "")
+                Dim hdrIdx As Integer = dgvIndikator.Rows.Add($"{grp.Banner}{avgSuffix}", "", "", "", "", "", "", "")
                 dgvIndikator.Rows(hdrIdx).Tag = "SECTION_HEADER"
                 dgvIndikator.Rows(hdrIdx).Height = 34
 
@@ -306,13 +304,12 @@ Namespace Forms.Dosen
                 item.Freq3.ToString(),
                 item.Freq4.ToString(),
                 item.Freq5.ToString(),
-                If(hasResp, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-"),
-                If(hasResp, item.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture), "-")
+                If(hasResp, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-")
             )
 
             Dim row = dgvIndikator.Rows(rowIdx)
             row.Cells("colF5").Style.ForeColor = ThemeColors.PrimarySidebarIndigo
-            row.Cells("colIndeks").Style.ForeColor = If(hasResp, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextMuted)
+            row.Cells("colAvg").Style.ForeColor = If(hasResp, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextMuted)
         End Sub
 
         Private Sub ApplyGridRowHeights()

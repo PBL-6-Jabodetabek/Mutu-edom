@@ -61,7 +61,7 @@ Namespace Services
             Dim headers As String() = {
                 "No", "Pilar Kompetensi", "Indikator Penilaian",
                 "Skor 1", "Skor 2", "Skor 3", "Skor 4", "Skor 5",
-                "Total Responden", "Rata-rata Likert", "Indeks (0-100)", "Predikat"
+                "Total Responden", "Rata-rata Likert"
             }
 
             Dim rows = detail.Indicators.Select(Function(i) New String() {
@@ -74,9 +74,7 @@ Namespace Services
                 i.Freq4.ToString(),
                 i.Freq5.ToString(),
                 i.TotalResponden.ToString(),
-                If(i.TotalResponden > 0, i.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-"),
-                If(i.TotalResponden > 0, i.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture), "-"),
-                If(i.TotalResponden > 0, AdminExportHelper.ResolvePredicate(i.IndeksSkor), "Belum Ada Data")
+                If(i.TotalResponden > 0, i.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-")
             })
 
             Dim safeCode As String = SanitizeFilePart($"{detail.ClassSummary.KodeMk}_{detail.ClassSummary.NamaKelas}")
@@ -161,7 +159,7 @@ Namespace Services
                                 g.FillRectangle(headerBrush, box)
                                 g.DrawRectangle(borderPen, box)
                                 g.DrawString(p.NamaPilar, fSub, Brushes.Black, box.Left + 6, box.Top + 4)
-                                g.DrawString($"{p.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)} ({p.Predikat})", fMono, Brushes.Black, box.Left + 6, box.Top + 21)
+                                g.DrawString($"{p.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)} | Likert {p.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture)}", fMono, Brushes.Black, box.Left + 6, box.Top + 21)
                             Next
                             y += 54
                         Else
@@ -173,10 +171,8 @@ Namespace Services
                         Dim wNo As Integer = 32
                         Dim wPilar As Integer = 82
                         Dim wFreq As Integer = 28
-                        Dim wAvg As Integer = 52
-                        Dim wIdx As Integer = 54
-                        Dim wStat As Integer = 80
-                        Dim wText As Integer = width - wNo - wPilar - (wFreq * 5) - wAvg - wIdx - wStat
+                        Dim wAvg As Integer = 58
+                        Dim wText As Integer = width - wNo - wPilar - (wFreq * 5) - wAvg
 
                         Dim hdrRect As New Rectangle(left, y, width, 24)
                         g.FillRectangle(headerBrush, hdrRect)
@@ -189,9 +185,7 @@ Namespace Services
                         For fCol As Integer = 1 To 5
                             DrawCellText(g, fCol.ToString(), fSection, New Rectangle(cx, y, wFreq, 24), StringAlignment.Center) : cx += wFreq
                         Next
-                        DrawCellText(g, "Likert", fSection, New Rectangle(cx, y, wAvg, 24), StringAlignment.Center) : cx += wAvg
-                        DrawCellText(g, "Indeks", fSection, New Rectangle(cx, y, wIdx, 24), StringAlignment.Center) : cx += wIdx
-                        DrawCellText(g, "Status", fSection, New Rectangle(cx, y, wStat, 24), StringAlignment.Center)
+                        DrawCellText(g, "Likert", fSection, New Rectangle(cx, y, wAvg, 24), StringAlignment.Center)
                         y += 24
 
                         While rowIndex < detail.Indicators.Count
@@ -218,12 +212,8 @@ Namespace Services
                             DrawCellText(g, item.Freq5.ToString(), fMono, New Rectangle(cx, y, wFreq, rowH), StringAlignment.Center) : cx += wFreq
 
                             Dim avgText As String = If(item.TotalResponden > 0, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-")
-                            Dim idxText As String = If(item.TotalResponden > 0, item.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture), "-")
-                            Dim statText As String = If(item.TotalResponden > 0, AdminExportHelper.ResolvePredicate(item.IndeksSkor), "-")
 
-                            DrawCellText(g, avgText, fMono, New Rectangle(cx, y, wAvg, rowH), StringAlignment.Center) : cx += wAvg
-                            DrawCellText(g, idxText, fMono, New Rectangle(cx, y, wIdx, rowH), StringAlignment.Center) : cx += wIdx
-                            DrawCellText(g, statText, fBody, New Rectangle(cx, y, wStat, rowH), StringAlignment.Center)
+                            DrawCellText(g, avgText, fMono, New Rectangle(cx, y, wAvg, rowH), StringAlignment.Center)
 
                             y += rowH
                             rowIndex += 1

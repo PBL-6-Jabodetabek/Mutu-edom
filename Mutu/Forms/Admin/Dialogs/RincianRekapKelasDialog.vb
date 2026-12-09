@@ -49,14 +49,13 @@ Namespace Forms.Admin.Dialogs
 
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colNo", .HeaderText = "No", .FillWeight = 6})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPilar", .HeaderText = "Pilar Kompetensi", .FillWeight = 16})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colTeks", .HeaderText = "Butir Indikator Evaluasi", .FillWeight = 42})
+            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colTeks", .HeaderText = "Butir Indikator Evaluasi", .FillWeight = 51})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF1", .HeaderText = "1", .FillWeight = 5})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF2", .HeaderText = "2", .FillWeight = 5})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF3", .HeaderText = "3", .FillWeight = 5})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF4", .HeaderText = "4", .FillWeight = 5})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colF5", .HeaderText = "5", .FillWeight = 5})
             dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAvg", .HeaderText = "Likert", .FillWeight = 8})
-            dgvIndikator.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colIndeks", .HeaderText = "Indeks", .FillWeight = 9})
 
             dgvIndikator.DefaultCellStyle.WrapMode = DataGridViewTriState.True
             dgvIndikator.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells
@@ -78,12 +77,11 @@ Namespace Forms.Admin.Dialogs
                         item.Freq3.ToString(),
                         item.Freq4.ToString(),
                         item.Freq5.ToString(),
-                        If(item.TotalResponden > 0, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-"),
-                        If(item.TotalResponden > 0, item.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture), "-")
+                        If(item.TotalResponden > 0, item.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-")
                     )
                 Next
 
-                BindPillarSummary()
+                Await BindPillarSummaryAsync()
 
                 Dim maxResp As Long = If(_items.Count > 0, _items.Max(Function(i) i.TotalResponden), 0L)
                 lblStatusFooter.Text = $"Menampilkan {_items.Count} butir instrumen / Total responden tervalidasi: {maxResp}"
@@ -96,25 +94,50 @@ Namespace Forms.Admin.Dialogs
             End Try
         End Function
 
-        Private Sub BindPillarSummary()
-            BindSinglePillarCard(cardPilarA, "A. Pedagogik", "Pedagogik")
-            BindSinglePillarCard(cardPilarB, "B. Profesional", "Profesional")
-            BindSinglePillarCard(cardPilarC, "C. Kepribadian", "Kepribadian")
-            BindSinglePillarCard(cardPilarD, "D. Sosial", "Sosial")
-        End Sub
+        Private Async Function BindPillarSummaryAsync() As Task
+            Dim avgPed As Decimal = ComputeCategoryLikert("Pedagogik")
+            Dim avgPro As Decimal = ComputeCategoryLikert("Profesional")
+            Dim avgKep As Decimal = ComputeCategoryLikert("Kepribadian")
+            Dim avgSos As Decimal = ComputeCategoryLikert("Sosial")
 
-        Private Sub BindSinglePillarCard(card As Mutu.Controls.PillarScoreCard, title As String, categoryKey As String)
+            Dim fuzzyRes As FuzzyEdomEvaluationResult = Nothing
+            If avgPed > 0D AndAlso avgPro > 0D AndAlso avgKep > 0D AndAlso avgSos > 0D Then
+                fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(avgPed, avgPro, avgKep, avgSos, scale:=5)
+            End If
+
+            ApplyPillarCard(cardPilarA, "A. Pedagogik", avgPed, "pedagogik", fuzzyRes)
+            ApplyPillarCard(cardPilarB, "B. Profesional", avgPro, "profesional", fuzzyRes)
+            ApplyPillarCard(cardPilarC, "C. Kepribadian", avgKep, "kepribadian", fuzzyRes)
+            ApplyPillarCard(cardPilarD, "D. Sosial", avgSos, "sosial", fuzzyRes)
+        End Function
+
+        Private Function ComputeCategoryLikert(categoryKey As String) As Decimal
             Dim rows = _items.Where(Function(i) String.Equals(i.KategoriKompetensi, categoryKey, StringComparison.OrdinalIgnoreCase) AndAlso i.TotalResponden > 0).ToList()
+            If rows.Count = 0 Then Return 0D
+            Return rows.Average(Function(r) r.RataRataLikert)
+        End Function
+
+        Private Shared Sub ApplyPillarCard(card As Mutu.Controls.PillarScoreCard,
+                                            title As String,
+                                            avgLikert As Decimal,
+                                            fuzzyKey As String,
+                                            fuzzyRes As FuzzyEdomEvaluationResult)
             card.PillarTitle = title
-            If rows.Count = 0 Then
+            If avgLikert <= 0D Then
                 card.Score = 0D
+                card.SubText = String.Empty
                 card.PredicateText = "Belum Ada Data"
                 Return
             End If
 
-            Dim avgScore As Decimal = Decimal.Round(rows.Average(Function(r) r.IndeksSkor), 2, MidpointRounding.AwayFromZero)
-            card.Score = avgScore
-            card.PredicateText = AdminExportHelper.ResolvePredicate(avgScore)
+            Dim finalCatScore As Decimal = 0D
+            If fuzzyRes IsNot Nothing Then
+                fuzzyRes.CategoryScores.TryGetValue(fuzzyKey, finalCatScore)
+            End If
+
+            card.Score = finalCatScore
+            card.SubText = $"Likert {Decimal.Round(avgLikert, 2, MidpointRounding.AwayFromZero).ToString("0.00", CultureInfo.InvariantCulture)} / 5.0"
+            card.PredicateText = If(finalCatScore > 0D, AdminExportHelper.ResolvePredicate(finalCatScore), "Belum Ada Data")
         End Sub
 
         Private Async Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
@@ -148,7 +171,7 @@ Namespace Forms.Admin.Dialogs
         Private Sub btnExportCsv_Click(sender As Object, e As EventArgs) Handles btnExportCsv.Click
             If _items.Count = 0 Then Return
 
-            Dim headers As String() = {"No", "Pilar", "Pertanyaan", "Skor 1", "Skor 2", "Skor 3", "Skor 4", "Skor 5", "Rata-rata Likert", "Indeks (0-100)"}
+            Dim headers As String() = {"No", "Pilar", "Pertanyaan", "Skor 1", "Skor 2", "Skor 3", "Skor 4", "Skor 5", "Rata-rata Likert"}
             Dim rows = _items.Select(Function(i) New String() {
                 i.NomorButir.ToString(),
                 i.KategoriKompetensi,
@@ -158,8 +181,7 @@ Namespace Forms.Admin.Dialogs
                 i.Freq3.ToString(),
                 i.Freq4.ToString(),
                 i.Freq5.ToString(),
-                i.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture),
-                i.IndeksSkor.ToString("0.00", CultureInfo.InvariantCulture)
+                If(i.TotalResponden > 0, i.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture), "-")
             })
 
             Dim savedPath As String = AdminExportHelper.ExportTableWithDialog(Me, $"rincian_edom_kelas_{_idKelas}", headers, rows)

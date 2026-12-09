@@ -211,7 +211,7 @@ Namespace Forms.Dosen
             lblKpiIndeksTitle.ForeColor = Color.FromArgb(100, 116, 139)
             lblKpiIndeksTitle.Location = New Point(20, 16)
             lblKpiIndeksTitle.Name = "lblKpiIndeksTitle"
-            lblKpiIndeksTitle.Text = "Indeks Mutu EDOM"
+            lblKpiIndeksTitle.Text = "Nilai Akhir EDOM"
             lblKpiIndeksTitle.UseMnemonic = False
             '
             ' badgePredikat

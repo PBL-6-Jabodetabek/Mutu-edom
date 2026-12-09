@@ -264,9 +264,11 @@ Namespace Forms.Admin.Views
             card.PillarTitle = labelTitle
             If info Is Nothing OrElse info.Skor <= 0D Then
                 card.Score = 0D
+                card.SubText = String.Empty
                 card.PredicateText = "Belum Ada Data"
             Else
                 card.Score = info.Skor
+                card.SubText = $"Likert {info.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture)} / 5.0"
                 card.PredicateText = info.Predikat
             End If
         End Sub

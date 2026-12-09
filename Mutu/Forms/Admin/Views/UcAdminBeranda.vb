@@ -196,9 +196,11 @@ Namespace Forms.Admin.Views
                 If i < pillars.Count Then
                     cards(i).PillarTitle = pillars(i).NamaPilar
                     cards(i).Score = pillars(i).Skor
+                    cards(i).SubText = If(pillars(i).Skor > 0D, $"Likert {pillars(i).RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture)} / 5.0", String.Empty)
                     cards(i).PredicateText = If(pillars(i).Skor > 0D, pillars(i).Predikat, "Belum Ada Data")
                 Else
                     cards(i).Score = 0D
+                    cards(i).SubText = String.Empty
                     cards(i).PredicateText = "Belum Ada Data"
                 End If
             Next

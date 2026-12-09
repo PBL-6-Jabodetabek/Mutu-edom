@@ -213,7 +213,9 @@ Namespace Forms.Dosen
             End If
 
             card.PillarTitle = info.NamaPilar
-            card.SubText = $"{info.JumlahButir} Indikator"
+            card.SubText = If(info.IndeksSkor > 0D,
+                              $"{info.JumlahButir} Indikator | Likert {info.RataRataLikert.ToString("0.00", CultureInfo.InvariantCulture)}",
+                              $"{info.JumlahButir} Indikator")
             card.Score = info.IndeksSkor
             card.PredicateText = info.Predikat
         End Sub
@@ -269,9 +271,9 @@ Namespace Forms.Dosen
             Dim totalResp As Integer = If(_dashboard IsNot Nothing, _dashboard.TotalResponden, 0)
             lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   |   Metode: Fuzzy Mamdani 20 Aturan (Skala 20-100)"
             If _dashboard IsNot Nothing AndAlso _dashboard.IndeksMutuEdom.HasValue Then
-                lblTableFootRight.Text = $"Indeks Fuzzy Mamdani: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
+                lblTableFootRight.Text = $"Nilai Akhir EDOM: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
             Else
-                lblTableFootRight.Text = "Indeks Fuzzy Mamdani: 0.00 / 100 (-)"
+                lblTableFootRight.Text = "Nilai Akhir EDOM: 0.00 / 100 (-)"
             End If
         End Sub
 
