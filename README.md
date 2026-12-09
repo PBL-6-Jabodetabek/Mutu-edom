@@ -2,7 +2,7 @@
 
 **Mutu** is a Windows desktop application built with **.NET 8 Windows Forms (VB.NET)**, **PostgreSQL**, and a **Python 3 Mamdani Fuzzy Inference Engine** for managing university lecturer evaluations (*Evaluasi Dosen Oleh Mahasiswa / EDOM*) and department administrator.
 
-Instead of relying on flat arithmetic averages that can mask critical teaching weaknesses, Mutu evaluates 27 Likert-scale indicators grouped into 4 competency pillars (**Pedagogik**, **Profesional**, **Kepribadian**, **Sosial**) using a complete **625-rule Mamdani Fuzzy Inference System** while enforcing **100% student anonymity by database design**.
+Instead of relying on flat arithmetic averages that can mask critical teaching weaknesses, Mutu evaluates 27 Likert-scale indicators grouped into 4 competency pillars (**Pedagogik**, **Profesional**, **Kepribadian**, **Sosial**) using a **20-rule per-category Mamdani Fuzzy Inference System** (with 5 archived Layer 2 majority rules) while enforcing **100% student anonymity by database design**.
 
 ---
 
@@ -10,17 +10,17 @@ Instead of relying on flat arithmetic averages that can mask critical teaching w
 
 ### 1. Portal Mahasiswa
 - **Evaluation Dashboard**: View active academic period, submission deadline, overall completion progress, and filterable course list (`Semua`, `Belum Diisi`, `Selesai`).
-- **27-Item Evaluation Form**: Compact Likert (`1–5`) questionnaire grouped across 4 competency pillars with keyboard support (`1–5`, arrow keys), quick section jump buttons, local draft saving, and completeness validation.
+- **27-Item Evaluation Form**: Clean Indigo-header Likert (`1–5`) questionnaire grouped across 4 competency pillars with keyboard support (`1–5`, arrow keys), numbered scale chips, local draft saving, and completeness validation.
 - **Strict Anonymity by Design**: Student completion status (`mahasiswa_evaluasi_status`) and anonymous survey answers (`jawaban_evaluasi`) are stored in decoupled tables inside a single atomic PostgreSQL transaction; no student identity (NIM/ID) is ever linked to submitted answers.
 
 ### 2. Portal Dosen
-- **Teaching Performance Dashboard**: Mamdani EDOM index (`20–100`), student participation rate, highest-performing pillar, 4-pillar competency cards, searchable course summary table, and CSV/XLS export.
-- **27-Indicator Breakdown**: Drill down in-window to inspect response distributions (`1–5`), item averages, indices, and grouped pillar banners, plus **Print / PDF preview** and a read-only **Grafik Fuzzy** comparison window.
+- **Teaching Performance Dashboard**: Final Mamdani EDOM score (`20–100`), student participation rate, highest-performing pillar, 4-pillar competency cards (Likert + final Fuzzy category score), searchable course summary table, and CSV/XLS export.
+- **27-Indicator Breakdown**: Drill down in-window to inspect response distributions (`1–5`), item Likert averages (`1.00–5.00`), and grouped pillar banners with final category scores, plus **Print / PDF preview** and a read-only **Grafik Fuzzy** comparison window.
 
 ### 3. Portal Admin
 - **Beranda Administrator**: Jurusan KPIs, 4-pillar competency aggregation, active period monitor, and real-time class monitoring table.
 - **Master Data Management**: Full CRUD management for **Dosen**, **Mahasiswa**, **Mata Kuliah**, and **Kelas Perkuliahan** with live search, filtering, 10-row pagination (shown automatically when records exceed 10), and XLS/CSV export.
-- **Rekapitulasi EDOM & Fuzzy Simulator**: Cross-semester Mamdani evaluation recap, 27-indicator class drill-down, and an interactive **Visualisasi Fuzzy Mamdani** window where admins can adjust the 4 pillar inputs live to inspect fuzzification curves, fired rules, and Centroid defuzzification.
+- **Rekapitulasi EDOM & Fuzzy Simulator**: Cross-semester 20-rule Mamdani evaluation recap showing raw Likert and final Fuzzy category/EDOM scores, 27-indicator class drill-down, and an interactive **Visualisasi Fuzzy Mamdani** window where admins can adjust the 4 pillar inputs live to inspect fuzzification curves, fired rules, and Centroid defuzzification.
 
 ---
 
@@ -42,7 +42,7 @@ Mutu-edom/
 ├── Mutu.sln                              # .NET solution file
 ├── README.md                             # Project overview & run guide
 ├── fuzzy_mamdani_architecture.md         # Detailed Mamdani fuzzification & Python bridge guide
-├── fuzzy_edom_rules.md                   # Complete 625-rule (5^4) Mamdani rule table
+├── fuzzy_edom_rules.md                   # 20 active per-category Mamdani rules + 5 archived Layer 2 rules
 ├── design_input_output_pbl_fuzzy_edom.md # Input/output fuzzy design specification
 ├── database/
 │   ├── migrations/
@@ -176,7 +176,7 @@ If you ran the seeders in Step 3:
 ## Further Documentation
 
 - **[Mamdani Fuzzification & Python Bridge Architecture](fuzzy_mamdani_architecture.md)** - Detailed explanation of why Mamdani fuzzy inference is used instead of flat scoring, mathematical equations, worked trace example, and exact file mapping (`fuzzy_mamdani_edom.py` ↔ `FuzzyMamdaniService.vb`).
-- **[625-Rule Mamdani Table](fuzzy_edom_rules.md)** - Complete $5^4$ rule base loaded by the Python engine.
+- **[Fuzzy EDOM Rules (20 Active + 5 Archived)](fuzzy_edom_rules.md)** - Per-category Mamdani rule base (`#1–#20`) and archived Layer 2 majority combination rules (`#21–#25`).
 - **[Fuzzy Input/Output Design Spec](design_input_output_pbl_fuzzy_edom.md)** - Membership function and domain design reference.
 
 ---
