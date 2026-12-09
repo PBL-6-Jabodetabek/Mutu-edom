@@ -78,7 +78,7 @@ Namespace Forms.Common
             lblSubtitle.ForeColor = Color.FromArgb(71, 85, 105)
             lblSubtitle.Location = New Point(24, 41)
             lblSubtitle.Name = "lblSubtitle"
-            lblSubtitle.Text = "Fuzzifikasi 4 pilar (Likert 1-5), 625 aturan Min-Max, dan defuzzifikasi Centroid (20-100)."
+            lblSubtitle.Text = "Fuzzifikasi 4 pilar (Likert 1-5), 20 aturan Mamdani per kategori, dan rata-rata Centroid (20-100)."
             lblSubtitle.UseMnemonic = False
             '
             ' badgeResult

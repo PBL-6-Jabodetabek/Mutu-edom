@@ -187,7 +187,7 @@ Namespace Forms.Admin.Views
             lblStandarMutu.ForeColor = Color.FromArgb(54, 60, 177)
             lblStandarMutu.Location = New Point(804, 6)
             lblStandarMutu.Name = "lblStandarMutu"
-            lblStandarMutu.Text = "Standar Minimum Mutu: 80.00"
+            lblStandarMutu.Text = "Standar Minimum Mutu: 70.00"
             lblStandarMutu.UseMnemonic = False
             '
             ' tblPillarCards

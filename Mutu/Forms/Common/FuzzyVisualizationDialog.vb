@@ -12,7 +12,7 @@ Namespace Forms.Common
     ''' Dialog visualisasi lengkap proses Inferensi Fuzzy Mamdani (Python engine):
     ''' 1) Grafik fuzzifikasi 4 variabel input (Likert 1-5),
     ''' 2) Grafik agregasi output &amp; defuzzifikasi Centroid (EDOM 20-100),
-    ''' 3) Tabel aturan Mamdani aktif yang terpicu dari 625 aturan.
+    ''' 3) Tabel aturan Mamdani aktif yang terpicu dari 20 aturan per kategori (5 aturan kombinasi #21-#25 diarsipkan).
     ''' </summary>
     Public Class FuzzyVisualizationDialog
 
@@ -41,6 +41,7 @@ Namespace Forms.Common
         Private _pnlOutputCard As RoundedPanel
         Private _pnlRulesCard As RoundedPanel
         Private _lblRulesTitle As Label
+        Private _lblRulesSub As Label
         Private _dgvRules As StyledDataGridView
         Private _lblErrorBanner As Label
         Private _lblReadOnlySummary As Label
@@ -113,7 +114,7 @@ Namespace Forms.Common
             AppBranding.ApplyFormIcon(Me)
 
             If _hasRealData Then
-                lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (20 Aturan Per Kategori, Rata-rata Centroid 20-100)"
+                lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (20 Aturan Aktif Per Kategori, Rata-rata Centroid 20-100)"
             Else
                 lblSubtitle.Text = $"{_contextSubtitle} | Kelas belum memiliki responden."
             End If
@@ -257,14 +258,14 @@ Namespace Forms.Common
             _pnlOutputCard.Controls.Add(lblOutputSub)
             _pnlOutputCard.Controls.Add(lblOutputHeading)
 
-            ' 3. Bagian Tabel Aturan Aktif (dari 625 Aturan)
+            ' 3. Bagian Tabel Aturan Aktif (20 Aturan Per Kategori; 5 aturan kombinasi #21-#25 diarsipkan)
             _pnlRulesCard = New RoundedPanel With {
                 .BorderColor = ThemeColors.BorderLight,
                 .BorderWidth = 1.0F,
                 .CornerRadius = 10,
                 .Dock = DockStyle.Top,
                 .FillColor = ThemeColors.SurfaceWhite,
-                .Height = 270,
+                .Height = 290,
                 .Padding = New Padding(16, 14, 16, 14)
             }
 
@@ -273,8 +274,18 @@ Namespace Forms.Common
                 .Dock = DockStyle.Top,
                 .Font = New Font("Segoe UI", 10.0!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
-                .Padding = New Padding(0, 0, 0, 8),
+                .Padding = New Padding(0, 0, 0, 0),
                 .Text = "3. Aturan Mamdani Aktif Per Kategori (20 Aturan)",
+                .UseMnemonic = False
+            }
+
+            _lblRulesSub = New Label With {
+                .AutoSize = True,
+                .Dock = DockStyle.Top,
+                .Font = New Font("Segoe UI", 8.0!),
+                .ForeColor = ThemeColors.TextMuted,
+                .Padding = New Padding(0, 2, 0, 8),
+                .Text = "Basis aturan aktif: 20 aturan Mamdani per kategori (#1-#20). 5 aturan kombinasi mayoritas (#21-#25) sedang diarsipkan.",
                 .UseMnemonic = False
             }
 
@@ -285,6 +296,7 @@ Namespace Forms.Common
             ConfigureRulesGrid()
 
             _pnlRulesCard.Controls.Add(_dgvRules)
+            _pnlRulesCard.Controls.Add(_lblRulesSub)
             _pnlRulesCard.Controls.Add(_lblRulesTitle)
 
             Dim spacer1 As New Panel With {.Dock = DockStyle.Top, .Height = 14, .BackColor = Color.Transparent}
@@ -408,8 +420,8 @@ Namespace Forms.Common
                 _dgvRules.Rows(idx).Cells("colAlpha").Style.ForeColor = ThemeColors.PrimaryIndigo
             Next
 
-            Dim tableHeight As Integer = _dgvRules.ColumnHeadersHeight + (Math.Max(3, trace.ActiveRules.Count) * 32) + 64
-            _pnlRulesCard.Height = Math.Min(420, Math.Max(200, tableHeight))
+            Dim tableHeight As Integer = _dgvRules.ColumnHeadersHeight + (Math.Max(3, trace.ActiveRules.Count) * 32) + 86
+            _pnlRulesCard.Height = Math.Min(440, Math.Max(220, tableHeight))
 
             Dim pedOut As Decimal = If(trace.CategoryScores.ContainsKey("pedagogik"), trace.CategoryScores("pedagogik"), 0D)
             Dim proOut As Decimal = If(trace.CategoryScores.ContainsKey("profesional"), trace.CategoryScores("profesional"), 0D)

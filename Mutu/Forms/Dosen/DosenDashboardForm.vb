@@ -267,7 +267,7 @@ Namespace Forms.Dosen
             End If
 
             Dim totalResp As Integer = If(_dashboard IsNot Nothing, _dashboard.TotalResponden, 0)
-            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   |   Metode: Inferensi Fuzzy Mamdani (Skala 20-100)"
+            lblTableFootLeft.Text = $"Total Responden: {totalResp.ToString("N0", IdCulture)} Mahasiswa   |   Metode: Fuzzy Mamdani 20 Aturan (Skala 20-100)"
             If _dashboard IsNot Nothing AndAlso _dashboard.IndeksMutuEdom.HasValue Then
                 lblTableFootRight.Text = $"Indeks Fuzzy Mamdani: {_dashboard.IndeksMutuEdom.Value.ToString("0.00", CultureInfo.InvariantCulture)} / 100 ({_dashboard.Predikat})"
             Else

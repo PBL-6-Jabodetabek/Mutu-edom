@@ -222,7 +222,7 @@ Namespace Forms.Admin.Views
             kpiIndeksMutu.ValueColor = ThemeColors.PrimarySidebarIndigo
             kpiIndeksMutu.BadgeText = indeksPred
             kpiIndeksMutu.BadgeVariant = AdminExportHelper.ResolvePredicateBadge(indeksPred)
-            kpiIndeksMutu.SubtitleText = "Inferensi Fuzzy Mamdani (Skala 20-100)"
+            kpiIndeksMutu.SubtitleText = "Fuzzy Mamdani 20 Aturan (Skala 20-100)"
 
             kpiSebaranPredikat.ValueText = kpi.JumlahSangatBaik.ToString("N0", IdCulture)
             kpiSebaranPredikat.UnitText = "Sangat Baik"
@@ -314,7 +314,7 @@ Namespace Forms.Admin.Views
                 paged.PageSize,
                 paged.TotalCount,
                 "Rekapitulasi Kelas",
-                "Metode: Inferensi Fuzzy Mamdani (Skala 20–100)")
+                "Metode: Fuzzy Mamdani 20 Aturan (Skala 20-100)")
         End Sub
 
         Private Shared Function FormatScore(val As Decimal?) As String
