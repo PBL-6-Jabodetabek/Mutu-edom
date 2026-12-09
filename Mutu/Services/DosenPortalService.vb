@@ -196,6 +196,11 @@ Namespace Services
                 For Each c In data.Courses
                     Dim res As FuzzyEdomEvaluationResult = Nothing
                     If fuzzyResults.TryGetValue(c.IdKelas, res) Then
+                        Dim catVal As Decimal
+                        If res.CategoryScores.TryGetValue("pedagogik", catVal) Then c.SkorPedagogik = catVal
+                        If res.CategoryScores.TryGetValue("profesional", catVal) Then c.SkorProfesional = catVal
+                        If res.CategoryScores.TryGetValue("kepribadian", catVal) Then c.SkorKepribadian = catVal
+                        If res.CategoryScores.TryGetValue("sosial", catVal) Then c.SkorSosial = catVal
                         c.NilaiEdom = res.CrispScore
                         c.Predikat = res.Predikat
                         c.HurufMutu = res.HurufMutu
@@ -213,6 +218,26 @@ Namespace Services
                     data.IndeksMutuEdom = overallRes.CrispScore
                     data.Predikat = overallRes.Predikat
                     data.HurufMutu = overallRes.HurufMutu
+
+                    Dim keyMap As New Dictionary(Of String, Tuple(Of String, Decimal?))(StringComparer.OrdinalIgnoreCase) From {
+                        {"A", Tuple.Create("pedagogik", If(overallLikert IsNot Nothing, CType(Decimal.Round(overallLikert.Item1, 2, MidpointRounding.AwayFromZero), Decimal?), Nothing))},
+                        {"B", Tuple.Create("profesional", If(overallLikert IsNot Nothing, CType(Decimal.Round(overallLikert.Item2, 2, MidpointRounding.AwayFromZero), Decimal?), Nothing))},
+                        {"C", Tuple.Create("kepribadian", If(overallLikert IsNot Nothing, CType(Decimal.Round(overallLikert.Item3, 2, MidpointRounding.AwayFromZero), Decimal?), Nothing))},
+                        {"D", Tuple.Create("sosial", If(overallLikert IsNot Nothing, CType(Decimal.Round(overallLikert.Item4, 2, MidpointRounding.AwayFromZero), Decimal?), Nothing))}
+                    }
+                    For Each p In data.PillarScores
+                        Dim mapInfo As Tuple(Of String, Decimal?) = Nothing
+                        If keyMap.TryGetValue(p.KodePilar, mapInfo) Then
+                            Dim catScore As Decimal
+                            If overallRes.CategoryScores.TryGetValue(mapInfo.Item1, catScore) Then
+                                p.IndeksSkor = catScore
+                                p.Predikat = AdminExportHelper.ResolvePredicate(catScore)
+                            End If
+                            If mapInfo.Item2.HasValue Then
+                                p.RataRataLikert = mapInfo.Item2.Value
+                            End If
+                        End If
+                    Next
                 End If
             End If
 
@@ -304,28 +329,54 @@ Namespace Services
             detail.PillarScores = BuildPillarSummariesFromIndicators(detail.Indicators)
 
             Dim cs = detail.ClassSummary
+            Dim appliedFuzzy As FuzzyEdomEvaluationResult = Nothing
             If cs.LikertPedagogik.HasValue AndAlso cs.LikertProfesional.HasValue AndAlso
                cs.LikertKepribadian.HasValue AndAlso cs.LikertSosial.HasValue Then
-                Dim fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(
+                appliedFuzzy = Await FuzzyMamdaniService.EvaluateSingleAsync(
                     cs.LikertPedagogik.Value,
                     cs.LikertProfesional.Value,
                     cs.LikertKepribadian.Value,
                     cs.LikertSosial.Value,
                     scale:=5)
-                cs.NilaiEdom = fuzzyRes.CrispScore
-                cs.Predikat = fuzzyRes.Predikat
-                cs.HurufMutu = fuzzyRes.HurufMutu
             ElseIf cs.SkorPedagogik.HasValue AndAlso cs.SkorProfesional.HasValue AndAlso
                    cs.SkorKepribadian.HasValue AndAlso cs.SkorSosial.HasValue Then
-                Dim fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(
+                appliedFuzzy = Await FuzzyMamdaniService.EvaluateSingleAsync(
                     cs.SkorPedagogik.Value,
                     cs.SkorProfesional.Value,
                     cs.SkorKepribadian.Value,
                     cs.SkorSosial.Value,
                     scale:=100)
-                cs.NilaiEdom = fuzzyRes.CrispScore
-                cs.Predikat = fuzzyRes.Predikat
-                cs.HurufMutu = fuzzyRes.HurufMutu
+            End If
+
+            If appliedFuzzy IsNot Nothing Then
+                Dim catVal As Decimal
+                If appliedFuzzy.CategoryScores.TryGetValue("pedagogik", catVal) Then cs.SkorPedagogik = catVal
+                If appliedFuzzy.CategoryScores.TryGetValue("profesional", catVal) Then cs.SkorProfesional = catVal
+                If appliedFuzzy.CategoryScores.TryGetValue("kepribadian", catVal) Then cs.SkorKepribadian = catVal
+                If appliedFuzzy.CategoryScores.TryGetValue("sosial", catVal) Then cs.SkorSosial = catVal
+                cs.NilaiEdom = appliedFuzzy.CrispScore
+                cs.Predikat = appliedFuzzy.Predikat
+                cs.HurufMutu = appliedFuzzy.HurufMutu
+
+                Dim detailKeyMap As New Dictionary(Of String, Tuple(Of String, Decimal?))(StringComparer.OrdinalIgnoreCase) From {
+                    {"A", Tuple.Create("pedagogik", cs.LikertPedagogik)},
+                    {"B", Tuple.Create("profesional", cs.LikertProfesional)},
+                    {"C", Tuple.Create("kepribadian", cs.LikertKepribadian)},
+                    {"D", Tuple.Create("sosial", cs.LikertSosial)}
+                }
+                For Each p In detail.PillarScores
+                    Dim mapInfo As Tuple(Of String, Decimal?) = Nothing
+                    If detailKeyMap.TryGetValue(p.KodePilar, mapInfo) Then
+                        Dim catScore As Decimal
+                        If appliedFuzzy.CategoryScores.TryGetValue(mapInfo.Item1, catScore) Then
+                            p.IndeksSkor = catScore
+                            p.Predikat = AdminExportHelper.ResolvePredicate(catScore)
+                        End If
+                        If mapInfo.Item2.HasValue Then
+                            p.RataRataLikert = Decimal.Round(mapInfo.Item2.Value, 2, MidpointRounding.AwayFromZero)
+                        End If
+                    End If
+                Next
             End If
 
             Return detail

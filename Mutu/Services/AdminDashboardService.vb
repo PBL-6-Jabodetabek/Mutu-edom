@@ -522,6 +522,11 @@ Namespace Services
                 For Each row In allRows
                     Dim fuzzyRes As FuzzyEdomEvaluationResult = Nothing
                     If fuzzyResults.TryGetValue(row.IdKelas, fuzzyRes) Then
+                        Dim catVal As Decimal
+                        If fuzzyRes.CategoryScores.TryGetValue("pedagogik", catVal) Then row.SkorPedagogik = catVal
+                        If fuzzyRes.CategoryScores.TryGetValue("profesional", catVal) Then row.SkorProfesional = catVal
+                        If fuzzyRes.CategoryScores.TryGetValue("kepribadian", catVal) Then row.SkorKepribadian = catVal
+                        If fuzzyRes.CategoryScores.TryGetValue("sosial", catVal) Then row.SkorSosial = catVal
                         row.NilaiEdom = fuzzyRes.CrispScore
                         row.Predikat = fuzzyRes.Predikat
                     End If
@@ -666,39 +671,59 @@ Namespace Services
             Dim targetProdi As Integer = If(prodiId.HasValue, prodiId.Value, 0)
             Const sql As String =
                 "SELECT " &
-                "    COALESCE(ROUND(AVG(v.skor_pedagogik)::numeric, 2), 0.00), " &
-                "    COALESCE(ROUND(AVG(v.skor_profesional)::numeric, 2), 0.00), " &
-                "    COALESCE(ROUND(AVG(v.skor_kepribadian)::numeric, 2), 0.00), " &
-                "    COALESCE(ROUND(AVG(v.skor_sosial)::numeric, 2), 0.00) " &
-                "FROM vw_rekap_kompetensi_kelas v " &
-                "INNER JOIN mata_kuliah mk ON mk.id_matkul = v.id_matkul " &
+                "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Pedagogik' THEN j.skor_likert::numeric END), 8), " &
+                "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Profesional' THEN j.skor_likert::numeric END), 8), " &
+                "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Kepribadian' THEN j.skor_likert::numeric END), 8), " &
+                "    ROUND(AVG(CASE WHEN p.kategori_kompetensi = 'Sosial' THEN j.skor_likert::numeric END), 8) " &
+                "FROM jawaban_evaluasi j " &
+                "INNER JOIN pertanyaan_evaluasi p ON p.id_pertanyaan = j.id_pertanyaan " &
+                "INNER JOIN kelas_kuliah k ON k.id_kelas = j.id_kelas " &
+                "INNER JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul " &
                 "WHERE mk.is_wajib_edom = TRUE " &
-                "  AND (@semId = 0 OR v.id_semester = @semId) " &
+                "  AND (@semId = 0 OR k.id_semester = @semId) " &
                 "  AND (@prodiId = 0 OR mk.id_prodi = @prodiId);"
 
-            Dim p1 As Decimal = 0D
-            Dim p2 As Decimal = 0D
-            Dim p3 As Decimal = 0D
-            Dim p4 As Decimal = 0D
+            Dim lPed As Decimal = 0D
+            Dim lPro As Decimal = 0D
+            Dim lKep As Decimal = 0D
+            Dim lSos As Decimal = 0D
 
             Using cmd As New NpgsqlCommand(sql, conn)
                 cmd.Parameters.AddWithValue("@semId", semId)
                 cmd.Parameters.AddWithValue("@prodiId", targetProdi)
                 Using reader = Await cmd.ExecuteReaderAsync()
                     If Await reader.ReadAsync() Then
-                        p1 = reader.GetDecimal(0)
-                        p2 = reader.GetDecimal(1)
-                        p3 = reader.GetDecimal(2)
-                        p4 = reader.GetDecimal(3)
+                        lPed = If(reader.IsDBNull(0), 0D, reader.GetDecimal(0))
+                        lPro = If(reader.IsDBNull(1), 0D, reader.GetDecimal(1))
+                        lKep = If(reader.IsDBNull(2), 0D, reader.GetDecimal(2))
+                        lSos = If(reader.IsDBNull(3), 0D, reader.GetDecimal(3))
                     End If
                 End Using
             End Using
 
+            Dim sPed As Decimal = 0D
+            Dim sPro As Decimal = 0D
+            Dim sKep As Decimal = 0D
+            Dim sSos As Decimal = 0D
+
+            If lPed > 0D AndAlso lPro > 0D AndAlso lKep > 0D AndAlso lSos > 0D Then
+                Dim fuzzyRes = Await FuzzyMamdaniService.EvaluateSingleAsync(lPed, lPro, lKep, lSos, scale:=5)
+                fuzzyRes.CategoryScores.TryGetValue("pedagogik", sPed)
+                fuzzyRes.CategoryScores.TryGetValue("profesional", sPro)
+                fuzzyRes.CategoryScores.TryGetValue("kepribadian", sKep)
+                fuzzyRes.CategoryScores.TryGetValue("sosial", sSos)
+            End If
+
+            Dim rPed As Decimal = Decimal.Round(lPed, 2, MidpointRounding.AwayFromZero)
+            Dim rPro As Decimal = Decimal.Round(lPro, 2, MidpointRounding.AwayFromZero)
+            Dim rKep As Decimal = Decimal.Round(lKep, 2, MidpointRounding.AwayFromZero)
+            Dim rSos As Decimal = Decimal.Round(lSos, 2, MidpointRounding.AwayFromZero)
+
             Return New List(Of PillarScoreInfo) From {
-                New PillarScoreInfo With {.KodePilar = "A", .NamaPilar = "A. Kompetensi Pedagogik", .Skor = p1, .Predikat = AdminExportHelper.ResolvePredicate(p1)},
-                New PillarScoreInfo With {.KodePilar = "B", .NamaPilar = "B. Kompetensi Profesional", .Skor = p2, .Predikat = AdminExportHelper.ResolvePredicate(p2)},
-                New PillarScoreInfo With {.KodePilar = "C", .NamaPilar = "C. Kompetensi Kepribadian", .Skor = p3, .Predikat = AdminExportHelper.ResolvePredicate(p3)},
-                New PillarScoreInfo With {.KodePilar = "D", .NamaPilar = "D. Kompetensi Sosial", .Skor = p4, .Predikat = AdminExportHelper.ResolvePredicate(p4)}
+                New PillarScoreInfo With {.KodePilar = "A", .NamaPilar = "A. Kompetensi Pedagogik", .RataRataLikert = rPed, .Skor = sPed, .Predikat = If(sPed > 0D, AdminExportHelper.ResolvePredicate(sPed), "Belum Ada Data")},
+                New PillarScoreInfo With {.KodePilar = "B", .NamaPilar = "B. Kompetensi Profesional", .RataRataLikert = rPro, .Skor = sPro, .Predikat = If(sPro > 0D, AdminExportHelper.ResolvePredicate(sPro), "Belum Ada Data")},
+                New PillarScoreInfo With {.KodePilar = "C", .NamaPilar = "C. Kompetensi Kepribadian", .RataRataLikert = rKep, .Skor = sKep, .Predikat = If(sKep > 0D, AdminExportHelper.ResolvePredicate(sKep), "Belum Ada Data")},
+                New PillarScoreInfo With {.KodePilar = "D", .NamaPilar = "D. Kompetensi Sosial", .RataRataLikert = rSos, .Skor = sSos, .Predikat = If(sSos > 0D, AdminExportHelper.ResolvePredicate(sSos), "Belum Ada Data")}
             }
         End Function
 

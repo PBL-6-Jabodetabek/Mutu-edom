@@ -380,6 +380,13 @@ Namespace Services
                         .ActiveRulesCount = If(elem.TryGetProperty("active_rules_count", Nothing), elem.GetProperty("active_rules_count").GetInt32(), 0)
                     }
 
+                    Dim catScoresElem As JsonElement
+                    If elem.TryGetProperty("category_scores", catScoresElem) Then
+                        For Each cProp In catScoresElem.EnumerateObject()
+                            item.CategoryScores(cProp.Name) = Decimal.Round(cProp.Value.GetDecimal(), 2, MidpointRounding.AwayFromZero)
+                        Next
+                    End If
+
                     Dim catTermsElem As JsonElement
                     If elem.TryGetProperty("category_terms", catTermsElem) Then
                         For Each ctProp In catTermsElem.EnumerateObject()
@@ -519,6 +526,9 @@ Namespace Services
                 .HurufMutu = source.HurufMutu,
                 .ActiveRulesCount = source.ActiveRulesCount
             }
+            For Each kvp In source.CategoryScores
+                cloned.CategoryScores(kvp.Key) = kvp.Value
+            Next
             For Each kvp In source.CategoryTerms
                 cloned.CategoryTerms(kvp.Key) = kvp.Value
             Next

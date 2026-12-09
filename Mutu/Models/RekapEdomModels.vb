@@ -112,6 +112,7 @@ Namespace Models
         Public Property Predikat As String = "Belum Ada Data"
         Public Property HurufMutu As String = "-"
         Public Property ActiveRulesCount As Integer
+        Public Property CategoryScores As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         Public Property CategoryTerms As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
         Public Property CombinationRulesFired As New List(Of FuzzyCombinationRuleFired)()
     End Class

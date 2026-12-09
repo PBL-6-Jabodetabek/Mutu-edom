@@ -6,6 +6,7 @@ Namespace Models
     Public Class PillarScoreInfo
         Public Property KodePilar As String = String.Empty
         Public Property NamaPilar As String = String.Empty
+        Public Property RataRataLikert As Decimal
         Public Property Skor As Decimal
         Public Property Predikat As String = "-"
     End Class
