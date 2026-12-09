@@ -1,10 +1,10 @@
-# Desain Input & Output Fuzzy Mamdani — EDOM (v2: Per Kategori + Aturan Kombinasi)
+# Desain Input & Output Fuzzy Mamdani — EDOM (Per Kategori: 20 Aturan Aktif + Arsip Layer 2)
 
-Sistem penilaian **Mutu (EDOM)** mengubah jawaban kuesioner mahasiswa (27 butir, skala Likert `1–5`) menjadi satu **Skor EDOM Total** dan **Huruf Mutu (`A–E`)** melalui arsitektur **2 lapis** dengan total **25 aturan**:
+Sistem penilaian **Mutu (EDOM)** mengubah jawaban kuesioner mahasiswa (27 butir, skala Likert `1–5`) menjadi satu **Skor EDOM Total** dan **Huruf Mutu (`A–E`)** dengan **20 aturan aktif** (sementara **5 aturan kombinasi Layer 2 `#21–#25` diarsipkan**):
 
-1. **Layer 1 — Inferensi Mamdani Per Kategori (`#1–#20`)**: 4 modul inferensi independen (masing-masing 5 aturan = 20 aturan). Setiap kategori menerima rata-rata mentah jawaban Likert (`1–5`, presisi penuh tanpa pembulatan awal) dan menghasilkan skor crisp kategori $z^{\ast}_k$ melalui inferensi Mamdani (`min`/`max`) dan defuzzifikasi Centroid pada semesta `[20, 100]`.
-2. **Skor Dasar EDOM ($\bar{z}$)**: Rata-rata sederhana dari keempat skor kategori Layer 1 yang belum dibulatkan, lalu dibulatkan *half-up* ke 2 angka desimal.
-3. **Layer 2 — Aturan Kombinasi Mayoritas (`#21–#25`)**: 5 aturan eksplisit berbasis jumlah kategori ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1 untuk menerapkan batas bawah (*floor*) atau batas atas (*cap*) guna menghasilkan **Skor EDOM Total** akhir ($z_{\text{final}}$) dan **Huruf Mutu (`A–E`)**.
+1. **Layer 1 — Inferensi Mamdani Per Kategori (`#1–#20`, Aktif)**: 4 modul inferensi independen (masing-masing 5 aturan = 20 aturan). Setiap kategori menerima rata-rata mentah jawaban Likert (`1–5`, presisi penuh tanpa pembulatan awal) dan menghasilkan skor crisp kategori $z^{\ast}_k$ melalui inferensi Mamdani (`min`/`max`) dan defuzzifikasi Centroid pada semesta `[20, 100]`.
+2. **Skor EDOM Total ($\bar{z}$, Aktif)**: Rata-rata sederhana dari keempat skor kategori Layer 1 yang belum dibulatkan, lalu dibulatkan *half-up* ke 2 angka desimal untuk menghasilkan **Skor EDOM Total** dan **Huruf Mutu (`A–E`)**.
+3. **Layer 2 — Aturan Kombinasi Mayoritas (`#21–#25`, Diarsipkan / Nonaktif Sementara)**: 5 aturan eksplisit berbasis jumlah kategori ($\ge 3$ dari 4 kategori) tetap tersimpan sebagai arsip pada `COMBINATION_RULES` dengan flag `enabled = False` untuk keperluan aktivasi kembali di masa mendatang.
 
 $$
 \bar{z} = \frac{z^{\ast}_{\text{Pedagogik}} + z^{\ast}_{\text{Profesional}} + z^{\ast}_{\text{Kepribadian}} + z^{\ast}_{\text{Sosial}}}{4}
@@ -31,7 +31,7 @@ $$
 4. **Inferensi Layer 1**: Jalankan 5 aturan Mamdani kategori tersebut (`min` untuk implikasi, `max` untuk agregasi).
 5. **Defuzzifikasi Centroid**: Hitung $z^{\ast}_k$ pada semesta output `[20, 100]` menggunakan integrasi trapesium (grid `0.05`).
 6. **Skor Dasar ($\bar{z}$)**: Hitung rata-rata keempat $z^{\ast}_k$ (sebelum pembulatan), lalu bulatkan *half-up* 2 desimal.
-7. **Evaluasi Layer 2 (`#21–#25`)**: Turunkan term crisp tiap kategori dari $z^{\ast}_k$, evaluasi aturan kombinasi *floor*/*cap*, dan sesuaikan $\bar{z}$ jika ada aturan yang terpicu untuk mendapatkan $z_{\text{final}}$.
+7. **Evaluasi Layer 2 (`#21–#25`, Saat Ini Diarsipkan)**: Secara bawaan `enabled = False`, sehingga $z_{\text{final}} = \bar{z}$. Jika diaktifkan kembali, turunkan term crisp tiap kategori dari $z^{\ast}_k$ dan terapkan *floor*/*cap*.
 8. **Predikat & Huruf Mutu**: Petakan $z_{\text{final}}$ pada tabel batas terkalibrasi (`A–E`).
 
 ---
@@ -146,7 +146,9 @@ $$
 
 ---
 
-## Layer 2 — Agregasi Akhir, Aturan Kombinasi (`#21–#25`), & Tabel Predikat
+## Layer 2 — Agregasi Akhir, Arsip Aturan Kombinasi (`#21–#25`) [Diarsipkan / Nonaktif Sementara], & Tabel Predikat
+
+> **Status Arsip:** Aturan kombinasi `#21–#25` dinonaktifkan sementara (`enabled = False` di `Mutu/Python/fuzzy_mamdani_edom.py`). Spesifikasi berikut dipertahankan sebagai dokumentasi arsip apabila aturan kombinasi diaktifkan kembali.
 
 ### Variabel Input & Output Layer 2
 - **Input Layer 2**:

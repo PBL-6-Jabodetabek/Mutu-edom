@@ -143,7 +143,7 @@ $env:MUTU_DB_CONN = "Host=localhost;Port=5432;Database=mutu_edom;Username=postgr
 
 ### Step 4: Verify the Python Fuzzy Engine
 
-Run the built-in self-test to confirm Python 3 can parse all 625 rules and compute Mamdani Centroid scores:
+Run the built-in self-test to confirm Python 3 can verify all 20 active Mamdani rules (with 5 archived Layer 2 rules) and compute Mamdani Centroid scores:
 
 ```bash
 python Mutu/Python/fuzzy_mamdani_edom.py --self-test

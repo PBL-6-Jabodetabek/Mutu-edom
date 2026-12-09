@@ -1,9 +1,9 @@
-# Fuzzy Inference Rules — EDOM (v2: Per Kategori + Aturan Kombinasi)
+# Fuzzy Inference Rules — EDOM (Per Kategori: 20 Aturan Aktif + 5 Aturan Kombinasi Diarsipkan)
 
-Total Rules: **25** (**Layer 1:** 20 aturan Mamdani per kategori `#1–#20`, **Layer 2:** 5 aturan kombinasi mayoritas `#21–#25`).
+Status Aturan: **20 Aturan Aktif (`#1–#20`)** (**Layer 1:** 20 aturan Mamdani per kategori), dan **5 Aturan Kombinasi (`#21–#25`) Diarsipkan sementara** (`enabled = False` pada `Mutu/Python/fuzzy_mamdani_edom.py`).
 
-1. **Layer 1 (`#1–#20`)**: 4 modul Mamdani independen (masing-masing 5 aturan). Setiap kategori menerima rata-rata Likert mentah (`1–5`) dan menghasilkan skor crisp kategori $z^{\ast}_k \in [26.67, 93.33]$ via Mamdani (`min`/`max`) + Centroid (`[20, 100]`), lalu menghasilkan skor dasar $\bar{z}$.
-2. **Layer 2 (`#21–#25`)**: 5 aturan eksplisit berbasis mayoritas ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1 untuk menerapkan batas bawah (*floor*) atau batas atas (*cap*) yang tidak dapat diekspresikan oleh rata-rata biasa.
+1. **Layer 1 (`#1–#20`, Aktif)**: 4 modul Mamdani independen (masing-masing 5 aturan). Setiap kategori menerima rata-rata Likert mentah (`1–5`) dan menghasilkan skor crisp kategori $z^{\ast}_k \in [26.67, 93.33]$ via Mamdani (`min`/`max`) + Centroid (`[20, 100]`), lalu menghasilkan skor akhir EDOM $\bar{z}$.
+2. **Layer 2 (`#21–#25`, Diarsipkan / Nonaktif)**: 5 aturan eksplisit berbasis mayoritas ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1. Saat ini dinonaktifkan (`enabled = False`), sehingga skor akhir EDOM langsung menggunakan $\bar{z}$ tanpa penyesuaian *floor*/*cap*.
 
 $$
 \bar{z} = \frac{z^{\ast}_{\text{Pedagogik}} + z^{\ast}_{\text{Profesional}} + z^{\ast}_{\text{Kepribadian}} + z^{\ast}_{\text{Sosial}}}{4}
@@ -38,7 +38,9 @@ $$
 
 ---
 
-## Layer 2 — Daftar 5 Aturan Kombinasi Mayoritas (`#21–#25`)
+## Arsip: Layer 2 — 5 Aturan Kombinasi Mayoritas (`#21–#25`) [Diarsipkan / Nonaktif]
+
+> **Status Arsip:** Seluruh 5 aturan kombinasi (`#21–#25`) saat ini **diarsipkan (`enabled = False`)** di `Mutu/Python/fuzzy_mamdani_edom.py`. Selama diarsipkan, penilaian aktif hanya menjalankan 20 aturan Layer 1 (`#1–#20`) dan langsung menggunakan skor rata-rata 4 kategori ($\bar{z}$) sebagai skor akhir EDOM. Untuk mengaktifkan kembali di masa mendatang, ubah `enabled` menjadi `True` pada `COMBINATION_RULES`.
 
 Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^{\ast}_k$ pada tabel batas terkalibrasi (`Sangat_Baik >= 82.38`, `Baik >= 70.00`, `Cukup >= 50.00`, `Kurang >= 37.62`, `Sangat_Kurang < 37.62`). Definisikan jumlah kategori per tingkat:
 
@@ -69,7 +71,9 @@ Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^{\ast}_
 
 ---
 
-## Tabel Skenario Referensi & Verifikasi (16 Kasus Uji)
+## Arsip: Tabel Skenario Referensi & Verifikasi Layer 2 (16 Kasus Uji)
+
+> **Catatan:** Kolom `Final EDOM (Layer 2 Arsip)` adalah referensi saat aturan `#21–#25` diaktifkan. Pada konfigurasi aktif saat ini (20 aturan), skor yang dipakai adalah kolom **Base $\bar{z}$**.
 
 Masukan `(Pedagogik, Profesional, Kepribadian, Sosial)` pada skala Likert `1–5`:
 
