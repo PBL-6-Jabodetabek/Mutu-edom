@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Per-Category Mamdani Fuzzy Inference System (v2) for Mutu (EDOM).
+"""Per-Category Mamdani Fuzzy Inference System for Mutu (EDOM).
 
-Implements the two-layer specification from:
-- instructions.md (v2, with combination rules)
+Implements the specification from:
+- instructions.md
 - design_input_output_pbl_fuzzy_edom.md (4 Likert [1..5] category inputs -> 4 fuzzy category outputs [20..100])
-- fuzzy_edom_rules.md (25 rules total: Layer 1 #1-#20 per-category Mamdani + Layer 2 #21-#25 combination rules)
+- fuzzy_edom_rules.md (20 active Layer 1 per-category Mamdani rules #1-#20; 5 Layer 2 combination rules #21-#25 archived)
 
-Layer 1: Each competency category (Pedagogik, Profesional, Kepribadian, Sosial) runs its own
-5-rule Mamdani inference + Centroid defuzzification on [20..100], yielding base EDOM:
+Layer 1 (Active): Each competency category (Pedagogik, Profesional, Kepribadian, Sosial) runs its own
+5-rule Mamdani inference + Centroid defuzzification on [20..100], yielding EDOM score:
 
     z_base = (z_ped + z_pro + z_kep + z_sos) / 4
 
-Layer 2: 5 majority-based combination rules (#21-#25) over the 4 crisp category terms
-apply floor/cap bounds derived from GRADE_CUTOFFS without replacing Layer 1.
+Layer 2 (Archived / disabled by default): 5 majority-based combination rules (#21-#25) over the 4 crisp
+category terms remain defined in COMBINATION_RULES with enabled=False for archival and future reactivation.
 
 Zero third-party dependencies (Python 3 standard library only) so the .NET WinForms
 application can execute it reliably on any machine with Python 3 installed.
@@ -183,8 +183,8 @@ GRADE_CUTOFFS: Tuple[Tuple[float, str], ...] = (
 )
 
 
-# Layer 2 combination rules (#21 - #25): majority-based floors and caps over the 4 category terms.
-# Keep a per-rule `enabled` flag so #22-#25 can be switched off individually if not approved by the lecturer.
+# Layer 2 combination rules (#21 - #25): ARCHIVED / disabled by default (`enabled: False`).
+# Kept intact for archival and can be re-activated individually by setting `enabled: True`.
 COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
     {
         "rule_number": 21,
@@ -193,7 +193,7 @@ COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
         "term": "Sangat_Baik",
         "min_count": 3,
         "description": "Minimal 3 kategori Sangat Baik -> EDOM minimal Sangat Baik (floor)",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "rule_number": 22,
@@ -202,7 +202,7 @@ COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
         "term": "Baik",
         "min_count": 3,
         "description": "Minimal 3 kategori Baik atau lebih -> EDOM minimal Baik (floor)",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "rule_number": 23,
@@ -211,7 +211,7 @@ COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
         "term": "Cukup",
         "min_count": 3,
         "description": "Minimal 3 kategori Cukup atau lebih -> EDOM minimal Cukup (floor)",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "rule_number": 24,
@@ -220,7 +220,7 @@ COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
         "term": "Kurang",
         "min_count": 3,
         "description": "Minimal 3 kategori Kurang atau lebih rendah -> EDOM maksimal Kurang (cap)",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "rule_number": 25,
@@ -229,7 +229,7 @@ COMBINATION_RULES: Tuple[Dict[str, object], ...] = (
         "term": "Sangat_Kurang",
         "min_count": 3,
         "description": "Minimal 3 kategori Sangat Kurang -> EDOM maksimal Sangat Kurang (cap)",
-        "enabled": True,
+        "enabled": False,
     },
 )
 
@@ -261,7 +261,7 @@ def get_term_upper_bound(term: str) -> float:
 
 
 class MamdaniEdomEngine:
-    """Two-layer Mamdani Fuzzy Inference Engine (20 Layer 1 per-category rules + 5 Layer 2 combination rules)."""
+    """Mamdani Fuzzy Inference Engine (20 active Layer 1 per-category rules + 5 archived Layer 2 combination rules)."""
 
     def __init__(
         self,
@@ -397,7 +397,8 @@ class MamdaniEdomEngine:
         cat_sum_raw = sum(float(cat_results[cat]["crisp_raw"]) for cat in CATEGORIES)
         base_score = round_half_up(cat_sum_raw / float(len(CATEGORIES)), 2)
 
-        # Layer 2: derive crisp category terms and evaluate combination rules (#21-#25)
+        # Layer 2 (archived by default): derive crisp category terms and evaluate any enabled combination rules
+        layer2_active = any(bool(r.get("enabled", True)) for r in self.combination_rules)
         category_terms: Dict[str, str] = {
             cat.lower(): resolve_dominant_output_term(float(cat_results[cat]["crisp_score"]))
             for cat in CATEGORIES
@@ -477,9 +478,14 @@ class MamdaniEdomEngine:
                 }
                 for cat in CATEGORIES
             }
+            defuzz_method = (
+                "Centroid Per Kategori + Rata-rata 4 Kategori + Aturan Kombinasi Layer 2"
+                if layer2_active
+                else "Centroid Per Kategori + Rata-rata 4 Kategori (20 Aturan Aktif)"
+            )
             payload["active_rules"] = all_fired
             payload["defuzzification"] = {
-                "method": "Centroid Per Kategori + Rata-rata 4 Kategori + Aturan Kombinasi Layer 2",
+                "method": defuzz_method,
                 "base_score": base_score,
                 "adjusted_by_layer2": crisp_score != base_score,
                 "numerator": round_half_up(cat_sum_raw, 4),
@@ -584,15 +590,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sos", type=float, help="Nilai Kompetensi Sosial")
     parser.add_argument("--scale", type=int, choices=(5, 100), default=5, help="Skala input: 5 (Likert 1-5) atau 100 (Indeks 20-100)")
     parser.add_argument("--trace", action="store_true", help="Sertakan derajat keanggotaan input, aturan aktif, rincian kategori, dan kurva agregasi")
-    parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 25 aturan (20 Layer 1 + 5 Layer 2) & seluruh titik uji referensi")
+    parser.add_argument("--self-test", action="store_true", help="Jalankan verifikasi internal 20 aturan aktif Layer 1 (dan 5 aturan arsip Layer 2) & seluruh titik uji referensi")
     return parser
 
 
 def run_self_test(engine: MamdaniEdomEngine) -> int:
-    total_rules = len(engine.rules) + len(engine.combination_rules)
+    layer2_active = sum(1 for r in engine.combination_rules if bool(r.get("enabled", True)))
+    layer2_archived = len(engine.combination_rules) - layer2_active
     assert len(engine.rules) == 20, f"Expected 20 Layer 1 rules, got {len(engine.rules)}"
-    assert len(engine.combination_rules) == 5, f"Expected 5 Layer 2 rules, got {len(engine.combination_rules)}"
-    assert total_rules == 25, f"Expected 25 total rules, got {total_rules}"
+    assert len(engine.combination_rules) == 5, f"Expected 5 archived Layer 2 rules, got {len(engine.combination_rules)}"
+    assert layer2_active == 0, f"Expected 0 active Layer 2 rules by default, got {layer2_active}"
 
     # 1. Single-category mean -> z* reference checks (instructions.md section 7)
     single_cat_expected = [
@@ -615,7 +622,7 @@ def run_self_test(engine: MamdaniEdomEngine) -> int:
         got = float(engine.evaluate_category("Pedagogik", likert)["crisp_score"])
         assert abs(got - cutoff) <= 0.02, f"Cut-off for mean {likert}: table {cutoff}, engine {got}"
 
-    # 2. Full-run reference table (all 16 rows from instructions.md section 7 + scale=100 sample)
+    # 2. Full-run reference table: verify default 20-rule engine (Layer 2 archived) AND unarchived Layer 2 engine
     full_run_cases = [
         # (label, (ped, pro, kep, sos), scale, expected_base, expected_combo_rules, expected_final, expected_grade)
         ("5, 5, 5, 1", (5.0, 5.0, 5.0, 1.0), 5, 76.67, [21, 22, 23], 82.38, "A"),
@@ -637,36 +644,48 @@ def run_self_test(engine: MamdaniEdomEngine) -> int:
         ("Sample kelas scale 100 (74.44, 78.75, 81.67, 75.00)", (74.44, 78.75, 81.67, 75.00), 100, 76.56, [22, 23], 76.56, "B"),
     ]
 
+    unarchived_engine = MamdaniEdomEngine(
+        combination_rules=[{**r, "enabled": True} for r in COMBINATION_RULES]
+    )
+
     report = []
     for label, vals, scale, exp_base, exp_rules, exp_final, exp_grade in full_run_cases:
+        # Active default engine (20 rules; Layer 2 archived)
         res = engine.evaluate(*vals, scale=scale)
         got_base = float(res["base_score"])
-        got_final = float(res["crisp_score"])
-        fired = res["combination_rules_fired"]
-        got_rules = [int(r["rule_number"]) for r in fired]
-
+        got_crisp = float(res["crisp_score"])
         assert abs(got_base - exp_base) <= 0.02, f"{label}: expected base {exp_base}, got {got_base}"
-        assert got_rules == exp_rules, f"{label}: expected combo rules {exp_rules}, got {got_rules}"
-        assert abs(got_final - exp_final) <= 0.02, f"{label}: expected final {exp_final}, got {got_final}"
-        assert res["huruf_mutu"] == exp_grade, f"{label}: expected grade '{exp_grade}', got '{res['huruf_mutu']}'"
+        assert res["combination_rules_fired"] == [], f"{label}: expected no Layer 2 rules when archived"
+        assert abs(got_crisp - got_base) <= 0.001, f"{label}: expected crisp == base when Layer 2 archived"
+        exp_base_grade = TERM_GRADES[resolve_dominant_output_term(got_base)]
+        assert res["huruf_mutu"] == exp_base_grade, f"{label}: expected base grade '{exp_base_grade}', got '{res['huruf_mutu']}'"
+
+        # Archived Layer 2 regression verification
+        arch_res = unarchived_engine.evaluate(*vals, scale=scale)
+        arch_final = float(arch_res["crisp_score"])
+        arch_fired = arch_res["combination_rules_fired"]
+        arch_rules = [int(r["rule_number"]) for r in arch_fired]
+        assert arch_rules == exp_rules, f"{label} (archived L2): expected combo rules {exp_rules}, got {arch_rules}"
+        assert abs(arch_final - exp_final) <= 0.02, f"{label} (archived L2): expected final {exp_final}, got {arch_final}"
+        assert arch_res["huruf_mutu"] == exp_grade, f"{label} (archived L2): expected grade '{exp_grade}', got '{arch_res['huruf_mutu']}'"
 
         # Monotonicity invariant: floor never lowers base_score; cap never raises base_score
-        directions = {r["direction"] for r in fired}
+        directions = {r["direction"] for r in arch_fired}
         if "floor" in directions:
-            assert got_final >= got_base, f"{label}: floor lowered score ({got_base} -> {got_final})"
+            assert arch_final >= got_base, f"{label}: floor lowered score ({got_base} -> {arch_final})"
         if "cap" in directions:
-            assert got_final <= got_base, f"{label}: cap raised score ({got_base} -> {got_final})"
+            assert arch_final <= got_base, f"{label}: cap raised score ({got_base} -> {arch_final})"
 
         report.append({
             "case": label,
             "base_score": got_base,
-            "combination_rules": got_rules,
-            "crisp_score": got_final,
+            "combination_rules": [],
+            "crisp_score": got_crisp,
             "predikat": res["predikat"],
             "huruf_mutu": res["huruf_mutu"],
         })
 
-    # 3. Verify per-rule enabled toggle: disabling #22-#25 leaves only #21 active
+    # 3. Verify per-rule enabled toggle: enabling only #21 leaves #22-#25 off
     only_rule_21 = [
         {**r, "enabled": (int(r["rule_number"]) == 21)}
         for r in COMBINATION_RULES
@@ -683,9 +702,9 @@ def run_self_test(engine: MamdaniEdomEngine) -> int:
         json.dumps(
             {
                 "status": "OK",
-                "rules_loaded": total_rules,
                 "layer1_rules": len(engine.rules),
-                "layer2_rules": len(engine.combination_rules),
+                "layer2_rules_active": layer2_active,
+                "layer2_rules_archived": layer2_archived,
                 "tests": report,
             },
             ensure_ascii=False,
