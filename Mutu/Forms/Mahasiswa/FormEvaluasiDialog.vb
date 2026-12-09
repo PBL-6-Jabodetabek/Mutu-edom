@@ -1,3 +1,5 @@
+Imports System.Drawing.Drawing2D
+Imports System.Drawing.Text
 Imports System.Globalization
 Imports Mutu.Common
 Imports Mutu.Controls
@@ -7,9 +9,9 @@ Imports Mutu.Services
 Namespace Forms.Mahasiswa
 
     ''' <summary>
-    ''' Dialog Formulir Kuesioner Evaluasi Dosen 27 Butir (Figma 60:3):
-    ''' menampilkan sticky header progres, tombol lompat cepat 4 kategori kompetensi,
-    ''' 27 baris LikertQuestionRow, dukungan draf lokal, validasi kelengkapan,
+    ''' Dialog Formulir Kuesioner Evaluasi Dosen 27 Butir (Figma 58:1065):
+    ''' menampilkan header Indigo, legenda skala 1-5, 4 kartu kategori kompetensi,
+    ''' 27 baris LikertQuestionRow (+25% skala form), dukungan draf lokal, validasi kelengkapan,
     ''' dan pengiriman anonim dalam 1 transaksi atomik.
     ''' </summary>
     Public Class FormEvaluasiDialog
@@ -36,6 +38,22 @@ Namespace Forms.Mahasiswa
             .AutoSizeMode = AutoSizeMode.GrowAndShrink,
             .BackColor = Color.Transparent
         }
+        Private ReadOnly _lblCourseClass As New Label With {
+            .AutoSize = True,
+            .BackColor = Color.Transparent,
+            .Font = New Font("Segoe UI", 10.25!),
+            .ForeColor = ThemeColors.BrandHeroSubtitle,
+            .UseMnemonic = False
+        }
+        Private ReadOnly _headerTooltip As New ToolTip()
+        Private ReadOnly _pnlScaleChips As New Panel With {
+            .BackColor = Color.White,
+            .Dock = DockStyle.Right,
+            .Width = 760
+        }
+        Private _pnlPageFooter As Panel
+        Private _lblFooterLeft As Label
+        Private _lblFooterRight As Label
         Private _hasUnsavedChanges As Boolean = False
         Private _isSubmitting As Boolean = False
         Private _suppressDirtyTracking As Boolean = False
@@ -53,11 +71,58 @@ Namespace Forms.Mahasiswa
                 New CategorySpec With {.Key = "Sosial", .Title = "D. Kompetensi Sosial", .Description = "Keterbukaan menerima masukan, komunikasi santun, serta interaksi positif di kelas.", .JumpButton = btnJumpD}
             })
 
+            pnlHeaderTop.Controls.Add(_lblCourseClass)
+            _headerTooltip.SetToolTip(btnBack, "Kembali ke Daftar Mata Kuliah")
+
+            pnlScaleLegend.Padding = New Padding(24, 8, 24, 8)
+            pnlScaleLegend.Controls.Add(_pnlScaleChips)
+            AddHandler _pnlScaleChips.Paint, AddressOf pnlScaleChips_Paint
+
+            AddHandler pnlSubmitActions.Paint,
+                Sub(s, ev)
+                    Using p As New Pen(Color.FromArgb(241, 245, 249), 1.0F)
+                        ev.Graphics.DrawLine(p, 0, 0, pnlSubmitActions.Width, 0)
+                    End Using
+                End Sub
+
+            _pnlPageFooter = New Panel With {
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Top,
+                .Height = 56
+            }
+            AddHandler _pnlPageFooter.Paint,
+                Sub(s, ev)
+                    Using p As New Pen(ThemeColors.BorderLight, 1.0F)
+                        ev.Graphics.DrawLine(p, 0, 0, _pnlPageFooter.Width, 0)
+                    End Using
+                End Sub
+
+            _lblFooterLeft = New Label With {
+                .AutoSize = True,
+                .BackColor = Color.Transparent,
+                .Font = New Font("Segoe UI", 9.75!),
+                .ForeColor = ThemeColors.TextMuted,
+                .Location = New Point(0, 18),
+                .Text = "Jurusan Teknik Informatika dan Komputer",
+                .UseMnemonic = False
+            }
+            _lblFooterRight = New Label With {
+                .AutoSize = True,
+                .BackColor = Color.Transparent,
+                .Font = New Font("Consolas", 9.25!),
+                .ForeColor = ThemeColors.TextMuted,
+                .Location = New Point(1080, 19),
+                .Text = "Versi 1.0.0",
+                .UseMnemonic = False
+            }
+            _pnlPageFooter.Controls.Add(_lblFooterLeft)
+            _pnlPageFooter.Controls.Add(_lblFooterRight)
+
             pnlFormContainer.Controls.Clear()
-            Dim s1 As New Panel With {.Dock = DockStyle.Top, .Height = 14, .BackColor = Color.Transparent}
-            Dim s2 As New Panel With {.Dock = DockStyle.Top, .Height = 14, .BackColor = Color.Transparent}
-            Dim s3 As New Panel With {.Dock = DockStyle.Top, .Height = 16, .BackColor = Color.Transparent}
-            pnlFormContainer.Controls.AddRange({pnlSubmitCard, s3, pnlSectionsHost, lblLoadingInfo, s2, pnlScaleLegend, s1, pnlAnonBanner})
+            Dim s2 As New Panel With {.Dock = DockStyle.Top, .Height = 26, .BackColor = Color.Transparent}
+            Dim s3 As New Panel With {.Dock = DockStyle.Top, .Height = 8, .BackColor = Color.Transparent}
+            Dim s4 As New Panel With {.Dock = DockStyle.Top, .Height = 32, .BackColor = Color.Transparent}
+            pnlFormContainer.Controls.AddRange({_pnlPageFooter, s4, pnlSubmitCard, s3, pnlSectionsHost, lblLoadingInfo, s2, pnlScaleLegend})
 
             pnlScrollBody.Controls.Remove(pnlFormContainer)
             pnlFormContainer.Location = New Point(0, 0)
@@ -80,8 +145,9 @@ Namespace Forms.Mahasiswa
 
         Private Sub BindCourseHeader()
             lblCourseBadge.Text = _course.KodeMk
-            lblCourseTitle.Text = $"{_course.NamaMatkul}  |  Kelas {_course.NamaKelas} ({_course.Sks} SKS)"
-            lblDosenSubtitle.Text = $"Dosen Pengampu: {_course.NamaDosen} (NIP: {_course.NipDosen})"
+            lblCourseTitle.Text = _course.NamaMatkul
+            _lblCourseClass.Text = $"/ Kelas {_course.NamaKelas} ({_course.Sks} SKS)"
+            lblDosenSubtitle.Text = $"Dosen: {_course.NamaDosen}"
         End Sub
 
         Private Async Function LoadQuestionsAndDraftAsync() As Task
@@ -122,14 +188,14 @@ Namespace Forms.Mahasiswa
                 _sectionPanels.Clear()
                 _sectionProgressLabels.Clear()
 
-                Dim containerW As Integer = Math.Max(640, pnlFormContainer.Width)
+                Dim containerW As Integer = Math.Max(780, pnlFormContainer.Width)
 
                 For Each spec In _categorySpecs
                     Dim items = _questions.Where(Function(q) String.Equals(q.KategoriKompetensi, spec.Key, StringComparison.OrdinalIgnoreCase)).ToList()
                     If items.Count = 0 Then Continue For
 
                     Dim sectionCard As New RoundedPanel With {
-                        .CornerRadius = 10,
+                        .CornerRadius = 12,
                         .BorderColor = ThemeColors.BorderLight,
                         .BorderWidth = 1.0F,
                         .FillColor = ThemeColors.SurfaceWhite,
@@ -138,50 +204,50 @@ Namespace Forms.Mahasiswa
                         .Width = containerW,
                         .MinimumSize = New Size(containerW, 0),
                         .MaximumSize = New Size(containerW, 0),
-                        .Margin = New Padding(0, 0, 0, 14),
+                        .Margin = New Padding(0, 0, 0, 24),
                         .Padding = New Padding(1)
                     }
 
                     Dim headerPanel As New Panel With {
                         .Dock = DockStyle.Top,
-                        .Height = 64,
-                        .BackColor = ThemeColors.SurfaceWhite,
-                        .Padding = New Padding(20, 14, 20, 10)
+                        .Height = 84,
+                        .BackColor = Color.FromArgb(248, 250, 252),
+                        .Padding = New Padding(26, 16, 26, 14)
                     }
                     AddHandler headerPanel.Paint,
                         Sub(s, ev)
-                            Using pen As New Pen(Color.FromArgb(241, 245, 249), 1.0F)
-                                ev.Graphics.DrawLine(pen, 20, headerPanel.Height - 1, headerPanel.Width - 20, headerPanel.Height - 1)
+                            Using pen As New Pen(ThemeColors.BorderLight, 1.0F)
+                                ev.Graphics.DrawLine(pen, 0, headerPanel.Height - 1, headerPanel.Width, headerPanel.Height - 1)
                             End Using
                         End Sub
 
                     Dim lblSecTitle As New Label With {
                         .AutoSize = True,
-                        .Font = New Font("Segoe UI", 10.25!, FontStyle.Bold),
+                        .Font = New Font("Segoe UI", 13.0!, FontStyle.Bold),
                         .ForeColor = ThemeColors.TextHeading,
-                        .Location = New Point(20, 14),
+                        .Location = New Point(26, 16),
                         .Text = spec.Title,
                         .UseMnemonic = False
                     }
                     Dim lblSecSub As New Label With {
                         .AutoSize = True,
-                        .Font = New Font("Segoe UI", 8.25!),
+                        .Font = New Font("Segoe UI", 10.25!),
                         .ForeColor = ThemeColors.TextMuted,
-                        .Location = New Point(20, 36),
+                        .Location = New Point(26, 46),
                         .Text = spec.Description,
                         .UseMnemonic = False
                     }
                     Dim lblSecProgress As New Label With {
                         .AutoSize = True,
-                        .Font = New Font("Consolas", 8.5!, FontStyle.Bold),
+                        .Font = New Font("Consolas", 10.5!, FontStyle.Bold),
                         .ForeColor = ThemeColors.TextMuted,
                         .Text = $"0/{items.Count}",
                         .UseMnemonic = False
                     }
-                    lblSecProgress.Location = New Point(sectionCard.Width - lblSecProgress.Width - 22, 22)
+                    lblSecProgress.Location = New Point(sectionCard.Width - lblSecProgress.Width - 26, 28)
 
                     AddHandler headerPanel.Resize, Sub(s, ev)
-                                                       lblSecProgress.Left = headerPanel.ClientSize.Width - lblSecProgress.Width - 20
+                                                       lblSecProgress.Left = headerPanel.ClientSize.Width - lblSecProgress.Width - 26
                                                    End Sub
 
                     headerPanel.Controls.AddRange({lblSecTitle, lblSecSub, lblSecProgress})
@@ -193,11 +259,11 @@ Namespace Forms.Mahasiswa
                         .AutoSize = True,
                         .AutoSizeMode = AutoSizeMode.GrowAndShrink,
                         .BackColor = ThemeColors.SurfaceWhite,
-                        .Padding = New Padding(0, 2, 0, 6),
+                        .Padding = New Padding(0, 0, 0, 4),
                         .Tag = "ItemsHost"
                     }
 
-                    Dim rowWidth As Integer = Math.Max(580, containerW - 2)
+                    Dim rowWidth As Integer = Math.Max(700, containerW - 2)
                     For idx As Integer = 0 To items.Count - 1
                         Dim q = items(idx)
                         Dim row As New LikertQuestionRow With {
@@ -251,7 +317,7 @@ Namespace Forms.Mahasiswa
             lblProgressCount.Text = $"{answeredQ} / {totalQ} Terisi"
             lblProgressPercent.Text = $"{pct.ToString("0", CultureInfo.InvariantCulture)}%"
             pbHeaderProgress.Value = pct
-            pbHeaderProgress.FillColor = If(totalQ > 0 AndAlso answeredQ = totalQ, ThemeColors.EmeraldBase, ThemeColors.PrimarySidebarIndigo)
+            pbHeaderProgress.FillColor = If(totalQ > 0 AndAlso answeredQ = totalQ, ThemeColors.EmeraldBase, Color.White)
 
             For Each spec In _categorySpecs
                 Dim catRows = _questionRows.Where(Function(r) String.Equals(r.PillarName, spec.Key, StringComparison.OrdinalIgnoreCase)).ToList()
@@ -294,7 +360,7 @@ Namespace Forms.Mahasiswa
                         lblProg.Text = $"0/{catTotal}"
                     End If
                     If lblProg.Parent IsNot Nothing Then
-                        lblProg.Left = lblProg.Parent.ClientSize.Width - lblProg.Width - 20
+                        lblProg.Left = lblProg.Parent.ClientSize.Width - lblProg.Width - 26
                     End If
                 End If
             Next
@@ -473,13 +539,18 @@ Namespace Forms.Mahasiswa
             Return MyBase.ProcessCmdKey(msg, keyData)
         End Function
 
+        Protected Overrides Sub OnFormClosed(e As FormClosedEventArgs)
+            _headerTooltip.Dispose()
+            MyBase.OnFormClosed(e)
+        End Sub
+
         Private Sub pnlScrollBody_Resize(sender As Object, e As EventArgs) Handles pnlScrollBody.Resize
             LayoutFormContainer()
         End Sub
 
         Private Sub LayoutFormContainer()
-            Dim availableW As Integer = Math.Max(660, pnlScrollBody.ClientSize.Width - pnlScrollBody.Padding.Horizontal)
-            Dim targetW As Integer = Math.Min(960, availableW)
+            Dim availableW As Integer = Math.Max(780, pnlScrollBody.ClientSize.Width - pnlScrollBody.Padding.Horizontal)
+            Dim targetW As Integer = Math.Min(1200, availableW)
             Dim leftX As Integer = Math.Max(0, (availableW - targetW) \ 2)
 
             pnlFormContainer.MaximumSize = New Size(targetW, 0)
@@ -487,24 +558,142 @@ Namespace Forms.Mahasiswa
             pnlFormContainer.Width = targetW
             pnlFormContainer.Left = leftX
 
+            ' Selaraskan header Indigo terhadap lebar kolom formulir terpusat (targetW)
+            Dim headerLeft As Integer = pnlScrollBody.Padding.Left + leftX
+            Dim headerRight As Integer = headerLeft + targetW
+            btnBack.Location = New Point(headerLeft, 18)
+            lblCourseTitle.Location = New Point(btnBack.Right + 12, 15)
+            _lblCourseClass.Location = New Point(lblCourseTitle.Right + 8, 18)
+            lblDosenSubtitle.Location = New Point(btnBack.Right + 12, 42)
+            pbHeaderProgress.Location = New Point(headerRight - pbHeaderProgress.Width, 44)
+            lblProgressCount.Location = New Point(pbHeaderProgress.Left, 16)
+            lblProgressPercent.Location = New Point(headerRight - lblProgressPercent.Width, 16)
+
+            ' Sesuaikan lebar panel chip legenda skala agar tidak bertabrakan dengan judul
+            Dim legendRightSpace As Integer = Math.Max(380, targetW - lblLegendTitle.Right - 44)
+            _pnlScaleChips.Width = legendRightSpace
+            _pnlScaleChips.Invalidate()
+
             For Each secPanel In _sectionPanels.Values
                 secPanel.MaximumSize = New Size(targetW, 0)
                 secPanel.MinimumSize = New Size(targetW, 0)
                 secPanel.Width = targetW
             Next
 
-            Dim rowW As Integer = Math.Max(580, targetW - 2)
+            Dim rowW As Integer = Math.Max(700, targetW - 2)
             For Each r In _questionRows
                 r.Width = rowW
             Next
 
+            btnSaveDraft.Top = 12
+            btnSubmit.Top = 12
+            btnCancel.Top = 12
             btnSubmit.Left = pnlSubmitActions.ClientSize.Width - btnSubmit.Width
-            btnCancel.Left = btnSubmit.Left - btnCancel.Width - 10
+            btnCancel.Left = btnSubmit.Left - btnCancel.Width - 12
+
+            If _lblFooterRight IsNot Nothing AndAlso _pnlPageFooter IsNot Nothing Then
+                _lblFooterRight.Left = _pnlPageFooter.ClientSize.Width - _lblFooterRight.Width
+            End If
         End Sub
 
-        Private Sub pnlHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlHeader.Paint
-            Using p As New Pen(ThemeColors.BorderLight, 1.0F)
-                e.Graphics.DrawLine(p, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1)
+        Private Sub pnlScaleChips_Paint(sender As Object, e As PaintEventArgs)
+            Dim g = e.Graphics
+            g.SmoothingMode = SmoothingMode.AntiAlias
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit
+
+            Dim items As Tuple(Of String, String, Boolean)() = {
+                Tuple.Create("1", "Sangat Kurang", False),
+                Tuple.Create("2", "Kurang", False),
+                Tuple.Create("3", "Cukup", False),
+                Tuple.Create("4", "Baik", False),
+                Tuple.Create("5", "Sangat Baik", True)
+            }
+
+            Const boxSize As Integer = 25
+            Const boxTextGap As Integer = 7
+            Const itemGap As Integer = 24
+
+            Using numFont As New Font("Consolas", 9.75!, FontStyle.Bold),
+                  lblFont As New Font("Segoe UI", 10.0!, FontStyle.Regular)
+
+                Dim itemWidths(items.Length - 1) As Integer
+                Dim totalW As Integer = 0
+                For i As Integer = 0 To items.Length - 1
+                    Dim sz = TextRenderer.MeasureText(items(i).Item2, lblFont, Size.Empty, TextFormatFlags.NoPadding)
+                    itemWidths(i) = boxSize + boxTextGap + sz.Width
+                    totalW += itemWidths(i)
+                    If i < items.Length - 1 Then
+                        totalW += itemGap
+                    End If
+                Next
+
+                Dim curX As Integer = Math.Max(0, _pnlScaleChips.ClientSize.Width - totalW)
+                Dim centerY As Integer = _pnlScaleChips.ClientSize.Height \ 2
+
+                For i As Integer = 0 To items.Length - 1
+                    Dim numStr = items(i).Item1
+                    Dim textStr = items(i).Item2
+                    Dim isAccent = items(i).Item3
+
+                    Dim boxY As Integer = centerY - (boxSize \ 2)
+                    Dim boxRect As New Rectangle(curX, boxY, boxSize, boxSize)
+                    Dim boxF As New RectangleF(curX, boxY, boxSize - 1, boxSize - 1)
+
+                    Dim fillCol As Color = If(isAccent, Color.FromArgb(238, 242, 255), Color.FromArgb(241, 245, 249))
+                    Dim numCol As Color = If(isAccent, Color.FromArgb(67, 56, 202), Color.FromArgb(51, 65, 85))
+
+                    Using path As GraphicsPath = CreateRoundedRectPath(boxF, 5.0F)
+                        Using br As New SolidBrush(fillCol)
+                            g.FillPath(br, path)
+                        End Using
+                        If isAccent Then
+                            Using pen As New Pen(Color.FromArgb(199, 210, 254), 1.0F)
+                                g.DrawPath(pen, path)
+                            End Using
+                        End If
+                    End Using
+
+                    TextRenderer.DrawText(
+                        g,
+                        numStr,
+                        numFont,
+                        boxRect,
+                        numCol,
+                        TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine)
+
+                    Dim textW As Integer = itemWidths(i) - boxSize - boxTextGap
+                    Dim textRect As New Rectangle(curX + boxSize + boxTextGap, 0, textW + 4, _pnlScaleChips.ClientSize.Height)
+                    TextRenderer.DrawText(
+                        g,
+                        textStr,
+                        lblFont,
+                        textRect,
+                        Color.FromArgb(71, 85, 105),
+                        TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine Or TextFormatFlags.NoPadding)
+
+                    curX += itemWidths(i) + itemGap
+                Next
+            End Using
+        End Sub
+
+        Private Shared Function CreateRoundedRectPath(rect As RectangleF, radius As Single) As GraphicsPath
+            Dim path As New GraphicsPath()
+            Dim d As Single = Math.Min(radius * 2.0F, Math.Min(rect.Width, rect.Height))
+            If d <= 0.0F Then
+                path.AddRectangle(rect)
+                Return path
+            End If
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90)
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90)
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90)
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90)
+            path.CloseFigure()
+            Return path
+        End Function
+
+        Private Sub pnlHeaderTop_Paint(sender As Object, e As PaintEventArgs) Handles pnlHeaderTop.Paint
+            Using p As New Pen(ThemeColors.BrandHeroBorder, 1.0F)
+                e.Graphics.DrawLine(p, 0, pnlHeaderTop.Height - 1, pnlHeaderTop.Width, pnlHeaderTop.Height - 1)
             End Using
         End Sub
 

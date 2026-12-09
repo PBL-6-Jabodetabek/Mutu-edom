@@ -32,9 +32,9 @@ Namespace Controls
         Private _showBottomDivider As Boolean = True
 
         Private ReadOnly _optionRects(4) As Rectangle
-        Private ReadOnly _badgeFont As New Font("Consolas", 8.25!, FontStyle.Bold)
-        Private ReadOnly _questionFont As New Font("Segoe UI", 9.0!, FontStyle.Regular)
-        Private ReadOnly _scoreFont As New Font("Consolas", 9.25!, FontStyle.Bold)
+        Private ReadOnly _badgeFont As New Font("Consolas", 10.25!, FontStyle.Bold)
+        Private ReadOnly _questionFont As New Font("Segoe UI", 11.25!, FontStyle.Regular)
+        Private ReadOnly _scoreFont As New Font("Consolas", 11.5!, FontStyle.Bold)
         Private ReadOnly _tooltip As New ToolTip()
 
         Private _questionBounds As Rectangle = Rectangle.Empty
@@ -51,8 +51,8 @@ Namespace Controls
 
             TabStop = True
             BackColor = ThemeColors.SurfaceWhite
-            Padding = New Padding(20, 11, 20, 11)
-            Size = New Size(900, 52)
+            Padding = New Padding(26, 16, 26, 16)
+            Size = New Size(1198, 72)
             UpdateLayoutGeometry()
         End Sub
 
@@ -159,15 +159,15 @@ Namespace Controls
         End Sub
 
         Private Sub UpdateLayoutGeometry()
-            Const numberBoxW As Integer = 28
-            Const textGap As Integer = 12
-            Const optionSize As Integer = 32
-            Const optionGap As Integer = 6
+            Const numberBoxW As Integer = 30
+            Const textGap As Integer = 16
+            Const optionSize As Integer = 40
+            Const optionGap As Integer = 8
             Const optionsBlockW As Integer = (optionSize * 5) + (optionGap * 4)
-            Const optionsLeftGap As Integer = 20
+            Const optionsLeftGap As Integer = 26
 
-            Dim innerW As Integer = Math.Max(360, Width - Padding.Horizontal)
-            Dim textWidth As Integer = Math.Max(160, innerW - numberBoxW - textGap - optionsLeftGap - optionsBlockW)
+            Dim innerW As Integer = Math.Max(460, Width - Padding.Horizontal)
+            Dim textWidth As Integer = Math.Max(200, innerW - numberBoxW - textGap - optionsLeftGap - optionsBlockW)
 
             Dim measured As Size = TextRenderer.MeasureText(
                 _questionText,
@@ -182,7 +182,7 @@ Namespace Controls
             End If
 
             Dim textTop As Integer = (Height - measured.Height) \ 2
-            _questionBounds = New Rectangle(Padding.Left + numberBoxW + textGap, Math.Max(Padding.Top, textTop), textWidth, Math.Max(20, measured.Height))
+            _questionBounds = New Rectangle(Padding.Left + numberBoxW + textGap, Math.Max(Padding.Top, textTop), textWidth, Math.Max(24, measured.Height))
 
             Dim optionsStartX As Integer = Width - Padding.Right - optionsBlockW
             Dim optionsTop As Integer = (Height - optionSize) \ 2
@@ -210,19 +210,18 @@ Namespace Controls
                 End Using
             End If
 
-            ' Nomor butir (kotak kecil 4px soft-square)
-            Dim numY As Single = (Height - 24.0F) / 2.0F
-            Dim numRect As New RectangleF(Padding.Left, numY, 28.0F, 24.0F)
+            ' Nomor butir (lingkaran 30x30 sesuai desain Figma)
+            Dim numSize As Single = 30.0F
+            Dim numY As Single = (Height - numSize) / 2.0F
+            Dim numRect As New RectangleF(Padding.Left, numY, numSize, numSize)
             Dim numBg As Color = If(_selectedScore.HasValue, Color.FromArgb(238, 242, 255), ThemeColors.SubtleBackground)
-            Dim numFg As Color = If(_selectedScore.HasValue, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextMuted)
-            Using numPath As GraphicsPath = CreateRoundedRectPath(numRect, 4.0F)
-                Using brush As New SolidBrush(numBg)
-                    e.Graphics.FillPath(brush, numPath)
-                End Using
+            Dim numFg As Color = If(_selectedScore.HasValue, ThemeColors.PrimarySidebarIndigo, ThemeColors.TextSecondary)
+            Using brush As New SolidBrush(numBg)
+                e.Graphics.FillEllipse(brush, numRect)
             End Using
             TextRenderer.DrawText(
                 e.Graphics,
-                _questionNumber.ToString("00"),
+                _questionNumber.ToString(),
                 _badgeFont,
                 Rectangle.Round(numRect),
                 numFg,
@@ -234,7 +233,7 @@ Namespace Controls
                 _questionText,
                 _questionFont,
                 _questionBounds,
-                ThemeColors.TextHeading,
+                Color.FromArgb(30, 41, 59),
                 TextFormatFlags.Left Or TextFormatFlags.Top Or TextFormatFlags.WordBreak Or TextFormatFlags.TextBoxControl Or TextFormatFlags.NoPrefix)
 
             ' 5 tombol kotak angka [1] [2] [3] [4] [5]
@@ -263,7 +262,7 @@ Namespace Controls
                 End If
 
                 Dim optF As New RectangleF(boxRect.X, boxRect.Y, boxRect.Width - 1, boxRect.Height - 1)
-                Using optPath As GraphicsPath = CreateRoundedRectPath(optF, 6.0F)
+                Using optPath As GraphicsPath = CreateRoundedRectPath(optF, 8.0F)
                     Using optBrush As New SolidBrush(boxFill)
                         e.Graphics.FillPath(optBrush, optPath)
                     End Using
@@ -284,7 +283,7 @@ Namespace Controls
             If _showBottomDivider Then
                 e.Graphics.SmoothingMode = SmoothingMode.Default
                 Using linePen As New Pen(Color.FromArgb(241, 245, 249), 1.0F)
-                    e.Graphics.DrawLine(linePen, Padding.Left, Height - 1, Width - Padding.Right, Height - 1)
+                    e.Graphics.DrawLine(linePen, 0, Height - 1, Width, Height - 1)
                 End Using
             End If
         End Sub

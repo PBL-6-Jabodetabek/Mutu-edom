@@ -67,18 +67,18 @@ Namespace Forms.Mahasiswa
             '
             ' pnlHeader
             '
-            pnlHeader.BackColor = Color.White
+            pnlHeader.BackColor = Color.FromArgb(55, 48, 163)
             pnlHeader.Controls.Add(pnlHeaderNav)
             pnlHeader.Controls.Add(pnlHeaderTop)
             pnlHeader.Dock = DockStyle.Top
             pnlHeader.Location = New Point(0, 0)
             pnlHeader.Name = "pnlHeader"
-            pnlHeader.Size = New Size(1060, 108)
+            pnlHeader.Size = New Size(1280, 76)
             pnlHeader.TabIndex = 0
             '
             ' pnlHeaderTop
             '
-            pnlHeaderTop.BackColor = Color.White
+            pnlHeaderTop.BackColor = Color.FromArgb(55, 48, 163)
             pnlHeaderTop.Controls.Add(pbHeaderProgress)
             pnlHeaderTop.Controls.Add(lblProgressPercent)
             pnlHeaderTop.Controls.Add(lblProgressCount)
@@ -86,26 +86,26 @@ Namespace Forms.Mahasiswa
             pnlHeaderTop.Controls.Add(lblCourseTitle)
             pnlHeaderTop.Controls.Add(lblCourseBadge)
             pnlHeaderTop.Controls.Add(btnBack)
-            pnlHeaderTop.Dock = DockStyle.Top
+            pnlHeaderTop.Dock = DockStyle.Fill
             pnlHeaderTop.Location = New Point(0, 0)
             pnlHeaderTop.Name = "pnlHeaderTop"
-            pnlHeaderTop.Size = New Size(1060, 62)
+            pnlHeaderTop.Size = New Size(1280, 76)
             '
             ' btnBack
             '
             btnBack.BorderColor = Color.Transparent
             btnBack.BorderWidth = 0.0F
-            btnBack.CornerRadius = 6
-            btnBack.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
-            btnBack.ForeColor = Color.FromArgb(54, 60, 177)
-            btnBack.HoverColor = Color.FromArgb(241, 245, 249)
-            btnBack.Location = New Point(24, 15)
+            btnBack.CornerRadius = 8
+            btnBack.Font = New Font("Segoe UI", 12.5!, FontStyle.Bold)
+            btnBack.ForeColor = Color.White
+            btnBack.HoverColor = Color.FromArgb(67, 56, 202)
+            btnBack.Location = New Point(24, 18)
             btnBack.Name = "btnBack"
-            btnBack.NormalColor = Color.White
-            btnBack.PressedColor = Color.FromArgb(226, 232, 240)
-            btnBack.Size = New Size(94, 32)
+            btnBack.NormalColor = Color.FromArgb(55, 48, 163)
+            btnBack.PressedColor = Color.FromArgb(49, 46, 129)
+            btnBack.Size = New Size(40, 40)
             btnBack.TabIndex = 0
-            btnBack.Text = "← Kembali"
+            btnBack.Text = "←"
             '
             ' lblCourseBadge
             '
@@ -120,28 +120,29 @@ Namespace Forms.Mahasiswa
             lblCourseBadge.Text = "MK"
             lblCourseBadge.TextAlign = ContentAlignment.MiddleCenter
             lblCourseBadge.UseMnemonic = False
+            lblCourseBadge.Visible = False
             '
             ' lblCourseTitle
             '
-            lblCourseTitle.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-            lblCourseTitle.AutoEllipsis = True
-            lblCourseTitle.Font = New Font("Segoe UI", 10.5!, FontStyle.Bold)
-            lblCourseTitle.ForeColor = Color.FromArgb(15, 23, 42)
-            lblCourseTitle.Location = New Point(208, 11)
+            lblCourseTitle.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+            lblCourseTitle.AutoSize = True
+            lblCourseTitle.Font = New Font("Segoe UI", 12.0!, FontStyle.Bold)
+            lblCourseTitle.ForeColor = Color.White
+            lblCourseTitle.Location = New Point(76, 15)
             lblCourseTitle.Name = "lblCourseTitle"
-            lblCourseTitle.Size = New Size(560, 22)
+            lblCourseTitle.Size = New Size(176, 21)
             lblCourseTitle.Text = "Nama Mata Kuliah"
             lblCourseTitle.UseMnemonic = False
             '
             ' lblDosenSubtitle
             '
-            lblDosenSubtitle.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-            lblDosenSubtitle.AutoEllipsis = True
-            lblDosenSubtitle.Font = New Font("Segoe UI", 8.5!)
-            lblDosenSubtitle.ForeColor = Color.FromArgb(71, 85, 105)
-            lblDosenSubtitle.Location = New Point(134, 36)
+            lblDosenSubtitle.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+            lblDosenSubtitle.AutoSize = True
+            lblDosenSubtitle.Font = New Font("Segoe UI", 9.75!)
+            lblDosenSubtitle.ForeColor = Color.FromArgb(199, 210, 254)
+            lblDosenSubtitle.Location = New Point(76, 42)
             lblDosenSubtitle.Name = "lblDosenSubtitle"
-            lblDosenSubtitle.Size = New Size(634, 18)
+            lblDosenSubtitle.Size = New Size(72, 17)
             lblDosenSubtitle.Text = "Dosen: -"
             lblDosenSubtitle.UseMnemonic = False
             '
@@ -149,9 +150,9 @@ Namespace Forms.Mahasiswa
             '
             lblProgressCount.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             lblProgressCount.AutoSize = True
-            lblProgressCount.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
-            lblProgressCount.ForeColor = Color.FromArgb(15, 23, 42)
-            lblProgressCount.Location = New Point(806, 12)
+            lblProgressCount.Font = New Font("Consolas", 9.75!, FontStyle.Bold)
+            lblProgressCount.ForeColor = Color.White
+            lblProgressCount.Location = New Point(980, 16)
             lblProgressCount.Name = "lblProgressCount"
             lblProgressCount.Text = "0 / 27 Terisi"
             lblProgressCount.UseMnemonic = False
@@ -160,9 +161,9 @@ Namespace Forms.Mahasiswa
             '
             lblProgressPercent.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             lblProgressPercent.AutoSize = True
-            lblProgressPercent.Font = New Font("Consolas", 9.0!, FontStyle.Bold)
-            lblProgressPercent.ForeColor = Color.FromArgb(54, 60, 177)
-            lblProgressPercent.Location = New Point(998, 12)
+            lblProgressPercent.Font = New Font("Consolas", 9.75!, FontStyle.Bold)
+            lblProgressPercent.ForeColor = Color.FromArgb(199, 210, 254)
+            lblProgressPercent.Location = New Point(1210, 16)
             lblProgressPercent.Name = "lblProgressPercent"
             lblProgressPercent.Text = "0%"
             '
@@ -170,24 +171,25 @@ Namespace Forms.Mahasiswa
             '
             pbHeaderProgress.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             pbHeaderProgress.CornerRadius = 4
-            pbHeaderProgress.FillColor = Color.FromArgb(54, 60, 177)
-            pbHeaderProgress.Location = New Point(806, 36)
+            pbHeaderProgress.FillColor = Color.White
+            pbHeaderProgress.Location = New Point(980, 44)
             pbHeaderProgress.Maximum = 100D
             pbHeaderProgress.Minimum = 0D
             pbHeaderProgress.Name = "pbHeaderProgress"
-            pbHeaderProgress.Size = New Size(230, 10)
-            pbHeaderProgress.TrackColor = Color.FromArgb(241, 245, 249)
+            pbHeaderProgress.Size = New Size(260, 10)
+            pbHeaderProgress.TrackColor = Color.FromArgb(49, 46, 129)
             pbHeaderProgress.Value = 0D
             '
             ' pnlHeaderNav
             '
             pnlHeaderNav.BackColor = Color.FromArgb(248, 250, 252)
             pnlHeaderNav.Controls.Add(flowCategoryNav)
-            pnlHeaderNav.Dock = DockStyle.Fill
-            pnlHeaderNav.Location = New Point(0, 62)
+            pnlHeaderNav.Dock = DockStyle.Bottom
+            pnlHeaderNav.Location = New Point(0, 76)
             pnlHeaderNav.Name = "pnlHeaderNav"
             pnlHeaderNav.Padding = New Padding(24, 6, 24, 6)
-            pnlHeaderNav.Size = New Size(1060, 46)
+            pnlHeaderNav.Size = New Size(1280, 46)
+            pnlHeaderNav.Visible = False
             '
             ' flowCategoryNav
             '
@@ -268,10 +270,10 @@ Namespace Forms.Mahasiswa
             pnlScrollBody.BackColor = Color.FromArgb(248, 250, 252)
             pnlScrollBody.Controls.Add(pnlFormContainer)
             pnlScrollBody.Dock = DockStyle.Fill
-            pnlScrollBody.Location = New Point(0, 108)
+            pnlScrollBody.Location = New Point(0, 76)
             pnlScrollBody.Name = "pnlScrollBody"
-            pnlScrollBody.Padding = New Padding(24, 20, 24, 28)
-            pnlScrollBody.Size = New Size(1060, 672)
+            pnlScrollBody.Padding = New Padding(24, 28, 24, 32)
+            pnlScrollBody.Size = New Size(1280, 764)
             pnlScrollBody.TabIndex = 1
             '
             ' pnlFormContainer
@@ -284,9 +286,9 @@ Namespace Forms.Mahasiswa
             pnlFormContainer.Controls.Add(lblLoadingInfo)
             pnlFormContainer.Controls.Add(pnlScaleLegend)
             pnlFormContainer.Controls.Add(pnlAnonBanner)
-            pnlFormContainer.Location = New Point(50, 20)
+            pnlFormContainer.Location = New Point(40, 28)
             pnlFormContainer.Name = "pnlFormContainer"
-            pnlFormContainer.Size = New Size(960, 480)
+            pnlFormContainer.Size = New Size(1200, 600)
             '
             ' pnlAnonBanner
             '
@@ -301,7 +303,8 @@ Namespace Forms.Mahasiswa
             pnlAnonBanner.FillColor = Color.FromArgb(245, 247, 255)
             pnlAnonBanner.Location = New Point(0, 0)
             pnlAnonBanner.Name = "pnlAnonBanner"
-            pnlAnonBanner.Size = New Size(960, 84)
+            pnlAnonBanner.Size = New Size(1200, 84)
+            pnlAnonBanner.Visible = False
             '
             ' lblAnonTitle
             '
@@ -356,19 +359,19 @@ Namespace Forms.Mahasiswa
             pnlScaleLegend.BorderWidth = 1.0F
             pnlScaleLegend.Controls.Add(lblLegendItems)
             pnlScaleLegend.Controls.Add(lblLegendTitle)
-            pnlScaleLegend.CornerRadius = 10
+            pnlScaleLegend.CornerRadius = 12
             pnlScaleLegend.Dock = DockStyle.Top
             pnlScaleLegend.FillColor = Color.White
-            pnlScaleLegend.Location = New Point(0, 110)
+            pnlScaleLegend.Location = New Point(0, 0)
             pnlScaleLegend.Name = "pnlScaleLegend"
-            pnlScaleLegend.Size = New Size(960, 48)
+            pnlScaleLegend.Size = New Size(1200, 62)
             '
             ' lblLegendTitle
             '
             lblLegendTitle.AutoSize = True
-            lblLegendTitle.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            lblLegendTitle.Font = New Font("Segoe UI", 9.75!, FontStyle.Bold)
             lblLegendTitle.ForeColor = Color.FromArgb(15, 23, 42)
-            lblLegendTitle.Location = New Point(20, 15)
+            lblLegendTitle.Location = New Point(24, 21)
             lblLegendTitle.Name = "lblLegendTitle"
             lblLegendTitle.Text = "KETERANGAN SKALA:"
             lblLegendTitle.UseMnemonic = False
@@ -376,24 +379,25 @@ Namespace Forms.Mahasiswa
             ' lblLegendItems
             '
             lblLegendItems.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-            lblLegendItems.Font = New Font("Segoe UI", 8.75!, FontStyle.Regular)
+            lblLegendItems.Font = New Font("Segoe UI", 9.75!, FontStyle.Regular)
             lblLegendItems.ForeColor = Color.FromArgb(51, 65, 85)
-            lblLegendItems.Location = New Point(162, 14)
+            lblLegendItems.Location = New Point(200, 20)
             lblLegendItems.Name = "lblLegendItems"
-            lblLegendItems.Size = New Size(778, 20)
+            lblLegendItems.Size = New Size(976, 22)
             lblLegendItems.Text = "[1] Sangat Kurang    |    [2] Kurang    |    [3] Cukup    |    [4] Baik    |    [5] Sangat Baik"
             lblLegendItems.TextAlign = ContentAlignment.MiddleRight
             lblLegendItems.UseMnemonic = False
+            lblLegendItems.Visible = False
             '
             ' lblLoadingInfo
             '
             lblLoadingInfo.BackColor = Color.White
             lblLoadingInfo.Dock = DockStyle.Top
-            lblLoadingInfo.Font = New Font("Segoe UI", 9.5!)
+            lblLoadingInfo.Font = New Font("Segoe UI", 11.25!)
             lblLoadingInfo.ForeColor = Color.FromArgb(71, 85, 105)
-            lblLoadingInfo.Location = New Point(0, 172)
+            lblLoadingInfo.Location = New Point(0, 88)
             lblLoadingInfo.Name = "lblLoadingInfo"
-            lblLoadingInfo.Size = New Size(960, 80)
+            lblLoadingInfo.Size = New Size(1200, 96)
             lblLoadingInfo.Text = "Memuat 27 butir instrumen evaluasi..."
             lblLoadingInfo.TextAlign = ContentAlignment.MiddleCenter
             lblLoadingInfo.UseMnemonic = False
@@ -405,9 +409,9 @@ Namespace Forms.Mahasiswa
             pnlSectionsHost.BackColor = Color.Transparent
             pnlSectionsHost.Dock = DockStyle.Top
             pnlSectionsHost.FlowDirection = FlowDirection.TopDown
-            pnlSectionsHost.Location = New Point(0, 252)
+            pnlSectionsHost.Location = New Point(0, 184)
             pnlSectionsHost.Name = "pnlSectionsHost"
-            pnlSectionsHost.Size = New Size(960, 40)
+            pnlSectionsHost.Size = New Size(1200, 40)
             pnlSectionsHost.WrapContents = False
             '
             ' pnlSubmitCard
@@ -417,22 +421,22 @@ Namespace Forms.Mahasiswa
             pnlSubmitCard.Controls.Add(pnlSubmitActions)
             pnlSubmitCard.Controls.Add(lblValidationAlert)
             pnlSubmitCard.Controls.Add(chkIntegrity)
-            pnlSubmitCard.CornerRadius = 10
+            pnlSubmitCard.CornerRadius = 12
             pnlSubmitCard.Dock = DockStyle.Top
             pnlSubmitCard.FillColor = Color.White
-            pnlSubmitCard.Location = New Point(0, 292)
+            pnlSubmitCard.Location = New Point(0, 224)
             pnlSubmitCard.Name = "pnlSubmitCard"
-            pnlSubmitCard.Padding = New Padding(20, 16, 20, 16)
-            pnlSubmitCard.Size = New Size(960, 152)
+            pnlSubmitCard.Padding = New Padding(26, 22, 26, 22)
+            pnlSubmitCard.Size = New Size(1200, 192)
             '
             ' chkIntegrity
             '
             chkIntegrity.Dock = DockStyle.Top
-            chkIntegrity.Font = New Font("Segoe UI", 8.75!, FontStyle.Regular)
+            chkIntegrity.Font = New Font("Segoe UI", 10.75!, FontStyle.Regular)
             chkIntegrity.ForeColor = Color.FromArgb(51, 65, 85)
-            chkIntegrity.Location = New Point(20, 16)
+            chkIntegrity.Location = New Point(26, 22)
             chkIntegrity.Name = "chkIntegrity"
-            chkIntegrity.Size = New Size(920, 40)
+            chkIntegrity.Size = New Size(1148, 52)
             chkIntegrity.TabIndex = 0
             chkIntegrity.Text = "Saya menyatakan telah mengisi instrumen evaluasi dosen ini dengan jujur, objektif, dan penuh tanggung jawab demi peningkatan mutu perkuliahan Politeknik Negeri Jakarta."
             chkIntegrity.UseVisualStyleBackColor = True
@@ -442,12 +446,12 @@ Namespace Forms.Mahasiswa
             lblValidationAlert.BackColor = Color.FromArgb(254, 242, 242)
             lblValidationAlert.BorderStyle = BorderStyle.FixedSingle
             lblValidationAlert.Dock = DockStyle.Top
-            lblValidationAlert.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            lblValidationAlert.Font = New Font("Segoe UI", 10.0!, FontStyle.Bold)
             lblValidationAlert.ForeColor = Color.FromArgb(190, 18, 60)
-            lblValidationAlert.Location = New Point(20, 56)
+            lblValidationAlert.Location = New Point(26, 74)
             lblValidationAlert.Name = "lblValidationAlert"
-            lblValidationAlert.Padding = New Padding(12, 0, 12, 0)
-            lblValidationAlert.Size = New Size(920, 32)
+            lblValidationAlert.Padding = New Padding(14, 0, 14, 0)
+            lblValidationAlert.Size = New Size(1148, 40)
             lblValidationAlert.Text = "Lengkapi seluruh butir pertanyaan terlebih dahulu."
             lblValidationAlert.TextAlign = ContentAlignment.MiddleLeft
             lblValidationAlert.UseMnemonic = False
@@ -460,23 +464,23 @@ Namespace Forms.Mahasiswa
             pnlSubmitActions.Controls.Add(btnCancel)
             pnlSubmitActions.Controls.Add(btnSaveDraft)
             pnlSubmitActions.Dock = DockStyle.Bottom
-            pnlSubmitActions.Location = New Point(20, 90)
+            pnlSubmitActions.Location = New Point(26, 112)
             pnlSubmitActions.Name = "pnlSubmitActions"
-            pnlSubmitActions.Size = New Size(920, 46)
+            pnlSubmitActions.Size = New Size(1148, 58)
             '
             ' btnSaveDraft
             '
             btnSaveDraft.BorderColor = Color.FromArgb(203, 213, 225)
             btnSaveDraft.BorderWidth = 1.0F
-            btnSaveDraft.CornerRadius = 6
-            btnSaveDraft.Font = New Font("Segoe UI", 8.5!, FontStyle.Bold)
+            btnSaveDraft.CornerRadius = 8
+            btnSaveDraft.Font = New Font("Segoe UI", 10.25!, FontStyle.Bold)
             btnSaveDraft.ForeColor = Color.FromArgb(71, 85, 105)
             btnSaveDraft.HoverColor = Color.FromArgb(241, 245, 249)
-            btnSaveDraft.Location = New Point(0, 6)
+            btnSaveDraft.Location = New Point(0, 12)
             btnSaveDraft.Name = "btnSaveDraft"
             btnSaveDraft.NormalColor = Color.White
             btnSaveDraft.PressedColor = Color.FromArgb(226, 232, 240)
-            btnSaveDraft.Size = New Size(134, 36)
+            btnSaveDraft.Size = New Size(166, 44)
             btnSaveDraft.TabIndex = 1
             btnSaveDraft.Text = "Simpan Draf"
             '
@@ -485,30 +489,30 @@ Namespace Forms.Mahasiswa
             btnCancel.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             btnCancel.BorderColor = Color.Transparent
             btnCancel.BorderWidth = 0.0F
-            btnCancel.CornerRadius = 6
-            btnCancel.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
-            btnCancel.ForeColor = Color.FromArgb(71, 85, 105)
+            btnCancel.CornerRadius = 8
+            btnCancel.Font = New Font("Segoe UI", 10.5!, FontStyle.Bold)
+            btnCancel.ForeColor = Color.FromArgb(100, 116, 139)
             btnCancel.HoverColor = Color.FromArgb(241, 245, 249)
-            btnCancel.Location = New Point(642, 6)
+            btnCancel.Location = New Point(800, 12)
             btnCancel.Name = "btnCancel"
             btnCancel.NormalColor = Color.White
             btnCancel.PressedColor = Color.FromArgb(226, 232, 240)
-            btnCancel.Size = New Size(78, 36)
+            btnCancel.Size = New Size(98, 44)
             btnCancel.TabIndex = 2
             btnCancel.Text = "Batal"
             '
             ' btnSubmit
             '
             btnSubmit.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-            btnSubmit.CornerRadius = 6
-            btnSubmit.Font = New Font("Segoe UI", 8.75!, FontStyle.Bold)
+            btnSubmit.CornerRadius = 8
+            btnSubmit.Font = New Font("Segoe UI", 10.5!, FontStyle.Bold)
             btnSubmit.ForeColor = Color.White
             btnSubmit.HoverColor = Color.FromArgb(67, 56, 202)
-            btnSubmit.Location = New Point(730, 6)
+            btnSubmit.Location = New Point(910, 12)
             btnSubmit.Name = "btnSubmit"
             btnSubmit.NormalColor = Color.FromArgb(54, 60, 177)
             btnSubmit.PressedColor = Color.FromArgb(49, 46, 129)
-            btnSubmit.Size = New Size(190, 36)
+            btnSubmit.Size = New Size(238, 44)
             btnSubmit.TabIndex = 3
             btnSubmit.Text = "Kirim Penilaian Edom"
             '
@@ -517,10 +521,10 @@ Namespace Forms.Mahasiswa
             AutoScaleDimensions = New SizeF(7.0!, 15.0!)
             AutoScaleMode = AutoScaleMode.Font
             BackColor = Color.FromArgb(248, 250, 252)
-            ClientSize = New Size(1060, 780)
+            ClientSize = New Size(1280, 840)
             Controls.Add(pnlScrollBody)
             Controls.Add(pnlHeader)
-            MinimumSize = New Size(860, 620)
+            MinimumSize = New Size(960, 660)
             Name = "FormEvaluasiDialog"
             StartPosition = FormStartPosition.CenterParent
             Text = "Formulir Evaluasi Dosen (27 Butir) - Mutu EDOM"
