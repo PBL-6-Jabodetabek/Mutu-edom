@@ -1,97 +1,129 @@
-# Fuzzy Inference Rules — EDOM (Per Kategori: 20 Aturan Aktif + 5 Aturan Kombinasi Diarsipkan)
+# Fuzzy Inference Rules — EDOM (Hierarchical Mamdani FIS: 75 Aturan, 4 Input → 1 Output)
 
-Status Aturan: **20 Aturan Aktif (`#1–#20`)** (**Layer 1:** 20 aturan Mamdani per kategori), dan **5 Aturan Kombinasi (`#21–#25`) Diarsipkan sementara** (`enabled = False` pada `Mutu/Python/fuzzy_mamdani_edom.py`).
+Arsitektur aktif: **Hierarchical Mamdani Fuzzy Inference System (HFS)** dengan **4 variabel input** (`Pedagogik`, `Profesional`, `Kepribadian`, `Sosial`), **2 variabel antara** (`Kompetensi_Akademik`, `Kompetensi_Karakter`), dan **1 variabel output tunggal** (`Kinerja_EDOM`), diimplementasikan di `Mutu/Python/fuzzy_mamdani_edom.py`.
 
-1. **Layer 1 (`#1–#20`, Aktif)**: 4 modul Mamdani independen (masing-masing 5 aturan). Setiap kategori menerima rata-rata Likert mentah (`1–5`) dan menghasilkan skor crisp kategori $z^{\ast}_k \in [26.67, 93.33]$ via Mamdani (`min`/`max`) + Centroid (`[20, 100]`), lalu menghasilkan skor akhir EDOM $\bar{z}$.
-2. **Layer 2 (`#21–#25`, Diarsipkan / Nonaktif)**: 5 aturan eksplisit berbasis mayoritas ($\ge 3$ dari 4 kategori) atas term linguistik crisp hasil Layer 1. Saat ini dinonaktifkan (`enabled = False`), sehingga skor akhir EDOM langsung menggunakan $\bar{z}$ tanpa penyesuaian *floor*/*cap*.
-
-$$
-\bar{z} = \frac{z^{\ast}_{\text{Pedagogik}} + z^{\ast}_{\text{Profesional}} + z^{\ast}_{\text{Kepribadian}} + z^{\ast}_{\text{Sosial}}}{4}
-$$
-
----
-
-## Layer 1 — Daftar 20 Aturan Inferensi Mamdani Per Kategori (`#1–#20`)
-
-| Rule | Kategori | Kondisi Input (IF) | Konsekuen Output (THEN) |
-| :---: | :--- | :--- | :--- |
-| #1 | Pedagogik | Input_Pedagogik IS `Sangat_Kurang` | Output_Pedagogik IS `Sangat_Kurang` |
-| #2 | Pedagogik | Input_Pedagogik IS `Kurang` | Output_Pedagogik IS `Kurang` |
-| #3 | Pedagogik | Input_Pedagogik IS `Cukup` | Output_Pedagogik IS `Cukup` |
-| #4 | Pedagogik | Input_Pedagogik IS `Baik` | Output_Pedagogik IS `Baik` |
-| #5 | Pedagogik | Input_Pedagogik IS `Sangat_Baik` | Output_Pedagogik IS `Sangat_Baik` |
-| #6 | Profesional | Input_Profesional IS `Sangat_Kurang` | Output_Profesional IS `Sangat_Kurang` |
-| #7 | Profesional | Input_Profesional IS `Kurang` | Output_Profesional IS `Kurang` |
-| #8 | Profesional | Input_Profesional IS `Cukup` | Output_Profesional IS `Cukup` |
-| #9 | Profesional | Input_Profesional IS `Baik` | Output_Profesional IS `Baik` |
-| #10 | Profesional | Input_Profesional IS `Sangat_Baik` | Output_Profesional IS `Sangat_Baik` |
-| #11 | Kepribadian | Input_Kepribadian IS `Sangat_Kurang` | Output_Kepribadian IS `Sangat_Kurang` |
-| #12 | Kepribadian | Input_Kepribadian IS `Kurang` | Output_Kepribadian IS `Kurang` |
-| #13 | Kepribadian | Input_Kepribadian IS `Cukup` | Output_Kepribadian IS `Cukup` |
-| #14 | Kepribadian | Input_Kepribadian IS `Baik` | Output_Kepribadian IS `Baik` |
-| #15 | Kepribadian | Input_Kepribadian IS `Sangat_Baik` | Output_Kepribadian IS `Sangat_Baik` |
-| #16 | Sosial | Input_Sosial IS `Sangat_Kurang` | Output_Sosial IS `Sangat_Kurang` |
-| #17 | Sosial | Input_Sosial IS `Kurang` | Output_Sosial IS `Kurang` |
-| #18 | Sosial | Input_Sosial IS `Cukup` | Output_Sosial IS `Cukup` |
-| #19 | Sosial | Input_Sosial IS `Baik` | Output_Sosial IS `Baik` |
-| #20 | Sosial | Input_Sosial IS `Sangat_Baik` | Output_Sosial IS `Sangat_Baik` |
+```mermaid
+flowchart LR
+    P["Pedagogik (1..5)"] --> S1A["FIS Tahap 1A\n25 Aturan (#1-#25)"]
+    R["Profesional (1..5)"] --> S1A
+    K["Kepribadian (1..5)"] --> S1B["FIS Tahap 1B\n25 Aturan (#26-#50)"]
+    S["Sosial (1..5)"] --> S1B
+    S1A -->|"mu_Akademik"| S2["FIS Tahap 2\n25 Aturan (#51-#75)"]
+    S1B -->|"mu_Karakter"| S2
+    S2 --> OUT["1 Output Tunggal: Kinerja_EDOM\nCentroid [20..100] -> 26.67..93.33"]
+```
 
 ---
 
-## Arsip: Layer 2 — 5 Aturan Kombinasi Mayoritas (`#21–#25`) [Diarsipkan / Nonaktif]
+## Ringkasan Basis Aturan (Total 75 Aturan Lengkap, Zero Dead-Zone)
 
-> **Status Arsip:** Seluruh 5 aturan kombinasi (`#21–#25`) saat ini **diarsipkan (`enabled = False`)** di `Mutu/Python/fuzzy_mamdani_edom.py`. Selama diarsipkan, penilaian aktif hanya menjalankan 20 aturan Layer 1 (`#1–#20`) dan langsung menggunakan skor rata-rata 4 kategori ($\bar{z}$) sebagai skor akhir EDOM. Untuk mengaktifkan kembali di masa mendatang, ubah `enabled` menjadi `True` pada `COMBINATION_RULES`.
+- **Tahap 1A (`#1–#25`, 25 aturan):** `IF Pedagogik IS ... AND Profesional IS ... THEN Kompetensi_Akademik IS ...`
+- **Tahap 1B (`#26–#50`, 25 aturan):** `IF Kepribadian IS ... AND Sosial IS ... THEN Kompetensi_Karakter IS ...`
+- **Tahap 2 (`#51–#75`, 25 aturan):** `IF Kompetensi_Akademik IS ... AND Kompetensi_Karakter IS ... THEN Kinerja_EDOM IS ...`
 
-Masukan Layer 2 adalah keempat **term kategori crisp** hasil pemetaan $z^{\ast}_k$ pada tabel batas terkalibrasi (`Sangat_Baik >= 82.38`, `Baik >= 70.00`, `Cukup >= 50.00`, `Kurang >= 37.62`, `Sangat_Kurang < 37.62`). Definisikan jumlah kategori per tingkat:
+> **Catatan Propagasi Fuzzy-ke-Fuzzy:** Tahap 1A dan 1B meneruskan derajat keanggotaan fuzzy ($\mu_{\text{Akademik}}$ dan $\mu_{\text{Karakter}}$) **langsung** ke Tahap 2 via operator `MIN` (AND) dan `MAX` (agregasi), tanpa defuzzifikasi perantara. Hanya ada **1 kali Defuzzifikasi Centroid** pada output tunggal `Kinerja_EDOM` (`[20, 100]`), sehingga tidak terjadi penyusutan rentang ganda dan titik kalibrasi (`26.67 – 93.33`) tetap terjaga penuh.
 
-- `n(Sangat_Baik)`: jumlah kategori berpredikat `Sangat_Baik`
-- `n(>= Baik)`, `n(>= Cukup)`: jumlah kategori minimal pada tingkat tersebut
-- `n(<= Kurang)`, `n(<= Sangat_Kurang)`: jumlah kategori maksimal pada tingkat tersebut
-
-| Rule | Kondisi (IF) | Konsekuen (THEN) | Batas Skor | Status |
-| :---: | :--- | :--- | :---: | :--- |
-| #21 | `n(Sangat_Baik) >= 3` (minimal 3 kategori `Sangat_Baik`) | EDOM minimal `Sangat_Baik` (*floor*) | `>= 82.38` | **Wajib (arahan dosen)** |
-| #22 | `n(>= Baik) >= 3` (minimal 3 kategori `Baik` atau lebih) | EDOM minimal `Baik` (*floor*) | `>= 70.00` | Usulan (konfirmasi dosen) |
-| #23 | `n(>= Cukup) >= 3` (minimal 3 kategori `Cukup` atau lebih) | EDOM minimal `Cukup` (*floor*) | `>= 50.00` | Usulan (konfirmasi dosen) |
-| #24 | `n(<= Kurang) >= 3` (minimal 3 kategori `Kurang` atau lebih rendah) | EDOM maksimal `Kurang` (*cap*) | `<= 49.99` | Usulan (konfirmasi dosen) |
-| #25 | `n(<= Sangat_Kurang) >= 3` (minimal 3 kategori `Sangat_Kurang`) | EDOM maksimal `Sangat_Kurang` (*cap*) | `<= 37.61` | Usulan (konfirmasi dosen) |
-
-### Mekanisme & Alasan Bentuk Floor / Cap
-- **Mengapa *floor* dan *cap* (bukan *exact-match*)**: Aturan `#21` menerapkan arahan *"jika 3 kategori Sangat Baik, hasil akhir Sangat Baik apapun kategori ke-4"*, dan `#22–#25` memperluas logika mayoritas yang sama pada tingkat lain. Penggunaan *floor*/*cap* menjamin aturan tidak pernah menurunkan dosen yang skor dasarnya sudah lebih tinggi dan tidak pernah menaikkan dosen yang skor dasarnya sudah lebih rendah.
-- **Evaluasi**:
-  1. Hitung skor dasar $\bar{z}$ dan keempat term kategori dari $z^{\ast}_k$.
-  2. Kumpulkan seluruh *floor* dan *cap* yang terpicu; ambil *floor* tertinggi atau *cap* terendah (keduanya tidak pernah terpicu bersamaan karena masing-masing butuh 3 dari 4 kategori).
-  3. Sesuaikan skor ke dalam rentang aturan yang terpicu:
-     - *Floor* ($F$): $z_{\text{final}} = \max(\bar{z},\ \text{batas bawah}(F))$ dengan batas bawah `Sangat_Baik = 82.38`, `Baik = 70.00`, `Cukup = 50.00`.
-     - *Cap* ($C$): $z_{\text{final}} = \min(\bar{z},\ \text{batas atas}(C))$ dengan batas atas `Kurang = 49.99`, `Sangat_Kurang = 37.61` ($\text{batas bawah term berikutnya} - 0.01$).
-  4. Jika tidak ada aturan kombinasi yang terpicu, $z_{\text{final}} = \bar{z}$.
-  5. Turunkan Predikat & Huruf Mutu akhir dari $z_{\text{final}}$ agar skor dan huruf mutu selalu konsisten.
-- **Deskripsi Teknis Jujur**: Layer 1 adalah inferensi fuzzy Mamdani; Layer 2 adalah basis aturan hierarkis berbasis kondisi jumlah (*count-based*) atas term linguistik crisp hasil Layer 1 (bukan atas derajat keanggotaan fuzzy).
-- **Catatan Dampak**: Pada data realistis (rata-rata kategori sekitar `3.4–5.0`), aturan kombinasi hanya mengubah huruf mutu pada sekitar `~1%` kasus (umumnya naik). Aturan `#24` dan `#25` dapat **menurunkan** huruf mutu (misalnya `(2, 2, 2, 5)` turun dari `C / 53.33` menjadi `D / 49.99`), sehingga implementasi menyimpan flag `enabled` per aturan agar `#22–#25` dapat diaktifkan/dinonaktifkan sesuai konfirmasi dosen.
+Singkatan term input/antara: `SK` = Sangat Kurang, `K` = Kurang, `C` = Cukup, `B` = Baik, `SB` = Sangat Baik.
 
 ---
 
-## Arsip: Tabel Skenario Referensi & Verifikasi Layer 2 (16 Kasus Uji)
+## Tahap 1A — Matriks Kompetensi Akademik (`#1–#25`)
+**Input:** `Pedagogik` (baris) × `Profesional` (kolom) → **Output Antara:** `Kompetensi_Akademik`
 
-> **Catatan:** Kolom `Final EDOM (Layer 2 Arsip)` adalah referensi saat aturan `#21–#25` diaktifkan. Pada konfigurasi aktif saat ini (20 aturan), skor yang dipakai adalah kolom **Base $\bar{z}$**.
+Prinsip domain:
+- **Pedagogik** memiliki *tie-break* `+1` level pada sel asimetris (mis. `(C, K) → C` vs `(K, C) → K`); bersama prioritas Tahap 2 menghasilkan efek terukur `(4,4,3,3) → 80.00 (B)` vs `(3,3,4,4) → 60.00 (C)`.
+- **Penalti ketimpangan (batas atas per-sel):** jika salah satu bernilai `SK`, hasil tidak pernah bisa `Baik` apalagi `Sangat_Baik` (maksimal `Cukup` saat lawannya `SB`).
+- **Revisi Opsi A pada baris `B`:** `#18 (B, C): B → C` dan `#20 (B, SB): B → SB` untuk menyempitkan plateau di sekitar `(4, 4, 4, 4)`.
 
-Masukan `(Pedagogik, Profesional, Kepribadian, Sosial)` pada skala Likert `1–5`:
+| Pedagogik \ Profesional | `SK` | `K` | `C` | `B` | `SB` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`SK`** | `#1: SK` | `#2: SK` | `#3: K` | `#4: K` | `#5: C` |
+| **`K`** | `#6: SK` | `#7: K` | `#8: K` | `#9: C` | `#10: C` |
+| **`C`** | `#11: K` | `#12: C` | `#13: C` | `#14: C` | `#15: B` |
+| **`B`** | `#16: K` | `#17: C` | `#18: C` | `#19: B` | `#20: SB` |
+| **`SB`** | `#21: C` | `#22: C` | `#23: B` | `#24: SB` | `#25: SB` |
 
-| Input `(Ped, Pro, Kep, Sos)` | Base $\bar{z}$ (Grade) | Aturan Layer 2 Terpicu | Final EDOM ($z_{\text{final}}$) | Final Grade |
-| :--- | :---: | :--- | :---: | :---: |
-| `5, 5, 5, 1` | `76.67` (B) | `#21, #22, #23` | **`82.38`** | **`A`** |
-| `5, 5, 5, 2` | `80.00` (B) | `#21, #22, #23` | **`82.38`** | **`A`** |
-| `4.6, 4.6, 4.6, 1` | `69.30` (C) | `#21, #22, #23` | **`82.38`** | **`A`** |
-| `4.5, 4.5, 4.5, 1` | `68.45` (C) | `#21, #22, #23` | **`82.38`** | **`A`** |
-| `4.4, 4.4, 4.4, 5` | `84.46` (A) | `#22, #23` | **`84.46`** | **`A`** |
-| `4.0, 4.0, 4.0, 1` | `66.67` (C) | `#22, #23` | **`70.00`** | **`B`** |
-| `3.0, 3.0, 3.0, 5` | `68.33` (C) | `#23` | **`68.33`** | **`C`** |
-| `2.5, 2.5, 2.5, 1` | `44.17` (D) | `#23` | **`50.00`** | **`C`** |
-| `5, 5, 2, 2` | `66.67` (C) | *(tidak ada)* | **`66.67`** | **`C`** |
-| `2, 2, 2, 5` | `53.33` (C) | `#24` | **`49.99`** | **`D`** |
-| `1.2, 1.2, 1.2, 5` | `48.16` (D) | `#24, #25` | **`37.61`** | **`E`** |
-| `4.66, 4.63, 4.67, 4.67` | `84.31` (A) | `#21, #22, #23` | **`84.31`** | **`A`** |
-| `3.5, 4.0, 3.8, 3.2` | `72.50` (B) | `#22, #23` | **`72.50`** | **`B`** |
-| `1.8, 2.4, 2.0, 2.5` | `44.50` (D) | `#24` | **`44.50`** | **`D`** |
-| `5, 5, 5, 5` | `93.33` (A) | `#21, #22, #23` | **`93.33`** | **`A`** |
-| `1, 1, 1, 1` | `26.67` (E) | `#24, #25` | **`26.67`** | **`E`** |
+---
+
+## Tahap 1B — Matriks Kompetensi Karakter (`#26–#50`)
+**Input:** `Kepribadian` (baris) × `Sosial` (kolom) → **Output Antara:** `Kompetensi_Karakter`
+
+Prinsip domain:
+- **Kepribadian** (etika, integritas, keteladanan) memiliki *tie-break* `+1` level dibanding Sosial pada sel asimetris (mis. `(C, K) → C` vs `(K, C) → K`).
+- **Batas atas per-sel etika:** jika `Kepribadian = SK`, meskipun `Sosial = SB`, `Kompetensi_Karakter` tetap tertahan di `Kurang` (`#30`).
+- **Revisi Opsi A pada baris `B` (konsisten dengan Tahap 1A):** `#43 (B, C): B → C` dan `#45 (B, SB): B → SB`.
+
+| Kepribadian \ Sosial | `SK` | `K` | `C` | `B` | `SB` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`SK`** | `#26: SK` | `#27: SK` | `#28: K` | `#29: K` | `#30: K` |
+| **`K`** | `#31: SK` | `#32: K` | `#33: K` | `#34: C` | `#35: C` |
+| **`C`** | `#36: K` | `#37: C` | `#38: C` | `#39: C` | `#40: B` |
+| **`B`** | `#41: K` | `#42: C` | `#43: C` | `#44: B` | `#45: SB` |
+| **`SB`** | `#46: C` | `#47: C` | `#48: B` | `#49: SB` | `#50: SB` |
+
+---
+
+## Tahap 2 — Matriks Output Tunggal `Kinerja_EDOM` (`#51–#75`)
+**Input:** `Kompetensi_Akademik` (baris) × `Kompetensi_Karakter` (kolom) → **Output Tunggal:** `Kinerja_EDOM`
+
+Label Keputusan Output Tunggal (`Kinerja_EDOM` pada domain `[20, 100]`):
+- **`E`** (`< 37.62`, min `26.67`): **Perlu Pembinaan Khusus** *(predikat UI: Sangat Kurang)*
+- **`D`** (`37.62 – 49.99`): **Perlu Evaluasi** *(predikat UI: Kurang)*
+- **`C`** (`50.00 – 69.99`): **Memenuhi Standar** *(predikat UI: Cukup)*
+- **`B`** (`70.00 – 82.37`): **Berkinerja Baik** *(predikat UI: Baik)*
+- **`A`** (`>= 82.38`, maks `93.33`): **Sangat Berprestasi** *(predikat UI: Sangat Baik)*
+
+Prinsip domain:
+- **Prioritas Akademik (`+1` level *tie-break*):** `(B, C) → B` (`#68`) sedangkan `(C, B) → C` (`#64`), sehingga `(4,4,3,3) → 80.00 (B)` vs `(3,3,4,4) → 60.00 (C)`.
+- **Batas atas per-sel di matriks Tahap 2 (bukan mekanisme *post-processing* terpisah):**
+  - Kolom `Karakter = SK` dibatasi maksimal `Memenuhi Standar (C)` (`#71`) meskipun `Akademik = SB`.
+  - Baris `Akademik = SK` dibatasi maksimal `Perlu Evaluasi (D)` (`#55`) meskipun `Karakter = SB`.
+- **Revisi sel `#70 (B, SB): B → A (SB)`:** agar peningkatan `Kompetensi_Karakter` ke `SB` saat `Kompetensi_Akademik = B` tercermin pada output akhir (`(4,4,5,4)` dan `(4,4,4,5)` naik dari `80.00` ke `93.33`).
+
+| Akademik \ Karakter | `SK` | `K` | `C` | `B` | `SB` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`SK`** | `#51: E` | `#52: E` | `#53: E` | `#54: D` | `#55: D` |
+| **`K`** | `#56: E` | `#57: D` | `#58: D` | `#59: C` | `#60: C` |
+| **`C`** | `#61: D` | `#62: C` | `#63: C` | `#64: C` | `#65: B` |
+| **`B`** | `#66: D` | `#67: C` | `#68: B` | `#69: B` | `#70: A` |
+| **`SB`** | `#71: C` | `#72: C` | `#73: B` | `#74: A` | `#75: A` |
+
+---
+
+## Skenario Uji Verifikasi (Non-Linearitas & Perbedaan dari Rata-rata)
+
+| Kasus Uji `(Ped, Pro, Kep, Sos)` | Rata-rata Linear (`×20`) | Tahap 1 (`Akad`, `Kar`) | Output Tunggal `Kinerja_EDOM` | Huruf & Keputusan Mutu |
+| :--- | :---: | :---: | :---: | :--- |
+| `5.0, 5.0, 5.0, 5.0` | `100.00` | `93.33`, `93.33` | **`93.33`** | **`A`** — Sangat Berprestasi |
+| `4.0, 4.0, 4.0, 4.0` | `80.00` | `80.00`, `80.00` | **`80.00`** | **`B`** — Berkinerja Baik |
+| `3.0, 3.0, 3.0, 3.0` | `60.00` | `60.00`, `60.00` | **`60.00`** | **`C`** — Memenuhi Standar |
+| `1.0, 1.0, 1.0, 1.0` | `20.00` | `26.67`, `26.67` | **`26.67`** | **`E`** — Perlu Pembinaan Khusus |
+| `5.0, 5.0, 1.0, 1.0` *(Veto Karakter)* | `60.00` | `93.33`, `26.67` | **`60.00`** | **`C`** — Memenuhi Standar |
+| `1.0, 1.0, 5.0, 5.0` *(Veto Akademik)* | `60.00` | `26.67`, `93.33` | **`40.00`** | **`D`** — Perlu Evaluasi |
+| `4.0, 4.0, 3.0, 3.0` *(Prioritas Akademik)* | `70.00` | `80.00`, `60.00` | **`80.00`** | **`B`** — Berkinerja Baik |
+| `3.0, 3.0, 4.0, 4.0` *(Prioritas Karakter)* | `70.00` | `60.00`, `80.00` | **`60.00`** | **`C`** — Memenuhi Standar |
+| `5.0, 5.0, 1.0, 5.0` *(Etika SK, Sosial SB)* | `80.00` | `93.33`, `40.00` | **`60.00`** | **`C`** — Memenuhi Standar |
+| `3.7220, 3.9375, 4.0835, 3.7500` *(Sample)* | `77.47` | `73.70`, `74.28` | **`73.77`** | **`B`** — Berkinerja Baik |
+
+---
+
+## Known Limitation: Plateau di Mid-Range
+
+Karena basis aturan menggunakan **diskretisasi 5×5** (5 term per variabel), beberapa sel bertetangga pada satu baris atau kolom tetap harus memetakan ke term output yang sama agar sifat **monotonisitas** dan **prioritas *tie-break*** terjaga. Akibatnya, terdapat area datar (*plateau*) parsial pada *mid-range*, misalnya dari `(4,4,4,4)` → `80.00`, menurunkan `Kepribadian` atau `Sosial` dari `4 → 3` masih menghasilkan `80.00` karena sel Tahap 2 `(B, C) → B` (`#68`) dipertahankan untuk menjaga *tie-break* Akademik `(4,4,3,3) → 80.00` vs `(3,3,4,4) → 60.00`.
+
+### Hasil Sensitivity Test (1.296 Titik Grid, `Δ = ±0.5`, Ambang `≥ 0.5` Poin)
+
+Perbandingan sebelum vs sesudah revisi minimal 5 sel (`#18`, `#20`, `#43`, `#45`, `#70`):
+
+| Input | Sebelum (Naik) | Sesudah (Naik) | Sebelum (Turun) | Sesudah (Turun) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Pedagogik** | `44.52%` | **`45.76%`** | `47.92%` | **`51.85%`** |
+| **Profesional** | `44.37%` | **`47.53%`** | `39.81%` | **`44.98%`** |
+| **Kepribadian** | `34.95%` | **`35.49%`** | `38.58%` | **`40.12%`** |
+| **Sosial** | `30.32%` | **`33.41%`** | `29.55%` | **`35.80%`** |
+
+Dampak pada titik `(4,4,4,4)` (`80.00`):
+- `Profesional`: `3 → 4 → 5` kini menghasilkan **`60.00 → 80.00 → 93.33`** *(sebelumnya `80 → 80 → 80`)*.
+- `Kepribadian` & `Sosial`: `3 → 4 → 5` kini menghasilkan **`80.00 → 80.00 → 93.33`** *(sebelumnya `80 → 80 → 80`)*.
+
+*Future work:* validasi kalibrasi matriks terhadap 30–50 kasus uji pakar/dosen (di luar ruang lingkup revisi saat ini).

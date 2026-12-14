@@ -102,7 +102,7 @@ Namespace Models
     End Class
 
     ''' <summary>
-    ''' Hasil keluaran crisp &amp; kategori mutu dari mesin inferensi Fuzzy Mamdani (20 aturan aktif per kategori; aturan kombinasi Layer 2 diarsipkan).
+    ''' Hasil keluaran crisp &amp; kategori mutu dari mesin inferensi Fuzzy Mamdani (75 aturan Hierarchical Mamdani: 25+25+25).
     ''' </summary>
     Public Class FuzzyEdomEvaluationResult
         Public Property Id As Integer
@@ -151,7 +151,7 @@ Namespace Models
     End Class
 
     ''' <summary>
-    ''' Jejak lengkap satu kali proses Fuzzy Mamdani (fuzzifikasi, 20 aturan aktif Layer 1, arsip Layer 2 jika aktif, kurva agregasi, dan centroid).
+    ''' Jejak lengkap satu kali proses Fuzzy Mamdani (fuzzifikasi, 75 aturan Hierarchical Mamdani 25+25+25, kurva agregasi output tunggal, dan centroid).
     ''' </summary>
     Public Class FuzzyMamdaniTraceResult
         Public Property BaseScore As Decimal

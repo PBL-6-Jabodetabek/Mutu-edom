@@ -2,7 +2,7 @@
 
 **Mutu** is a Windows desktop application built with **.NET 8 Windows Forms (VB.NET)**, **PostgreSQL**, and a **Python 3 Mamdani Fuzzy Inference Engine** for managing university lecturer evaluations (*Evaluasi Dosen Oleh Mahasiswa / EDOM*) and department administrator.
 
-Instead of relying on flat arithmetic averages that can mask critical teaching weaknesses, Mutu evaluates 27 Likert-scale indicators grouped into 4 competency pillars (**Pedagogik**, **Profesional**, **Kepribadian**, **Sosial**) using a **20-rule per-category Mamdani Fuzzy Inference System** (with 5 archived Layer 2 majority rules) while enforcing **100% student anonymity by database design**.
+Instead of relying on flat arithmetic averages that can mask critical teaching weaknesses, Mutu evaluates 27 Likert-scale indicators grouped into 4 competency pillars (**Pedagogik**, **Profesional**, **Kepribadian**, **Sosial**) using a **75-rule Hierarchical Mamdani Fuzzy Inference System (25 + 25 + 25, 4 inputs → 1 single output)** while enforcing **100% student anonymity by database design**.
 
 ---
 
@@ -20,7 +20,7 @@ Instead of relying on flat arithmetic averages that can mask critical teaching w
 ### 3. Portal Admin
 - **Beranda Administrator**: Jurusan KPIs, 4-pillar competency aggregation, active period monitor, and real-time class monitoring table.
 - **Master Data Management**: Full CRUD management for **Dosen**, **Mahasiswa**, **Mata Kuliah**, and **Kelas Perkuliahan** with live search, filtering, 10-row pagination (shown automatically when records exceed 10), and XLS/CSV export.
-- **Rekapitulasi EDOM & Fuzzy Simulator**: Cross-semester 20-rule Mamdani evaluation recap showing raw Likert and final Fuzzy category/EDOM scores, 27-indicator class drill-down, and an interactive **Visualisasi Fuzzy Mamdani** window where admins can adjust the 4 pillar inputs live to inspect fuzzification curves, fired rules, and Centroid defuzzification.
+- **Rekapitulasi EDOM & Fuzzy Simulator**: Cross-semester 75-rule Hierarchical Mamdani evaluation recap showing raw Likert pillar indices and single final Fuzzy `Kinerja_EDOM` score, 27-indicator class drill-down, and an interactive **Visualisasi Fuzzy Mamdani** window where admins can adjust the 4 pillar inputs live to inspect fuzzification curves, fired rules across Stage 1A/1B/2, and single Centroid defuzzification.
 
 ---
 
@@ -42,7 +42,7 @@ Mutu-edom/
 ├── Mutu.sln                              # .NET solution file
 ├── README.md                             # Project overview & run guide
 ├── fuzzy_mamdani_architecture.md         # Detailed Mamdani fuzzification & Python bridge guide
-├── fuzzy_edom_rules.md                   # 20 active per-category Mamdani rules + 5 archived Layer 2 rules
+├── fuzzy_edom_rules.md                   # 75-rule Hierarchical Mamdani specification (3 x 5x5 matrices)
 ├── design_input_output_pbl_fuzzy_edom.md # Input/output fuzzy design specification
 ├── database/
 │   ├── migrations/
@@ -143,7 +143,7 @@ $env:MUTU_DB_CONN = "Host=localhost;Port=5432;Database=mutu_edom;Username=postgr
 
 ### Step 4: Verify the Python Fuzzy Engine
 
-Run the built-in self-test to confirm Python 3 can verify all 20 active Mamdani rules (with 5 archived Layer 2 rules) and compute Mamdani Centroid scores:
+Run the built-in self-test to confirm Python 3 can verify all 75 Hierarchical Mamdani rules (`25 + 25 + 25`), monotonicity, sensitivity sweep, and single Centroid scores:
 
 ```bash
 python Mutu/Python/fuzzy_mamdani_edom.py --self-test
@@ -176,7 +176,7 @@ If you ran the seeders in Step 3:
 ## Further Documentation
 
 - **[Mamdani Fuzzification & Python Bridge Architecture](fuzzy_mamdani_architecture.md)** - Detailed explanation of why Mamdani fuzzy inference is used instead of flat scoring, mathematical equations, worked trace example, and exact file mapping (`fuzzy_mamdani_edom.py` ↔ `FuzzyMamdaniService.vb`).
-- **[Fuzzy EDOM Rules (20 Active + 5 Archived)](fuzzy_edom_rules.md)** - Per-category Mamdani rule base (`#1–#20`) and archived Layer 2 majority combination rules (`#21–#25`).
+- **[Fuzzy EDOM Rules (75-Rule Hierarchical Mamdani)](fuzzy_edom_rules.md)** - Complete 3-matrix (`25 + 25 + 25`) Hierarchical Mamdani rule base (`#1–#75`), non-linear verification scenarios, and sensitivity analysis.
 - **[Fuzzy Input/Output Design Spec](design_input_output_pbl_fuzzy_edom.md)** - Membership function and domain design reference.
 
 ---
