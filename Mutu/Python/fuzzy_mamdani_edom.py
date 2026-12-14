@@ -134,7 +134,7 @@ _STAGE1A_MATRIX: Tuple[Tuple[str, ...], ...] = (
     ("SK", "SK", "K",  "K",  "C"),   # Ped = SK
     ("SK", "K",  "K",  "C",  "C"),   # Ped = K
     ("K",  "C",  "C",  "C",  "B"),   # Ped = C
-    ("K",  "C",  "B",  "B",  "B"),   # Ped = B
+    ("K",  "C",  "C",  "B",  "SB"),  # Ped = B  (revisi Opsi A: #18 B->C, #20 B->SB)
     ("C",  "C",  "B",  "SB", "SB"),  # Ped = SB
 )
 
@@ -145,19 +145,18 @@ _STAGE1B_MATRIX: Tuple[Tuple[str, ...], ...] = (
     ("SK", "SK", "K",  "K",  "K"),   # Kep = SK
     ("SK", "K",  "K",  "C",  "C"),   # Kep = K
     ("K",  "C",  "C",  "C",  "B"),   # Kep = C
-    ("K",  "C",  "B",  "B",  "B"),   # Kep = B
+    ("K",  "C",  "C",  "B",  "SB"),  # Kep = B  (revisi Opsi A: #43 B->C, #45 B->SB)
     ("C",  "C",  "B",  "SB", "SB"),  # Kep = SB
 )
 
 # Stage 2 Matrix: Kompetensi_Akademik (rows) x Kompetensi_Karakter (cols) -> Kinerja_EDOM (#51..#75)
-# Academic competence carries primary weight; Character SK vetoes high grades (max Memenuhi Standar / C);
-# Academic SK caps final performance at Perlu Evaluasi / D even when Character is SB.
+# Academic competence carries primary weight; per-cell upper bounds cap Character SK at C and Academic SK at D.
 _STAGE2_MATRIX: Tuple[Tuple[str, ...], ...] = (
     # Kar: SK    K     C     B     SB
     ("SK", "SK", "SK", "K",  "K"),   # Akad = SK
     ("SK", "K",  "K",  "C",  "C"),   # Akad = K
     ("K",  "C",  "C",  "C",  "B"),   # Akad = C
-    ("K",  "C",  "B",  "B",  "B"),   # Akad = B
+    ("K",  "C",  "B",  "B",  "SB"),  # Akad = B  (revisi #70 B->SB agar Karakter=SB membedakan skor di atas Baik)
     ("C",  "C",  "B",  "SB", "SB"),  # Akad = SB
 )
 
