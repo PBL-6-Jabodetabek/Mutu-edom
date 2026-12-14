@@ -9,10 +9,10 @@ Imports Mutu.Services
 Namespace Forms.Common
 
     ''' <summary>
-    ''' Dialog visualisasi lengkap proses Inferensi Fuzzy Mamdani (Python engine):
+    ''' Dialog visualisasi lengkap proses Inferensi Hierarchical Fuzzy Mamdani (Python engine, 75 aturan):
     ''' 1) Grafik fuzzifikasi 4 variabel input (Likert 1-5),
-    ''' 2) Grafik agregasi output &amp; defuzzifikasi Centroid (EDOM 20-100),
-    ''' 3) Tabel aturan Mamdani aktif yang terpicu dari 20 aturan per kategori (5 aturan kombinasi #21-#25 diarsipkan).
+    ''' 2) Grafik agregasi output tunggal Kinerja EDOM &amp; defuzzifikasi Centroid (20-100),
+    ''' 3) Tabel aturan Mamdani aktif yang terpicu dari 75 aturan (Tahap 1A: #1-#25, Tahap 1B: #26-#50, Tahap 2: #51-#75).
     ''' </summary>
     Public Class FuzzyVisualizationDialog
 
@@ -114,7 +114,7 @@ Namespace Forms.Common
             AppBranding.ApplyFormIcon(Me)
 
             If _hasRealData Then
-                lblSubtitle.Text = $"{_contextSubtitle} | Mesin Python Mamdani (20 Aturan Aktif Per Kategori, Rata-rata Centroid 20-100)"
+                lblSubtitle.Text = $"{_contextSubtitle} | Hierarchical Mamdani FIS (75 Aturan: 25+25+25 -> 1 Output Kinerja EDOM, Centroid 20-100)"
             Else
                 lblSubtitle.Text = $"{_contextSubtitle} | Kelas belum memiliki responden."
             End If
@@ -239,7 +239,7 @@ Namespace Forms.Common
                 .Dock = DockStyle.Top,
                 .Font = New Font("Segoe UI", 10.0!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
-                .Text = "2. Kurva Output Gabungan (Ilustratif) & Rata-rata Centroid (Skala EDOM 20.00 - 100.00)",
+                .Text = "2. Kurva Agregasi Output Tunggal (Kinerja EDOM) & Defuzzifikasi Centroid (20.00 - 100.00)",
                 .UseMnemonic = False
             }
 
@@ -249,7 +249,7 @@ Namespace Forms.Common
                 .Font = New Font("Segoe UI", 8.0!),
                 .ForeColor = ThemeColors.TextMuted,
                 .Padding = New Padding(0, 2, 0, 8),
-                .Text = "Area terarsir Indigo = rata-rata ilustratif kurva 4 kategori (tampilan visual saja). Garis vertikal Amber = rata-rata resmi dari 4 Centroid kategori (EDOM Total).",
+                .Text = "Area terarsir Indigo = kurva agregasi Mamdani Tahap 2 (Akademik x Karakter -> Kinerja EDOM). Garis vertikal Amber = Centroid tunggal z*.",
                 .UseMnemonic = False
             }
 
@@ -275,7 +275,7 @@ Namespace Forms.Common
                 .Font = New Font("Segoe UI", 10.0!, FontStyle.Bold),
                 .ForeColor = ThemeColors.TextHeading,
                 .Padding = New Padding(0, 0, 0, 0),
-                .Text = "3. Aturan Mamdani Aktif Per Kategori (20 Aturan)",
+                .Text = "3. Aturan Hierarchical Mamdani Aktif (75 Aturan: 1A + 1B + Tahap 2)",
                 .UseMnemonic = False
             }
 
@@ -285,7 +285,7 @@ Namespace Forms.Common
                 .Font = New Font("Segoe UI", 8.0!),
                 .ForeColor = ThemeColors.TextMuted,
                 .Padding = New Padding(0, 2, 0, 8),
-                .Text = "Basis aturan aktif: 20 aturan Mamdani per kategori (#1-#20). 5 aturan kombinasi mayoritas (#21-#25) sedang diarsipkan.",
+                .Text = "Basis aturan: #1-#25 Akademik (Ped x Pro), #26-#50 Karakter (Kep x Sos), #51-#75 Kinerja EDOM (Akademik x Karakter).",
                 .UseMnemonic = False
             }
 
@@ -320,7 +320,7 @@ Namespace Forms.Common
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colPro", .HeaderText = "Profesional", .FillWeight = 16, .MinimumWidth = 105})
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colKep", .HeaderText = "Kepribadian", .FillWeight = 16, .MinimumWidth = 105})
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colSos", .HeaderText = "Sosial", .FillWeight = 15, .MinimumWidth = 100})
-            _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colOut", .HeaderText = "Output Kategori", .FillWeight = 18, .MinimumWidth = 128})
+            _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colOut", .HeaderText = "Output Tahap / EDOM", .FillWeight = 20, .MinimumWidth = 148})
             _dgvRules.Columns.Add(New DataGridViewTextBoxColumn With {.Name = "colAlpha", .HeaderText = "Alpha (mu)", .FillWeight = 12, .MinimumWidth = 86})
 
             _dgvRules.RowTemplate.Height = 32
@@ -406,7 +406,7 @@ Namespace Forms.Common
 
             _chartOutput.UpdateData(trace)
 
-            _lblRulesTitle.Text = $"3. Aturan Mamdani Aktif: {trace.ActiveRules.Count} dari 20 Aturan Per Kategori Terpicu"
+            _lblRulesTitle.Text = $"3. Aturan Hierarchical Mamdani Aktif: {trace.ActiveRules.Count} dari 75 Aturan Terpicu"
             _dgvRules.Rows.Clear()
             For Each r In trace.ActiveRules
                 Dim idx As Integer = _dgvRules.Rows.Add(
@@ -423,17 +423,12 @@ Namespace Forms.Common
             Dim tableHeight As Integer = _dgvRules.ColumnHeadersHeight + (Math.Max(3, trace.ActiveRules.Count) * 32) + 86
             _pnlRulesCard.Height = Math.Min(440, Math.Max(220, tableHeight))
 
-            Dim pedOut As Decimal = If(trace.CategoryScores.ContainsKey("pedagogik"), trace.CategoryScores("pedagogik"), 0D)
-            Dim proOut As Decimal = If(trace.CategoryScores.ContainsKey("profesional"), trace.CategoryScores("profesional"), 0D)
-            Dim kepOut As Decimal = If(trace.CategoryScores.ContainsKey("kepribadian"), trace.CategoryScores("kepribadian"), 0D)
-            Dim sosOut As Decimal = If(trace.CategoryScores.ContainsKey("sosial"), trace.CategoryScores("sosial"), 0D)
-
             lblStatusFooter.Text =
-                $"Output Fuzzy: Ped {pedOut.ToString("0.00", CultureInfo.InvariantCulture)} | " &
-                $"Pro {proOut.ToString("0.00", CultureInfo.InvariantCulture)} | " &
-                $"Kep {kepOut.ToString("0.00", CultureInfo.InvariantCulture)} | " &
-                $"Sos {sosOut.ToString("0.00", CultureInfo.InvariantCulture)}  ->  " &
-                $"Rata-rata EDOM = {trace.CrispScore.ToString("0.00", CultureInfo.InvariantCulture)}  |  {trace.ActiveRulesCount}/20 aturan aktif"
+                $"Input Likert: Ped {trace.InputPedagogikLikert.ToString("0.00", CultureInfo.InvariantCulture)} | " &
+                $"Pro {trace.InputProfesionalLikert.ToString("0.00", CultureInfo.InvariantCulture)} | " &
+                $"Kep {trace.InputKepribadianLikert.ToString("0.00", CultureInfo.InvariantCulture)} | " &
+                $"Sos {trace.InputSosialLikert.ToString("0.00", CultureInfo.InvariantCulture)}  ->  " &
+                $"Centroid Tunggal EDOM = {trace.CrispScore.ToString("0.00", CultureInfo.InvariantCulture)} ({trace.HurufMutu})  |  {trace.ActiveRulesCount}/75 aturan aktif"
         End Sub
 
         Private Shared Function GetMembershipMap(trace As FuzzyMamdaniTraceResult, key As String) As Dictionary(Of String, Decimal)
@@ -633,11 +628,11 @@ Namespace Forms.Common
             Inherits Panel
 
             Private Shared ReadOnly OutputSpecs As Tuple(Of String, String, Single, Single, Single, Color)() = {
-                Tuple.Create("Sangat_Kurang", "Sangat Kurang", 20.0F, 20.0F, 40.0F, Color.FromArgb(225, 29, 72)),
-                Tuple.Create("Kurang", "Kurang", 20.0F, 40.0F, 60.0F, Color.FromArgb(217, 119, 6)),
-                Tuple.Create("Cukup", "Cukup", 40.0F, 60.0F, 80.0F, Color.FromArgb(100, 116, 139)),
-                Tuple.Create("Baik", "Baik", 60.0F, 80.0F, 100.0F, Color.FromArgb(37, 99, 235)),
-                Tuple.Create("Sangat_Baik", "Sangat Baik", 80.0F, 100.0F, 100.0F, Color.FromArgb(5, 150, 105))
+                Tuple.Create("Sangat_Kurang", "Pembinaan (E)", 20.0F, 20.0F, 40.0F, Color.FromArgb(225, 29, 72)),
+                Tuple.Create("Kurang", "Evaluasi (D)", 20.0F, 40.0F, 60.0F, Color.FromArgb(217, 119, 6)),
+                Tuple.Create("Cukup", "Standar (C)", 40.0F, 60.0F, 80.0F, Color.FromArgb(100, 116, 139)),
+                Tuple.Create("Baik", "Baik (B)", 60.0F, 80.0F, 100.0F, Color.FromArgb(37, 99, 235)),
+                Tuple.Create("Sangat_Baik", "Berprestasi (A)", 80.0F, 100.0F, 100.0F, Color.FromArgb(5, 150, 105))
             }
 
             Private _trace As FuzzyMamdaniTraceResult
